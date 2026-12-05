@@ -52,10 +52,10 @@ article:has(.switch input:checked){border-color:#9bc9c0}.summary{border-radius:1
 <div id="work" hidden><section><div class="tools"><button id="scan"><span class="barcode" aria-hidden="true"></span>Escanear nota fiscal</button><button class="alt" id="stop" hidden>Fechar câmera</button></div><details id="manual"><summary>Digitar chave de acesso</summary><div class="keyline"><input id="key" aria-label="Chave de acesso de 44 dígitos" inputmode="numeric" placeholder="44 dígitos"><button id="find">Buscar</button></div></details><div class="scan-area" id="scanArea" hidden><div id="reader"><div class="placeholder" id="scanPlaceholder"><strong>Câmera pronta para iniciar</strong><div class="muted">Enquadre o código de barras na horizontal.</div></div></div></div></section><div id="result"></div><footer><button id="save" hidden>Confirmar recebimento</button><button id="exit" class="alt">Sair</button></footer></div><p role="status" id="msg"></p></main>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script type="module">
-import { FIREBASE_CONFIG } from "./assets/js/config.js";
+import { FIREBASE_CONFIG, APPS_SCRIPT_URL } from "./assets/js/config.js";
 const $=id=>document.getElementById(id);
 const testKey='1'.padStart(44,'0');
-let auth,db,A,F,profile,test=false,items=[],loaded='',scanner=null,scanRunning=false,scanHandled=false,busy=false;
+let auth,A,test=false,items=[],loaded='',scanner=null,scanRunning=false,scanHandled=false,busy=false;
 const status=text=>$('msg').textContent=text;
 function clearNote(){items=[];loaded='';$('result').replaceChildren();$('save').hidden=true}
 function openWork(){clearNote();$('manual').open=false;$('entry').hidden=true;$('work').hidden=false;$('heading').textContent='Conferir nota fiscal';$('mode').textContent=test?'Demonstração':'Recebimento';$('key').value=test?testKey:''}
@@ -63,8 +63,25 @@ async function connect(){
  if(auth)return;
  if(!FIREBASE_CONFIG.apiKey||!FIREBASE_CONFIG.projectId)throw Error('firebase-config');
  const base='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
- const [sdk,a,f]=await Promise.all(['app','auth','firestore'].map(n=>import(base+n+'.js')));
- const app=sdk.initializeApp(FIREBASE_CONFIG);A=a;F=f;db=f.getFirestore(app);auth=a.getAuth(app);
+ const [sdk,a]=await Promise.all(['app','auth'].map(n=>import(base+n+'.js')));
+ const app=sdk.initializeApp(FIREBASE_CONFIG);
+ A=a;auth=a.getAuth(app);
+}
+async function apiRequest(payload){
+ if(!APPS_SCRIPT_URL)throw Error('A API da planilha ainda não foi publicada.');
+ const user=auth&&auth.currentUser;
+ if(!user||!user.emailVerified)throw Error('Entre com um e-mail confirmado.');
+ const token=await user.getIdToken();
+ const response=await fetch(APPS_SCRIPT_URL,{
+  method:'POST',
+  redirect:'follow',
+  headers:{'Content-Type':'text/plain;charset=utf-8'},
+  body:JSON.stringify({...payload,token})
+ });
+ if(!response.ok)throw Error('Falha na comunicação com a planilha.');
+ const result=await response.json();
+ if(!result.ok)throw Error(result.error||'A operação não foi autorizada.');
+ return result.data;
 }
 let registering=false;
 function selectMode(value){
@@ -84,11 +101,8 @@ $('login').onsubmit=async e=>{
  const credential=await (create?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword)(auth,mail,pw);
  if(create){await A.sendEmailVerification(credential.user);selectMode(false);status('Confirme o link enviado ao seu e-mail e depois entre.');return}
  if(!credential.user.emailVerified){status('Confirme o endereço pelo link enviado ao seu e-mail.');return}
- profile=F.doc(db,'usuarios',credential.user.uid);const p=await F.getDoc(profile);
- if(!p.exists())await F.setDoc(profile,{ativo:true,email:credential.user.email});
- else if(!p.data().ativo)throw Error('blocked');
  test=false;openWork();status('');
- }catch(e){status(e.message==='blocked'?'Cadastro bloqueado.':location.protocol==='file:'?'Use a demonstração neste arquivo. O login funciona no Firebase Hosting.':'Não foi possível concluir. Confira os dados e a conexão.')}
+ }catch(e){status(location.protocol==='file:'?'Use a demonstração neste arquivo. O login funciona no Firebase Hosting.':'Não foi possível concluir. Confira os dados e a conexão.')}
 };
 const sample=()=>[10,5,8].map((qty,i)=>({id:String(i+1),MATERIAL:'MAT-TESTE-0'+(i+1),DESCRICAO:'Poste de concreto '+[11,12,14][i]+' m','QTD NF':qty,NF:'000001',FORNECEDOR:'Fornecedor fictício',EMISSAO:'04/12/2026',RECEBIDO:false,'QTD RECEBIDA':0}));
 async function stopCamera(){
@@ -166,7 +180,7 @@ async function search(){
  try{
   let rows;
   if(test){let saved;try{saved=JSON.parse(sessionStorage.getItem('postes-demo-v1'))}catch{}rows=k===testKey?(saved||sample()):[]}
-  else{const docs=await F.getDocsFromServer(F.collection(db,'notas',k,'itens'));rows=docs.docs.map(d=>({...d.data(),id:d.id}))}
+  else{rows=await apiRequest({action:'buscar',chave:k})}
   if(rev!==revision)return;
   $('key').value=k;
   if(!rows.length){status('Nota fiscal não encontrada.');return}
@@ -178,13 +192,54 @@ async function search(){
 }
 $('find').onclick=search;$('key').oninput=()=>{revision++;clearNote();status('')};
 $('demo').onclick=()=>{test=true;openWork();search()};
-$('save').onclick=async()=>{if(busy||!loaded)return;const changes=[];
- for(const x of items){const {yes,quantity}=x.controls;const n=yes.checked?Number(quantity.value):0;if(yes.checked&&(!Number.isSafeInteger(n)||n<1)){quantity.focus();status('Informe a quantidade inteira recebida.');return}if(yes.checked!==x.RECEBIDO||n!==x['QTD RECEBIDA'])changes.push({x,data:{RECEBIDO:yes.checked,'QTD RECEBIDA':n}})}
+$('save').onclick=async()=>{
+ if(busy||!loaded)return;
+ const changes=[];
+ for(const x of items){
+  const {yes,quantity}=x.controls;
+  const n=yes.checked?Number(quantity.value):0;
+  if(yes.checked&&(!Number.isSafeInteger(n)||n<1)){
+   quantity.focus();status('Informe a quantidade inteira recebida.');return;
+  }
+  if(yes.checked!==x.RECEBIDO||n!==x['QTD RECEBIDA']){
+   changes.push({x,recebido:yes.checked,qtdRecebida:n});
+  }
+ }
  if(!changes.length){status('Nenhuma alteração para salvar.');return}
  busy=true;$('work').inert=true;
- try{if(!test){const k=loaded;await F.runTransaction(db,async tx=>{const refs=changes.map(({x})=>F.doc(db,'notas',k,'itens',x.id));const docs=await Promise.all(refs.map(ref=>tx.get(ref)));docs.forEach((d,i)=>{const old=changes[i].x;if(!d.exists()||d.data().RECEBIDO!==old.RECEBIDO||d.data()['QTD RECEBIDA']!==old['QTD RECEBIDA'])throw Error('conflict');tx.update(refs[i],changes[i].data)})})}
- if(test){const saved=items.map(({controls,...row})=>({...row,...changes.find(c=>c.x.id===row.id)?.data}));sessionStorage.setItem('postes-demo-v1',JSON.stringify(saved))}
- changes.forEach(c=>Object.assign(c.x,c.data));status(test?'Recebimento de teste salvo nesta sessão.':'Recebimento confirmado.')}
- catch(e){status(e.message==='conflict'?'Outro operador alterou o item. Busque a nota novamente.':'Falha ao salvar. Verifique seu acesso e tente novamente.')}finally{busy=false;$('work').inert=false}};
+ try{
+  if(!test){
+   await apiRequest({
+    action:'atualizar',
+    chave:loaded,
+    itens:changes.map(c=>({
+     id:c.x.id,
+     recebido:c.recebido,
+     qtdRecebida:c.qtdRecebida
+    }))
+   });
+  }else{
+   const saved=items.map(({controls,...row})=>({
+    ...row,
+    ...(changes.find(c=>c.x.id===row.id)?{
+     RECEBIDO:changes.find(c=>c.x.id===row.id).recebido,
+     'QTD RECEBIDA':changes.find(c=>c.x.id===row.id).qtdRecebida
+    }:{})
+   }));
+   sessionStorage.setItem('postes-demo-v1',JSON.stringify(saved));
+  }
+  changes.forEach(c=>{
+   c.x.RECEBIDO=c.recebido;
+   c.x['QTD RECEBIDA']=c.qtdRecebida;
+  });
+  status(test?'Recebimento de teste salvo nesta sessão.':'Recebimento confirmado na planilha.');
+ }catch(e){
+  status(e.message==='conflict'
+   ?'Outro operador alterou o item. Busque a nota novamente.'
+   :e.message||'Falha ao salvar. Verifique o acesso e tente novamente.');
+ }finally{
+  busy=false;$('work').inert=false;
+ }
+};
 $('exit').onclick=async()=>{revision++;stopCamera();if(auth)await A.signOut(auth);location.reload()};window.addEventListener('pagehide',stopCamera);
 </script></html>
