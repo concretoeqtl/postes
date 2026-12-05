@@ -237,7 +237,9 @@ function selectMode(value){
  $('tabLogin').setAttribute('aria-pressed',String(!value));
  $('tabRegister').setAttribute('aria-pressed',String(value));
  $('formTitle').textContent=value?'Crie sua conta':'Acesse sua conta';
- $('submitAuth').textContent=value?'Criar cadastro':'Entrar';
+ $('submitAuth').setAttribute('aria-label',value?'CRIAR CADASTRO':'ENTRAR');
+ $('submitAuth').title=value?'CRIAR CADASTRO':'ENTRAR';
+ $('submitAuth').querySelector('.sr-only').textContent=value?'CRIAR CADASTRO':'ENTRAR';
  $('pass').autocomplete=value?'new-password':'current-password';
  status('');
 }
