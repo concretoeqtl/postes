@@ -5,7 +5,9 @@
   "compatibility_date": "2026-12-05",
   "workers_dev": true,
   "preview_urls": false,
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true
+  },
   "vars": {
     "FIREBASE_API_KEY": "AIzaSyDjwnw76EjzA3H_nrsaG4fGi99bkTMhrXs",
     "GOOGLE_SPREADSHEET_ID": "1q3Cc7dDtrxPMNHuxS0GfUXrVrqafrGuCGNfs5dudLfM",
@@ -16,10 +18,19 @@
   },
   "durable_objects": {
     "bindings": [
-      { "name": "SHEET_GATE", "class_name": "SheetGate" }
+      {
+        "name": "SHEET_GATE",
+        "class_name": "SheetGate"
+      }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["SheetGate"] }
-  ]
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "SheetGate"
+      ]
+    }
+  ],
+  "keep_vars": true
 }
