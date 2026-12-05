@@ -166,11 +166,10 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
 
 /* AJUSTES PWA E CAMPO DE CHAVE */
 #loginScene{position:relative}
-#installApp{position:absolute;right:14px;bottom:14px;z-index:5;display:grid;place-items:center;flex:0 0 54px;width:54px;min-width:54px;height:54px;min-height:54px;padding:7px;border:1px solid #cfe0ec;border-radius:50%;background:linear-gradient(145deg,#fff,#eaf4fb);color:#15588f;box-shadow:0 5px 16px #1b527d20}
-#installApp img{width:31px;height:31px;object-fit:contain}
-#installApp .install-glyph{position:absolute;right:-2px;bottom:-2px;width:21px;height:21px;padding:3px;border:2px solid #fff;border-radius:50%;background:#1768a8;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#installApp{position:absolute;right:14px;bottom:14px;z-index:5;display:grid;place-items:center;flex:0 0 42px;width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border:1px solid #d8e0e7;border-radius:50%;background:linear-gradient(145deg,#fff,#f1f4f7);color:#8996a3;box-shadow:0 3px 10px #24384a12}
+#installApp .install-glyph{width:21px;height:21px;fill:none;stroke:#8996a3;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .key-hint{display:block;margin:5px 0 0 14px;text-align:left;color:#647d94;font-size:.68rem;font-weight:650;letter-spacing:.035em}
-@media(max-width:600px){#installApp{right:12px;bottom:12px;width:48px;min-width:48px;height:48px;min-height:48px}#installApp img{width:27px;height:27px}}
+@media(max-width:600px){#installApp{right:12px;bottom:12px;width:42px;min-width:42px;height:42px;min-height:42px}}
 
 #loginScene[hidden],#work[hidden],#headerHome[hidden],#headerInvoice[hidden],#lookupPanel[hidden],#scanArea[hidden],#result[hidden],#attachment[hidden],#docCamera[hidden],#cornerEditorPanel[hidden],#manual[hidden],#recentPanel[hidden],#save[hidden],#openLatest[hidden],#uploadControls[hidden],#fineAdjustPanel[hidden]{display:none!important}
 </style>
@@ -195,7 +194,7 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
  <div class="tabs"><button id="tabLogin" type="button" aria-pressed="true" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg></button><button id="tabRegister" type="button" aria-pressed="false" aria-label="CADASTRAR"><svg class="icon"><use href="#i-user-plus"></use></svg></button></div>
  <form id="login"><label class="login-field"><svg class="icon"><use href="#i-user"></use></svg><input id="email" type="email" placeholder="USUÁRIO" autocomplete="username" required aria-label="E-MAIL"></label>
  <label class="login-field"><svg class="icon"><use href="#i-lock"></use></svg><input id="pass" type="password" minlength="6" placeholder="SENHA" autocomplete="current-password" required aria-label="SENHA"><button id="togglePassword" type="button" title="MOSTRAR SENHA" aria-label="MOSTRAR SENHA"><svg class="icon"><use href="#i-eye"></use></svg></button></label>
- <button id="submitAuth" type="submit" title="ENTRAR" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg><span class="sr-only">ENTRAR</span></button></form><button class="alt demo-link" id="demo" type="button">DEMONSTRAÇÃO</button></section><button id="installApp" type="button" aria-label="INSTALAR APLICATIVO" title="INSTALAR APLICATIVO"><img src="./img/postes.png" alt=""><svg class="install-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg></button></div>
+ <button id="submitAuth" type="submit" title="ENTRAR" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg><span class="sr-only">ENTRAR</span></button></form><button class="alt demo-link" id="demo" type="button">DEMONSTRAÇÃO</button></section><button id="installApp" type="button" aria-label="INSTALAR APLICATIVO" title="INSTALAR APLICATIVO"><svg class="install-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg></button></div>
 <div id="work" hidden>
  <section id="lookupPanel"><div class="scan-stage"><button id="scan" type="button" title="ESCANEAR NOTA FISCAL" aria-label="ESCANEAR NOTA FISCAL"><svg class="icon"><use href="#i-scan"></use></svg></button></div>
  <div class="home-actions"><button id="openManual" type="button" title="DIGITAR CHAVE" aria-label="DIGITAR CHAVE"><svg class="icon"><use href="#i-keyboard"></use></svg></button><button id="homeImport" type="button" title="IMPORTAR ANEXO" aria-label="IMPORTAR ANEXO" disabled><svg class="icon"><use href="#i-upload"></use></svg></button><button id="homeHistory" type="button" title="HISTÓRICO" aria-label="HISTÓRICO"><svg class="icon"><use href="#i-history"></use></svg></button></div>
