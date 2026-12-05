@@ -159,7 +159,7 @@ function makeAuditTimestamp() {
   return new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", hour12: false });
 }
 async function searchInvoice(env, key) {
-  const values = await readValues(env, "'NOTAS_ITENS'!A2:M");
+  const values = await readValues(env, "'NOTAS_ITENS'!A2:N");
   const result = [];
   values.forEach(function(row) {
     const shown = Array.isArray(row) ? row : [];
@@ -177,7 +177,8 @@ async function searchInvoice(env, key) {
       CENTRO: String(shown[8] || ""),
       DEPOSITO: String(shown[9] || ""),
       RECEBIDO: normalizeReceived(shown[10]),
-      "QTD RECEBIDA": toNumber(shown[11])
+      "QTD RECEBIDA": toNumber(shown[11]),
+      ANEXOS: String(shown[13] || "")
     });
   });
   return result;
@@ -307,10 +308,162 @@ async function updateInvoice(env, key, requested, user) {
     return { id: item.id, recebido: item.received, qtdRecebida: item.quantity };
   });
 }
+
+function safeDriveName(value) {
+  return String(value || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 150) || "NOTA";
+}
+
+async function ensureAttachmentAuditSheet(env, sheets) {
+  let audit = sheets.find(function(sheet) { return sheet.title === "AUDITORIA_ANEXOS"; });
+  if (audit) return audit;
+  const result = await googleApi(env, ":batchUpdate", {
+    method: "POST",
+    body: { requests: [{ addSheet: { properties: {
+      title: "AUDITORIA_ANEXOS", hidden: true,
+      gridProperties: { rowCount: 1000, columnCount: 8 }
+    } } }] }
+  });
+  const created = result.replies && result.replies[0] && result.replies[0].addSheet;
+  if (created && created.properties) return created.properties;
+  const refreshed = await getSheetMetadata(env);
+  audit = refreshed.find(function(sheet) { return sheet.title === "AUDITORIA_ANEXOS"; });
+  if (!audit) throw new HttpError(502, "Não foi possível preparar a auditoria dos anexos.");
+  return audit;
+}
+
+async function uploadInvoiceAttachment(env, body, user) {
+  const key = normalizeKey(body.chave);
+  const base64 = String(body.pdfBase64 || "");
+  if (!base64 || base64.length > 14 * 1024 * 1024) {
+    throw new HttpError(413, "O PDF está vazio ou ultrapassa o limite de 10 MB.");
+  }
+  let binary;
+  try { binary = atob(base64.replace(/^data:application\/pdf;base64,/i, "")); }
+  catch (_) { throw new HttpError(400, "O arquivo PDF está em formato inválido."); }
+  if (binary.length < 8 || binary.length > 10 * 1024 * 1024 || binary.slice(0, 5) !== "%PDF-") {
+    throw new HttpError(400, "O arquivo enviado não é um PDF válido ou excede 10 MB.");
+  }
+  if (!body.driveFolderId || body.driveFolderId !== env.DRIVE_FOLDER_ID || !body.driveAccessToken) {
+    throw new HttpError(503, "A pasta ANEXOS ainda não está vinculada ao Google Drive.");
+  }
+
+  const values = await readValues(env, "'NOTAS_ITENS'!A2:N");
+  const matches = [];
+  values.forEach(function(row, index) {
+    const shown = Array.isArray(row) ? row : [];
+    if (digitsOnly(shown[12]) !== key) return;
+    matches.push({ rowNumber: index + 2, row: shown });
+  });
+  if (!matches.length) throw new HttpError(404, "Nota fiscal não encontrada para anexar o PDF.");
+  const invoiceNumber = String(matches[0].row[3] || "").trim();
+  const supplier = String(matches[0].row[1] || "").trim();
+  if (!invoiceNumber || !supplier) throw new HttpError(422, "A nota não possui número ou fornecedor para nomear o PDF.");
+  if (matches.some(function(item) {
+    return String(item.row[3] || "").trim() !== invoiceNumber ||
+      String(item.row[1] || "").trim() !== supplier;
+  })) throw new HttpError(409, "A chave está associada a dados divergentes na planilha.");
+  if (matches.some(function(item) { return String(item.row[13] || "").trim(); })) {
+    throw new HttpError(409, "Esta nota já possui um PDF anexado na coluna ANEXOS.");
+  }
+
+  const filename = safeDriveName(invoiceNumber) + "_" + safeDriveName(supplier) + ".pdf";
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const boundary = "----PostesDrive" + crypto.randomUUID().replace(/-/g, "");
+  const prefix = encoder.encode(
+    "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+    JSON.stringify({ name: filename, mimeType: "application/pdf", parents: [body.driveFolderId] }) +
+    "\r\n--" + boundary + "\r\nContent-Type: application/pdf\r\n\r\n"
+  );
+  const suffix = encoder.encode("\r\n--" + boundary + "--");
+  const multipart = new Uint8Array(prefix.length + bytes.length + suffix.length);
+  multipart.set(prefix, 0);
+  multipart.set(bytes, prefix.length);
+  multipart.set(suffix, prefix.length + bytes.length);
+
+  const driveResponse = await fetch(
+    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink,mimeType,size",
+    {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + body.driveAccessToken,
+        "Content-Type": "multipart/related; boundary=" + boundary
+      },
+      body: multipart
+    }
+  );
+  const driveFile = await driveResponse.json().catch(() => ({}));
+  if (!driveResponse.ok || !driveFile.id || !driveFile.webViewLink) {
+    throw new HttpError(502, "O Google Drive não concluiu o envio do PDF. Nenhuma célula da planilha foi alterada.");
+  }
+
+  try {
+    const sheets = await getSheetMetadata(env);
+    const dataSheet = sheets.find(function(sheet) { return sheet.title === "NOTAS_ITENS"; });
+    if (!dataSheet) throw new HttpError(500, "Aba NOTAS_ITENS não encontrada.");
+    const auditSheet = await ensureAttachmentAuditSheet(env, sheets);
+    const auditValues = await readValues(env, "'AUDITORIA_ANEXOS'!A:H");
+    const requests = [];
+    if (auditSheet.hidden !== true) {
+      requests.push({ updateSheetProperties: {
+        properties: { sheetId: auditSheet.sheetId, hidden: true }, fields: "hidden"
+      } });
+    }
+    matches.forEach(function(item) {
+      requests.push({ updateCells: {
+        range: {
+          sheetId: dataSheet.sheetId,
+          startRowIndex: item.rowNumber - 1,
+          endRowIndex: item.rowNumber,
+          startColumnIndex: 13,
+          endColumnIndex: 14
+        },
+        rows: [{ values: [asCell(driveFile.webViewLink)] }],
+        fields: "userEnteredValue"
+      } });
+    });
+    const auditStart = auditValues.length || 1;
+    if (auditValues.length === 0) {
+      requests.push({ updateCells: {
+        range: { sheetId: auditSheet.sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 8 },
+        rows: [{ values: ["DATA/HORA","USUÁRIO","CHAVE","NOTA","FORNECEDOR","ARQUIVO","DRIVE ID","LINHAS"].map(asCell) }],
+        fields: "userEnteredValue"
+      } });
+    }
+    const auditRow = [
+      makeAuditTimestamp(), user.email, key, invoiceNumber, supplier,
+      filename, driveFile.id, matches.length
+    ];
+    requests.push({ updateCells: {
+      range: {
+        sheetId: auditSheet.sheetId,
+        startRowIndex: auditStart,
+        endRowIndex: auditStart + 1,
+        startColumnIndex: 0,
+        endColumnIndex: 8
+      },
+      rows: [{ values: auditRow.map(asCell) }],
+      fields: "userEnteredValue"
+    } });
+    await googleApi(env, ":batchUpdate", {
+      method: "POST",
+      body: { requests: requests, includeSpreadsheetInResponse: false }
+    });
+  } catch (error) {
+    await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(driveFile.id), {
+      method: "DELETE",
+      headers: { "Authorization": "Bearer " + body.driveAccessToken }
+    }).catch(function() {});
+    throw error;
+  }
+  return { name: filename, url: driveFile.webViewLink, lines: matches.length };
+}
+
 async function executeAction(env, body) {
   const key = normalizeKey(body.chave);
   if (body.action === "buscar") return await searchInvoice(env, key);
   if (body.action === "atualizar") return await updateInvoice(env, key, body.itens, body.user);
+  if (body.action === "anexar") return await uploadInvoiceAttachment(env, body, body.user);
   throw new HttpError(400, "Operação não permitida.");
 }
 async function authenticateFirebase(env, idToken) {
@@ -657,7 +810,7 @@ export default {
 
     try {
       const raw = await request.text();
-      if (raw.length > 64000) throw new HttpError(413, "Solicitação excede o tamanho permitido.");
+      if (raw.length > 15 * 1024 * 1024) throw new HttpError(413, "Solicitação excede o limite de 15 MB.");
       let body;
       try { body = JSON.parse(raw || "{}"); }
       catch (_) { throw new HttpError(400, "Corpo da solicitação inválido."); }
@@ -665,10 +818,23 @@ export default {
       const user = await authenticateFirebase(env, body.token);
       const id = env.SHEET_GATE.idFromName("recebimento-postes-planilha");
       const gate = env.SHEET_GATE.get(id);
+      let internalBody = { action: body.action, chave: body.chave, itens: body.itens, user: user };
+      if (body.action === "anexar") {
+        const folderResponse = await gate.fetch("https://sheet-gate.internal/oauth/folder");
+        if (!folderResponse.ok) throw new HttpError(503, "A pasta ANEXOS ainda não foi vinculada.");
+        const folder = await folderResponse.json();
+        if (!folder.folderId || folder.folderId !== env.DRIVE_FOLDER_ID) throw new HttpError(503, "A pasta de anexos não está configurada corretamente.");
+        const drive = await getGoogleDriveAccessToken(env);
+        internalBody = Object.assign({}, internalBody, {
+          pdfBase64: body.pdfBase64,
+          driveFolderId: folder.folderId,
+          driveAccessToken: drive.accessToken
+        });
+      }
       const internal = await gate.fetch("https://sheet-gate.internal/execute", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: body.action, chave: body.chave, itens: body.itens, user: user })
+        body: JSON.stringify(internalBody)
       });
       const result = await internal.json().catch(() => ({ ok: false, error: "Resposta inválida do serviço de planilha." }));
       return json(result, internal.status, origin, env);
@@ -758,7 +924,7 @@ export class SheetGate {
         const globalRate = !globalStored || now - globalStored.startedAt >= 60
           ? { startedAt: now, count: 0 }
           : globalStored;
-        const weight = body.action === "atualizar" ? 5 : 1;
+        const weight = body.action === "atualizar" || body.action === "anexar" ? 5 : 1;
         if (globalRate.count + weight > 50) {
           throw new HttpError(429, "Limite compartilhado de consultas à planilha atingido. Aguarde até 1 minuto.");
         }
