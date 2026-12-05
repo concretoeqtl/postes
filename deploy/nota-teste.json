@@ -1,0 +1,50 @@
+[
+  {
+    "ID": "1",
+    "FORNECEDOR": "Fornecedor fictício",
+    "CNPJ": "00000000000000",
+    "NF": "000001",
+    "EMISSAO": "04/12/2026",
+    "MATERIAL": "MAT-TESTE-01",
+    "DESCRICAO": "Poste de concreto 11 m",
+    "QTD NF": 10,
+    "CENTRO": "TESTE",
+    "DEPOSITO": "TESTE",
+    "RECEBIDO": false,
+    "CHAVE": "00000000000000000000000000000000000000000001",
+    "Anexos": "",
+    "QTD RECEBIDA": 0
+  },
+  {
+    "ID": "2",
+    "FORNECEDOR": "Fornecedor fictício",
+    "CNPJ": "00000000000000",
+    "NF": "000001",
+    "EMISSAO": "04/12/2026",
+    "MATERIAL": "MAT-TESTE-02",
+    "DESCRICAO": "Poste de concreto 12 m",
+    "QTD NF": 5,
+    "CENTRO": "TESTE",
+    "DEPOSITO": "TESTE",
+    "RECEBIDO": false,
+    "CHAVE": "00000000000000000000000000000000000000000001",
+    "Anexos": "",
+    "QTD RECEBIDA": 0
+  },
+  {
+    "ID": "3",
+    "FORNECEDOR": "Fornecedor fictício",
+    "CNPJ": "00000000000000",
+    "NF": "000001",
+    "EMISSAO": "04/12/2026",
+    "MATERIAL": "MAT-TESTE-03",
+    "DESCRICAO": "Poste de concreto 14 m",
+    "QTD NF": 8,
+    "CENTRO": "TESTE",
+    "DEPOSITO": "TESTE",
+    "RECEBIDO": false,
+    "CHAVE": "00000000000000000000000000000000000000000001",
+    "Anexos": "",
+    "QTD RECEBIDA": 0
+  }
+]
