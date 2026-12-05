@@ -572,7 +572,7 @@ async function closeDocumentCamera(){
  if(overlay)overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height);
  $('docCamera').hidden=true;docScanner=null;
  docStable=0;docLastCorners=null;docSmoothedCorners=null;
- docCandidateCorners=null;docCandidateCount=0;docMissed=0;docCornerHistory=[];docCornerHistory=[];
+ docCandidateCorners=null;docCandidateCount=0;docMissed=0;docCornerHistory=[];
  $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||test;
 }
 async function captureDocumentPage(){
@@ -670,7 +670,7 @@ $('startDocCamera').onclick=async()=>{
   await scanner.initialize();
   docScanner=scanner;
   docLoop=true;docStable=0;docLastCorners=null;docSmoothedCorners=null;
-  docCandidateCorners=null;docCandidateCount=0;docMissed=0;
+  docCandidateCorners=null;docCandidateCount=0;docMissed=0;docCornerHistory=[];
   $('scannerStatus').textContent='Procurando as bordas da folha…';
   $('docHint').textContent=cameraMode+' O enquadramento automático está ativo.';
   documentDetectionLoop();
