@@ -414,7 +414,7 @@ async function getScanDocument(){
  throw new Error('Não foi possível carregar o editor do scanner. '+(lastError?.message||'Verifique a conexão e tente novamente.'));
 }
 function enhanceScannedPage(source){
- const maxDimension=2800,scale=Math.min(1,maxDimension/Math.max(source.width,source.height));
+ const maxDimension=2400,scale=Math.min(1,maxDimension/Math.max(source.width,source.height));
  const canvas=document.createElement('canvas');
  canvas.width=Math.max(1,Math.round(source.width*scale));
  canvas.height=Math.max(1,Math.round(source.height*scale));
@@ -607,11 +607,11 @@ async function makeInvoicePdf(){
  const JsPDF=await loadPdfLibrary();
  const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
  for(let i=0;i<documentPages.length;i++){
-  const canvas=documentPages[i],data=canvas.toDataURL('image/png');
+  const canvas=documentPages[i],data=canvas.toDataURL('image/jpeg',.80);
   if(i>0)pdf.addPage();
   const pageW=210,pageH=297,ratio=Math.min(pageW/canvas.width,pageH/canvas.height);
   const w=canvas.width*ratio,h=canvas.height*ratio;
-  pdf.addImage(data,'PNG',(pageW-w)/2,(pageH-h)/2,w,h);
+  pdf.addImage(data,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h);
  }
  return pdf.output('blob');
 }
