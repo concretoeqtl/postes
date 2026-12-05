@@ -58,7 +58,7 @@ const testKey='1'.padStart(44,'0');
 let auth,db,A,F,profile,test=false,items=[],loaded='',scanner=null,scanRunning=false,scanHandled=false,busy=false;
 const status=text=>$('msg').textContent=text;
 function clearNote(){items=[];loaded='';$('result').replaceChildren();$('save').hidden=true}
-function openWork(){clearNote();$('entry').hidden=true;$('work').hidden=false;$('heading').textContent='Conferir nota fiscal';$('mode').textContent=test?'Demonstração':'Recebimento';$('key').value=test?testKey:''}
+function openWork(){clearNote();$('manual').open=false;$('entry').hidden=true;$('work').hidden=false;$('heading').textContent='Conferir nota fiscal';$('mode').textContent=test?'Demonstração':'Recebimento';$('key').value=test?testKey:''}
 async function connect(){
  if(auth)return;
  if(!FIREBASE_CONFIG.apiKey||!FIREBASE_CONFIG.projectId)throw Error('firebase-config');
@@ -107,7 +107,7 @@ async function onScanSuccess(decodedText){
  if(scanHandled)return;
  const key=extractKey(decodedText);
  if(!key){status('Código identificado, mas não contém uma chave de 44 dígitos. Tente novamente.');return}
- scanHandled=true;$('key').value=key;await stopCamera();await search();
+ scanHandled=true;$('key').value=key;$('manual').open=true;await stopCamera();await search();
 }
 $('scan').onclick=async()=>{
  await stopCamera();
