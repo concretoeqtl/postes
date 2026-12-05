@@ -42,3 +42,29 @@ Backend gratuito do aplicativo Recebimento de Postes. A planilha permanece priva
 - Os arquivos permanecerão privados; o acesso dos operadores será mediado pela aplicação autenticada.
 
 A conta de serviço usada para Sheets não pode ser proprietária de arquivos no Meu Drive. O upload no Meu Drive será feito em nome do proprietário por OAuth 2.0, com o escopo mínimo `drive.file`. A pasta será concedida ao app por meio do Google Picker, sem permissão geral ao Drive.
+
+## Autorização do Google Drive (OAuth pessoal)
+
+O Worker possui os endpoints de configuração:
+- `GET /oauth/start`: mostra formulário protegido pela chave temporária de configuração.
+- `POST /oauth/start`: valida a chave, cria estado CSRF e redireciona para o consentimento Google.
+- `GET /oauth/callback`: valida o estado, troca o código OAuth e armazena o refresh token no Durable Object.
+
+Variáveis e secrets necessários no Worker:
+- Variable `GOOGLE_OAUTH_CLIENT_ID`: Client ID do cliente Web OAuth criado no projeto em modo pessoal.
+- Secret `GOOGLE_OAUTH_CLIENT_SECRET`: Client Secret do cliente OAuth.
+- Secret `GOOGLE_OAUTH_SETUP_KEY`: chave longa e aleatória, usada somente para iniciar a autorização administrativa.
+- Variable `GOOGLE_DRIVE_OWNER_EMAIL`: conta proprietária autorizada.
+
+Escopo OAuth solicitado: `openid email https://www.googleapis.com/auth/drive.file`.
+O refresh token fica no armazenamento privado do Durable Object, nunca no navegador ou no GitHub.
+
+URI de redirecionamento autorizado:
+`https://recebimento-postes-api.concretoequatorial02.workers.dev/oauth/callback`
+
+Origem JavaScript autorizada para a interface e o Google Picker:
+`https://concretoeqtl.github.io`
+
+A API Drive também precisa estar habilitada no projeto Google Cloud que contém o cliente OAuth pessoal. O projeto Firebase original e o projeto OAuth pessoal são projetos separados.
+
+A pasta existente no Meu Drive deverá ser selecionada pelo proprietário via Google Picker usando o escopo `drive.file`; somente depois dessa autorização o Worker poderá criar anexos nela.
