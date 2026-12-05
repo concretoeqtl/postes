@@ -215,7 +215,9 @@ $('save').onclick=async()=>{
     itens:changes.map(c=>({
      id:c.x.id,
      recebido:c.recebido,
-     qtdRecebida:c.qtdRecebida
+     qtdRecebida:c.qtdRecebida,
+     expectedRecebido:c.x.RECEBIDO,
+     expectedQtdRecebida:c.x['QTD RECEBIDA']
     }))
    });
   }else{
