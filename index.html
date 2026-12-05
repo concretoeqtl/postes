@@ -54,7 +54,9 @@ article:has(.switch input:checked){border-color:#9bc9c0}.summary{border-radius:1
 .attach-head strong{display:block;color:#173e66}.attach-head small{display:block;color:#60758a;margin-top:3px}
 .attach-actions,.doc-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #attachment button{min-height:40px;padding:9px 13px;border-radius:10px}
-#startDocCamera,#uploadPdf{background:linear-gradient(110deg,#096ab9,#143c87);color:white}
+#startDocCamera,#importDoc,#uploadPdf{background:linear-gradient(110deg,#096ab9,#143c87);color:white}
+#importDoc{background:linear-gradient(110deg,#eef6fd,#dcecff);color:#174a7a;border:1px solid #c9dced}
+#docFile{display:none}
 #docCamera{margin-top:12px;background:#07111e;border-radius:14px;overflow:hidden}
 #docCameraView{position:relative;width:100%;max-height:65vh}
 #docVideo{display:block;width:100%;max-height:65vh;object-fit:contain;background:#050a12}
@@ -94,6 +96,8 @@ article:has(.switch input:checked){border-color:#9bc9c0}.summary{border-radius:1
  </div>
  <div class="attach-actions">
   <button type="button" id="startDocCamera">Abrir scanner</button>
+  <button type="button" id="importDoc" title="Importar arquivo"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:middle;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4h16v-4"/></svg>Importar anexo</button>
+  <input id="docFile" type="file" accept="image/*,application/pdf,.pdf">
  </div>
  <div id="docCamera" hidden>
   <div class="scanner-top"><strong>CAPTURA DA NOTA FISCAL</strong><span id="scannerStatus">Câmera pronta.</span></div>
@@ -287,7 +291,7 @@ $('save').onclick=async()=>{
    changes.push({x,recebido:yes.checked,qtdRecebida:n});
   }
  }
- if(!changes.length&&!documentPages.length){status('Nenhuma alteração para salvar.');return}
+ if(!changes.length&&!documentPages.length&&!documentPdfFile){status('Nenhuma alteração para salvar.');return}
  const pending=items.filter(x=>!x.controls.yes.checked);
  if(changes.length&&pending.length){
   const listed=pending.slice(0,15).map(x=>
@@ -305,7 +309,7 @@ $('save').onclick=async()=>{
  }
  busy=true;$('work').inert=true;
  try{
-  if(!test && documentPages.length){
+  if(!test && (documentPages.length||documentPdfFile)){
    $('docHint').textContent='Enviando o PDF para ANEXOS antes de confirmar o recebimento…';
    await uploadCapturedPdf();
   }
@@ -349,19 +353,21 @@ $('save').onclick=async()=>{
  }
 };
 
-let documentPages=[],scanDocumentModule=null,docStream=null,docCornerEditor=null;
+let documentPages=[],documentPdfFile=null,scanDocumentModule=null,docStream=null,docCornerEditor=null;
 let docBusy=false;
 
 function resetDocumentPages(){
  if(docCornerEditor){docCornerEditor.destroy();docCornerEditor=null}
  $('cornerEditorPanel').hidden=true;
  $('editorHost').replaceChildren();
- documentPages=[];
+ documentPages=[];documentPdfFile=null;
+ if($('docFile'))$('docFile').value='';
  const tray=$('docPages');if(tray)tray.replaceChildren();
  if($('uploadControls'))$('uploadControls').hidden=true;
  if($('attachmentStatus'))$('attachmentStatus').textContent='Nenhuma página digitalizada.';
  if($('docHint'))$('docHint').textContent='A câmera abre dentro do aplicativo. Depois da captura, você poderá conferir e ajustar os quatro cantos.';
  if($('startDocCamera'))$('startDocCamera').textContent='Abrir scanner';
+ if($('importDoc'))$('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||test;
 }
 function renderAttachmentPanel(){
  const attached=items.map(x=>String(x.ANEXOS||'').trim()).find(Boolean)||'';
@@ -369,14 +375,28 @@ function renderAttachmentPanel(){
  if(attached){
   label.replaceChildren(document.createTextNode('PDF já registrado na planilha. '));
   const link=document.createElement('a');link.href=attached;link.target='_blank';link.rel='noopener';link.textContent='Abrir anexo';label.append(link);
-  $('startDocCamera').disabled=true;$('uploadControls').hidden=true;
+  $('startDocCamera').disabled=true;$('importDoc').disabled=true;$('uploadControls').hidden=true;
   return;
  }
  $('startDocCamera').disabled=test;
+ $('importDoc').disabled=test;
  label.textContent=test?'Anexos disponíveis no recebimento real.':'Nenhuma página digitalizada.';
 }
 function renderDocumentPages(){
  const tray=$('docPages');tray.replaceChildren();
+ if(documentPdfFile){
+  const card=element('div','');card.className='doc-page';
+  const name=element('strong',documentPdfFile.name);name.style.cssText='display:block;overflow-wrap:anywhere;color:#173e66;font-size:.8rem';
+  const caption=element('small','PDF IMPORTADO');caption.className='muted';
+  const remove=element('button','×');remove.type='button';remove.title='Remover PDF importado';
+  remove.onclick=()=>{documentPdfFile=null;renderDocumentPages()};
+  card.append(name,caption,remove);tray.append(card);
+  $('uploadControls').hidden=false;
+  $('startDocCamera').disabled=true;
+  $('importDoc').disabled=false;
+  $('attachmentStatus').textContent='PDF pronto para anexar ao confirmar o recebimento.';
+  return;
+ }
  documentPages.forEach((canvas,index)=>{
   const card=element('div','');card.className='doc-page';
   const image=document.createElement('img');image.alt='Página '+(index+1);image.src=canvas.toDataURL('image/jpeg',.92);
@@ -391,6 +411,7 @@ function renderDocumentPages(){
  });
  $('uploadControls').hidden=documentPages.length===0;
  $('startDocCamera').textContent=documentPages.length?'Adicionar página':'Abrir scanner';
+ $('importDoc').disabled=test||!!items.some(x=>String(x.ANEXOS||'').trim());
  $('attachmentStatus').textContent=documentPages.length+' página(s) digitalizada(s). O PDF será enviado automaticamente ao confirmar o recebimento.';
 }
 async function getScanDocument(){
@@ -550,6 +571,48 @@ async function captureDocumentPage(){
   if(docStream)await closeDocumentCamera();
  }finally{docBusy=false}
 }
+async function imageFileToCanvas(file){
+ if(!file.type.startsWith('image/'))throw new Error('Selecione uma imagem ou um arquivo PDF.');
+ if(file.size>25*1024*1024)throw new Error('A imagem ultrapassa o limite de 25 MB.');
+ let source;
+ if(typeof createImageBitmap==='function')source=await createImageBitmap(file);
+ else source=await new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Não foi possível abrir a imagem.'))};
+  img.src=url;
+ });
+ const scale=Math.min(1,2800/Math.max(source.width,source.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
+ canvas.getContext('2d',{alpha:false}).drawImage(source,0,0,canvas.width,canvas.height);
+ if(typeof source.close==='function')source.close();
+ return canvas;
+}
+async function importDocumentFile(file){
+ if(!file||docBusy||busy)return;
+ $('importDoc').disabled=true;
+ try{
+  if(docStream)await closeDocumentCamera();
+  if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+   if(documentPages.length)throw new Error('Remova as páginas digitalizadas antes de importar um PDF.');
+   if(file.size>10*1024*1024)throw new Error('O PDF ultrapassa o limite de 10 MB.');
+   documentPdfFile=file;
+   $('docHint').textContent='PDF importado. O arquivo original será enviado ao confirmar o recebimento.';
+   renderDocumentPages();return;
+  }
+  if(documentPdfFile)throw new Error('Remova o PDF importado antes de adicionar imagens.');
+  $('docHint').textContent='Carregando imagem para ajuste…';
+  const image=await imageFileToCanvas(file);
+  await openDocumentCornerEditor(image);
+ }catch(error){
+  $('docHint').textContent=error.message||'Não foi possível importar o anexo.';
+ }finally{
+  $('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||test;
+  $('docFile').value='';
+ }
+}
+$('importDoc').onclick=()=>{if(!busy&&!test)$('docFile').click()};
+$('docFile').onchange=async event=>{const file=event.target.files?.[0];if(file)await importDocumentFile(file)};
 $('startDocCamera').onclick=async()=>{
  if(busy||test||items.some(x=>String(x.ANEXOS||'').trim()))return;
  $('startDocCamera').disabled=true;
@@ -623,10 +686,10 @@ function blobToBase64(blob){
  });
 }
 async function uploadCapturedPdf(){
- if(test||!loaded||!documentPages.length)throw new Error('Nenhuma página está pronta para anexar.');
+ if(test||!loaded||(!documentPages.length&&!documentPdfFile))throw new Error('Nenhum anexo está pronto para enviar.');
  await closeDocumentCamera();
- $('docHint').textContent='Gerando PDF…';
- const blob=await makeInvoicePdf();
+ $('docHint').textContent=documentPdfFile?'Preparando PDF importado…':'Gerando PDF…';
+ const blob=documentPdfFile||await makeInvoicePdf();
  if(blob.size>10*1024*1024)throw new Error('O PDF ultrapassou 10 MB. Reduza a quantidade de páginas ou importe imagens menores.');
  const pdfBase64=await blobToBase64(blob);
  $('docHint').textContent='Enviando PDF para a pasta ANEXOS…';
