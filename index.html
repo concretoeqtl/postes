@@ -223,6 +223,7 @@ function render(){
    yes.onchange=()=>{quantity.disabled=minus.disabled=plus.disabled=!yes.checked;if(yes.checked&&!quantity.value)quantity.value=String(x['QTD NF']||'');state.textContent=yes.checked?'Sim':'Não';const all=$('confirmAll');if(all)all.checked=items.every(item=>item.controls.yes.checked)};
    card.append(info,received,field);out.append(card);x.controls={yes,quantity,state,minus,plus};
  }
+ const all=$('confirmAll');all.checked=items.every(x=>x.RECEBIDO===true);
  $('save').hidden=false;
  $('attachment').hidden=false;
  renderAttachmentPanel();
@@ -523,7 +524,6 @@ function blobToBase64(blob){
 }
 async function uploadCapturedPdf(){
  if(test||!loaded||!documentPages.length)throw new Error('Nenhuma página está pronta para anexar.');
- await closeDocumentCamera();
  $('docHint').textContent='Gerando PDF…';
  const blob=await makeInvoicePdf();
  if(blob.size>10*1024*1024)throw new Error('O PDF ultrapassou 10 MB. Reduza a quantidade de páginas ou importe imagens menores.');
