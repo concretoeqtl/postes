@@ -32,9 +32,7 @@
 <section id="app-view" hidden>
 <div class="workspace-head"><div><span class="eyebrow">CONFERÊNCIA</span><h2>Conferir nota fiscal</h2></div><button id="logout-button" class="alt" type="button">Sair</button></div>
 <section class="search-panel">
-<div class="tools"><button id="scan" type="button">▥ &nbsp; Escanear nota fiscal</button><button id="stop" class="alt" type="button" hidden>Fechar câmera</button></div>
-<details id="manual"><summary>Digitar chave de acesso</summary><div class="keyline"><input id="access-key" inputmode="numeric" maxlength="44" placeholder="Chave de acesso com 44 dígitos"><button id="find" type="button">Buscar</button></div></details>
-<video id="video" hidden playsinline muted></video>
+<form id="invoice-form"><label for="access-key">Chave de acesso da NF-e<input id="access-key" inputmode="numeric" maxlength="44" placeholder="Digite ou cole a chave de 44 dígitos" required></label><button type="submit">Consultar <span>→</span></button></form>
 </section>
 <div id="invoice-result" aria-live="polite"></div>
 </section>
