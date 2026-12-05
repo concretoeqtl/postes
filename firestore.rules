@@ -4,17 +4,13 @@ service cloud.firestore {
     function verified() {
       return request.auth != null && request.auth.token.email_verified == true;
     }
-    function permittedDomain() {
-      return verified() && request.auth.token.email.lower().split('@')[1] in
-        get(/databases/$(database)/documents/config/acesso).data.dominios;
-    }
     function active() {
-      return permittedDomain() &&
+      return verified() &&
         get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.ativo == true;
     }
     match /usuarios/{uid} {
       allow get: if verified() && request.auth.uid == uid;
-      allow create: if permittedDomain() && request.auth.uid == uid &&
+      allow create: if verified() && request.auth.uid == uid &&
         request.resource.data.keys().hasOnly(['ativo','email']) &&
         request.resource.data.ativo == true && request.resource.data.email == request.auth.token.email;
     }
