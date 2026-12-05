@@ -2,40 +2,25 @@
 
 Aplicação web para consulta de notas fiscais e conferência de recebimento de materiais.
 
-## Arquitetura
+## Aplicação principal
 
-- **Frontend:** HTML, CSS e JavaScript modular.
+- **Frontend GitHub Pages:** `index.html`.
+- **Configuração pública do Firebase e endereço da API:** `assets/js/config.js` (arquivo utilizado pelo frontend).
 - **Autenticação:** Firebase Authentication.
-- **Dados operacionais:** Google Sheets, acessado por Google Apps Script.
-- **Hospedagem prevista:** GitHub Pages.
+- **API operacional:** Cloudflare Worker em `api/src/index.js`.
+- **Dados:** Google Sheets e anexos no Google Drive, acessados pelo Worker.
+- **Configuração do Worker:** `api/wrangler.jsonc`.
 
-## Estrutura
+## Hospedagem Firebase
 
-```
-index.html
-assets/
-  css/style.css
-  js/
-    config.js
-    auth.js
-    api.js
-    app.js
-apps-script/
-  Code.gs
-```
+O diretório `public/` é o destino configurado em `firebase.json`. A página `public/index.html` e as regras `firestore.rules` são mantidas para essa publicação. O projeto Firebase é definido em `.firebaserc`.
 
-## Configuração pendente
+O script `deploy/publicar.sh` publica o Hosting e as regras do Firestore e, em seguida, executa `deploy/carregar_teste.py` para disponibilizar os registros fictícios definidos em `deploy/nota-teste.json`.
 
-1. Preencher os dados do projeto Firebase em `assets/js/config.js`.
-2. Vincular o Apps Script à planilha **Base de Notas — Recebimento de Postes**.
-3. Confirmar o cabeçalho exato da coluna da chave NF-e. O código inicial procura `CHAVE`.
-4. Publicar o Apps Script como aplicação web e informar a URL em `APPS_SCRIPT_URL`.
-5. Revisar as regras de autorização antes de liberar o uso.
+## Validação
+
+O workflow `.github/workflows/validate-api.yml` verifica a sintaxe do Worker, do módulo frontend e a configuração do Wrangler.
 
 ## Segurança
 
-O Firebase autentica o usuário, mas a autorização de acesso à planilha também deverá ser validada no backend. Não inserir credenciais privadas ou tokens no frontend.
-
-## Status
-
-Estrutura inicial do projeto. A integração ainda depende da configuração do Firebase, do cabeçalho real da planilha e da publicação do Apps Script.
+As configurações em `assets/js/config.js` são públicas e não devem conter credenciais privadas. Chaves de serviço, segredos OAuth e tokens devem permanecer exclusivamente nas variáveis e secrets do Cloudflare Worker.
