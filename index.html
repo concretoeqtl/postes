@@ -125,7 +125,7 @@ const $=id=>document.getElementById(id);
 const testKey='1'.padStart(44,'0');
 let auth,A,test=false,items=[],loaded='',scanner=null,scanRunning=false,scanHandled=false,busy=false;
 const status=text=>$('msg').textContent=text;
-function clearNote(){if(docStream)closeDocumentCamera();items=[];loaded='';$('result').replaceChildren();$('save').hidden=true;$('attachment').hidden=true;resetDocumentPages()}
+function clearNote(){if(docStream)closeDocumentCamera();items=[];loaded='';$('result').replaceChildren();$('save').hidden=true;$('attachment').hidden=true;$('manual').open=false;resetDocumentPages()}
 function openWork(){clearNote();$('manual').open=false;$('entry').hidden=true;$('work').hidden=false;$('heading').textContent='Conferir nota fiscal';$('mode').textContent=test?'Demonstração':'Recebimento';$('key').value=test?testKey:''}
 async function connect(){
  if(auth)return;
@@ -192,7 +192,7 @@ async function onScanSuccess(decodedText){
  if(scanHandled)return;
  const key=extractKey(decodedText);
  if(!key){status('Código identificado, mas não contém uma chave de 44 dígitos. Tente novamente.');return}
- scanHandled=true;$('key').value=key;$('manual').open=true;await stopCamera();await search();
+ scanHandled=true;$('key').value=key;await stopCamera();await search();
 }
 $('scan').onclick=async()=>{
  await stopCamera();
@@ -204,7 +204,7 @@ $('scan').onclick=async()=>{
   await scanner.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.max(220,Math.floor(w*.92)),height:Math.min(170,Math.floor(h*.72))}),aspectRatio:1.777},onScanSuccess,()=>{});
   scanRunning=true;status('Câmera ativa. Posicione o código de barras na horizontal dentro da área de leitura.');
  }catch(e){
-  await stopCamera();$('manual').open=true;
+  await stopCamera();
   status('Não foi possível iniciar o leitor. Verifique a permissão da câmera e a conexão com a internet.');
  }
 };
@@ -335,7 +335,7 @@ $('save').onclick=async()=>{
   }
   clearNote();
   $('key').value='';
-  $('manual').open=true;
+  $('manual').open=false;
   status(test
    ?'Recebimento de teste concluído. Informe a próxima chave.'
    :'Recebimento confirmado. Informe a próxima chave.');
