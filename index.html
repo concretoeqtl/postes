@@ -194,6 +194,21 @@ $('find').onclick=search;$('key').oninput=()=>{revision++;clearNote();status('')
 $('demo').onclick=()=>{test=true;openWork();search()};
 $('save').onclick=async()=>{
  if(busy||!loaded)return;
+ const pending=items.filter(x=>!x.controls.yes.checked);
+ if(pending.length){
+  const listed=pending.slice(0,15).map(x=>
+   '• '+x.MATERIAL+(x.DESCRICAO?' — '+x.DESCRICAO:'')
+  ).join('\n');
+  const extra=pending.length>15?'\n... e mais '+(pending.length-15)+' item(ns).':'';
+  const confirmed=window.confirm(
+   'Os itens abaixo estão marcados como NÃO RECEBIDOS:\n\n'+listed+extra+
+   '\n\nConfirma que esses itens realmente não foram recebidos?'
+  );
+  if(!confirmed){
+   status('Operação cancelada. Nenhuma alteração foi enviada.');
+   return;
+  }
+ }
  const changes=[];
  for(const x of items){
   const {yes,quantity}=x.controls;
@@ -221,20 +236,24 @@ $('save').onclick=async()=>{
     }))
    });
   }else{
-   const saved=items.map(({controls,...row})=>({
-    ...row,
-    ...(changes.find(c=>c.x.id===row.id)?{
-     RECEBIDO:changes.find(c=>c.x.id===row.id).recebido,
-     'QTD RECEBIDA':changes.find(c=>c.x.id===row.id).qtdRecebida
-    }:{})
-   }));
+   const changedById=new Map(changes.map(c=>[c.x.id,c]));
+   const saved=items.map(({controls,...row})=>{
+    const change=changedById.get(row.id);
+    return change?{
+     ...row,
+     RECEBIDO:change.recebido,
+     'QTD RECEBIDA':change.qtdRecebida
+    }:row;
+   });
    sessionStorage.setItem('postes-demo-v1',JSON.stringify(saved));
   }
-  changes.forEach(c=>{
-   c.x.RECEBIDO=c.recebido;
-   c.x['QTD RECEBIDA']=c.qtdRecebida;
-  });
-  status(test?'Recebimento de teste salvo nesta sessão.':'Recebimento confirmado na planilha.');
+  clearNote();
+  $('key').value='';
+  $('manual').open=true;
+  status(test
+   ?'Recebimento de teste concluído. Informe a próxima chave.'
+   :'Recebimento confirmado. Informe a próxima chave.');
+  $('key').focus();
  }catch(e){
   status(e.message==='conflict'
    ?'Outro operador alterou o item. Busque a nota novamente.'
