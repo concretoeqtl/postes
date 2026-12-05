@@ -378,6 +378,20 @@ export class SheetGate {
         current.count += 1;
         await this.state.storage.put(key, current);
 
+        // A cota do Google conta todas as chamadas da conta de serviço como um único usuário.
+        // Reserva-se margem abaixo do limite oficial de 60 chamadas por minuto.
+        const globalKey = "rate:google-sheets";
+        const globalStored = await this.state.storage.get(globalKey);
+        const globalRate = !globalStored || now - globalStored.startedAt >= 60
+          ? { startedAt: now, count: 0 }
+          : globalStored;
+        const weight = body.action === "atualizar" ? 5 : 1;
+        if (globalRate.count + weight > 50) {
+          throw new HttpError(429, "Limite compartilhado de consultas à planilha atingido. Aguarde até 1 minuto.");
+        }
+        globalRate.count += weight;
+        await this.state.storage.put(globalKey, globalRate);
+
         const data = await executeAction(this.env, body);
         return new Response(JSON.stringify({ ok: true, data: data }), {
           status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
