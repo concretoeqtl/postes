@@ -31,3 +31,14 @@ Backend gratuito do aplicativo Recebimento de Postes. A planilha permanece priva
 - Gravação e auditoria são feitas na mesma operação atômica da Google Sheets API.
 - Um Durable Object serializa chamadas, limita cada usuário a 60 operações por minuto e reserva no máximo 50 chamadas ponderadas por minuto para a conta de serviço compartilhada, mantendo margem abaixo da cota oficial do Google.
 - A chave privada da conta de serviço nunca deve ficar no GitHub, HTML ou JavaScript do navegador.
+
+## Anexos de notas fiscais
+
+- Pasta de destino no Drive: `RECEBIMENTO_POSTES/ANEXOS`.
+- ID da pasta: `1MAA7sI1uORDQVeawcr3wYZtNJjBfmNwb`.
+- Nome do PDF: `NUMERO_NOTA_FISCAL_FORNECEDOR.pdf`.
+- Um único PDF por chave de nota fiscal.
+- A coluna N (ANEXOS) receberá o link do arquivo.
+- Os arquivos permanecerão privados; o acesso dos operadores será mediado pela aplicação autenticada.
+
+A conta de serviço usada para Sheets não pode ser proprietária de arquivos no Meu Drive. O upload no Meu Drive será feito em nome do proprietário por OAuth 2.0, com o escopo mínimo `drive.file`. A pasta será concedida ao app por meio do Google Picker, sem permissão geral ao Drive.
