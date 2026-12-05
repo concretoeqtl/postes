@@ -9,6 +9,7 @@
   "vars": {
     "FIREBASE_API_KEY": "AIzaSyDjwnw76EjzA3H_nrsaG4fGi99bkTMhrXs",
     "GOOGLE_SPREADSHEET_ID": "1q3Cc7dDtrxPMNHuxS0GfUXrVrqafrGuCGNfs5dudLfM",
+    "DRIVE_FOLDER_ID": "1MAA7sI1uORDQVeawcr3wYZtNJjBfmNwb",
     "ALLOWED_ORIGIN": "https://concretoeqtl.github.io"
   },
   "durable_objects": {
