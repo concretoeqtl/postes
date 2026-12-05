@@ -172,6 +172,74 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
 @media(max-width:600px){#installApp{right:12px;bottom:12px;width:42px;min-width:42px;height:42px;min-height:42px}}
 
 #loginScene[hidden],#work[hidden],#headerHome[hidden],#headerInvoice[hidden],#lookupPanel[hidden],#scanArea[hidden],#result[hidden],#attachment[hidden],#docCamera[hidden],#cornerEditorPanel[hidden],#manual[hidden],#recentPanel[hidden],#save[hidden],#openLatest[hidden],#uploadControls[hidden],#fineAdjustPanel[hidden]{display:none!important}
+
+/* LOGIN: AUTOFILL LIMPO E IMAGEM INTEGRADA AO CONTAINER */
+#loginScene{
+ position:relative;
+ isolation:isolate;
+ background:linear-gradient(180deg,#eaf5fc 0%,#f7fbff 72%,#eaf4fb 100%);
+}
+#loginScene .art{
+ position:absolute;
+ z-index:0;
+ inset:0 0 auto;
+ width:100%;
+ height:73%;
+ min-height:0;
+ flex:none;
+ background-color:#eaf5fc;
+ background-size:cover;
+ background-position:center 22%;
+}
+#loginScene .art:after{
+ content:"";
+ position:absolute;
+ inset:0;
+ background:linear-gradient(180deg,#eaf5fc08 0%,#eaf5fc08 48%,#eaf5fc55 69%,#eaf5fc 100%);
+ pointer-events:none;
+}
+#loginScene #entry{
+ position:relative;
+ z-index:1;
+ flex:none;
+ margin-top:auto;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
+}
+#login .login-field input{
+ min-width:0;
+ border:0;
+ border-radius:999px;
+ outline:0;
+ background:transparent;
+ box-shadow:none;
+ -webkit-appearance:none;
+ appearance:none;
+}
+#login .login-field input:-webkit-autofill,
+#login .login-field input:-webkit-autofill:hover,
+#login .login-field input:-webkit-autofill:focus,
+#login .login-field input:-webkit-autofill:active{
+ border-radius:999px!important;
+ -webkit-box-shadow:0 0 0 1000px #f8fbff inset!important;
+ box-shadow:0 0 0 1000px #f8fbff inset!important;
+ -webkit-text-fill-color:#163d62!important;
+ caret-color:#163d62;
+ transition:background-color 99999s ease-out 0s;
+}
+#login .login-field input:autofill{
+ border-radius:999px!important;
+ box-shadow:0 0 0 1000px #f8fbff inset!important;
+ color:#163d62!important;
+}
+@media(max-width:600px){
+ #loginScene{height:100svh;min-height:640px;max-height:960px}
+ #loginScene .art{height:74%;background-position:center 22%}
+ #loginScene #entry{padding:20px 18px max(22px,env(safe-area-inset-bottom))}
+}
+
 </style>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6m-3-3h6"/></symbol><symbol id="i-enter" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
