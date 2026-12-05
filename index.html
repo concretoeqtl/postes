@@ -194,6 +194,18 @@ $('find').onclick=search;$('key').oninput=()=>{revision++;clearNote();status('')
 $('demo').onclick=()=>{test=true;openWork();search()};
 $('save').onclick=async()=>{
  if(busy||!loaded)return;
+ const changes=[];
+ for(const x of items){
+  const {yes,quantity}=x.controls;
+  const n=yes.checked?Number(quantity.value):0;
+  if(yes.checked&&(!Number.isSafeInteger(n)||n<1)){
+   quantity.focus();status('Informe a quantidade inteira recebida.');return;
+  }
+  if(yes.checked!==x.RECEBIDO||n!==x['QTD RECEBIDA']){
+   changes.push({x,recebido:yes.checked,qtdRecebida:n});
+  }
+ }
+ if(!changes.length){status('Nenhuma alteração para salvar.');return}
  const pending=items.filter(x=>!x.controls.yes.checked);
  if(pending.length){
   const listed=pending.slice(0,15).map(x=>
@@ -209,18 +221,6 @@ $('save').onclick=async()=>{
    return;
   }
  }
- const changes=[];
- for(const x of items){
-  const {yes,quantity}=x.controls;
-  const n=yes.checked?Number(quantity.value):0;
-  if(yes.checked&&(!Number.isSafeInteger(n)||n<1)){
-   quantity.focus();status('Informe a quantidade inteira recebida.');return;
-  }
-  if(yes.checked!==x.RECEBIDO||n!==x['QTD RECEBIDA']){
-   changes.push({x,recebido:yes.checked,qtdRecebida:n});
-  }
- }
- if(!changes.length){status('Nenhuma alteração para salvar.');return}
  busy=true;$('work').inert=true;
  try{
   if(!test){
