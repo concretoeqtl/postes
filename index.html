@@ -115,6 +115,39 @@ footer{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;justi
 #msg{position:fixed;left:50%;bottom:88px;z-index:200;transform:translateX(-50%);width:min(calc(100% - 26px),420px);margin:0;padding:10px 14px;border:1px solid #d5e4ed;border-radius:14px;background:#fff;color:#285575;font-size:.63rem;font-weight:850;text-align:center;text-transform:uppercase}#msg:empty{display:none}
 @keyframes screen-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.bar{min-height:82px;padding:9px 15px 12px}.avatar{width:47px;height:47px}.header-copy strong{font-size:.9rem}.header-copy small{font-size:.51rem}#entry{padding:19px 18px max(20px,env(safe-area-inset-bottom))}#scan{width:164px;height:164px;min-height:164px}.home-actions{gap:9px}.home-actions button{height:71px;min-height:71px}#lookupPanel{padding:11px 12px}.invoice-summary{grid-template-columns:44px minmax(0,1fr) 79px;gap:6px;padding:9px}.invoice-icon .icon{width:36px;height:36px}.invoice-meta-group dd{font-size:.67rem}.supplier-logo{width:41px;height:41px}.items-counter{min-width:85px;height:42px}#bulkConfirm{max-width:calc(100% - 93px);min-height:42px;padding:0 7px;gap:6px;font-size:.52rem}#result article{grid-template-columns:44px minmax(0,1fr) 65px 87px;gap:5px;padding:7px;min-height:80px}.poste-thumb,.poste-thumb img{width:44px;height:44px;min-width:44px}.info strong{font-size:.62rem}.info p{font-size:.47rem}.qty{font-size:.46rem}.step button{width:22px;min-width:22px}.step input[type=number]{width:29px;font-size:.68rem}#attachment{margin:0 7px 8px;padding:9px}.attach-content-row{gap:7px}.attach-actions{gap:6px}.attach-actions button{width:42px;height:42px;min-height:42px}.doc-page{width:57px;height:70px}#docPages{gap:7px;padding:9px 5px 5px}.editor-frame{max-height:58svh;min-height:245px}.editor-tools{gap:6px}.editor-tools button{min-height:53px}.editor-confirm button{width:62px;height:62px;min-height:62px}}
+
+/* AJUSTES RESPONSIVOS — CORREÇÃO DOS CONTROLES E ALINHAMENTO */
+header{border-radius:0 0 28% 28%/0 0 8% 8%}
+.bar{min-height:74px;padding:8px 16px 10px}
+.header-copy{gap:3px}
+.header-copy strong{font-size:.92rem}
+.header-copy small{font-size:.52rem;letter-spacing:.16em}
+#login .tabs{width:max-content;justify-content:center;gap:12px;margin:0 auto 15px;padding:0;border:0;background:transparent}
+#login .tabs button{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;min-height:54px;padding:0;border:1px solid #d6e5ef;border-radius:50%;background:linear-gradient(145deg,#fff,#eaf4fb);color:#315c7d;box-shadow:0 5px 14px #1b527d16}
+#login .tabs button[aria-pressed=true]{background:linear-gradient(135deg,#2184c4,#124c8d);border-color:#ccecf9;color:#fff;box-shadow:0 0 0 3px #d9f5ff,0 7px 16px #174f8030}
+#login #submitAuth{display:grid;place-items:center;flex:0 0 84px;width:84px;height:84px;min-width:84px;min-height:84px;max-width:84px;margin:17px auto 1px;padding:0;border:4px solid #ddf7ff;border-radius:50%;background:radial-gradient(circle at 34% 25%,#168bd7,#1261a7 58%,#0b3c76);color:#fff;box-shadow:0 0 0 4px #74d7ef,0 0 22px 7px #55c7e877,0 12px 23px #124f8738}
+#login #submitAuth .icon{width:29px;height:29px}
+.scan-stage{width:100%;padding:23px 0 20px}
+#lookupPanel #scan{display:grid;place-items:center;flex:0 0 164px;width:164px;height:164px;min-width:164px;min-height:164px;max-width:164px;aspect-ratio:1;margin:0 auto;padding:0;border:6px solid #f7fdff;border-radius:50%;background:radial-gradient(circle at 33% 24%,#258fca,#1766a4 58%,#0c3b72);color:#fff;box-shadow:0 0 0 4px #84d6ec,0 0 26px 9px #5bbfdf7d,0 14px 27px #1b568733}
+#lookupPanel #scan .icon{width:58px;height:58px}
+#result article{grid-template-columns:44px minmax(0,1fr) 64px 94px;grid-template-areas:"thumb info switch qty";align-items:center;gap:5px;padding:8px 7px}
+#result .poste-thumb{grid-area:thumb;justify-self:center}
+#result .info{grid-area:info;min-width:0;align-self:center}
+#result .switch{grid-area:switch;justify-self:center;align-self:center;width:100%;text-align:center}
+#result .qty{grid-area:qty;justify-self:stretch;align-self:center;justify-items:center;width:100%;text-align:center;white-space:nowrap}
+#result .qty>label{display:block;width:100%;text-align:center;white-space:nowrap}
+#result .qty .step{width:100%;min-width:0}
+#result .qty .step input[type=number]{flex:1;min-width:0}
+@media(max-width:380px){
+ #result article{grid-template-columns:40px minmax(0,1fr) 57px 84px;gap:4px;padding:7px 6px}
+ #result .poste-thumb,#result .poste-thumb img{width:40px;height:40px;min-width:40px}
+ #result .info strong{font-size:.59rem}
+ #result .info p{font-size:.44rem}
+ #result .qty{font-size:.43rem}
+ #result .step button{width:20px;min-width:20px}
+ #result .step input[type=number]{width:25px;font-size:.64rem}
+}
+
 #loginScene[hidden],#work[hidden],#headerHome[hidden],#headerInvoice[hidden],#lookupPanel[hidden],#scanArea[hidden],#result[hidden],#attachment[hidden],#docCamera[hidden],#cornerEditorPanel[hidden],#manual[hidden],#recentPanel[hidden],#save[hidden],#openLatest[hidden],#uploadControls[hidden],#fineAdjustPanel[hidden]{display:none!important}
 </style>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
