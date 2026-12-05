@@ -26,7 +26,11 @@ function toNumber(value) {
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
   if (value == null || value === "") return 0;
   let text = String(value).trim().replace(/\s/g, "");
-  if (text.indexOf(",") >= 0) text = text.replace(/\./g, "").replace(",", ".");
+  if (text.indexOf(",") >= 0) {
+    text = text.replace(/\./g, "").replace(",", ".");
+  } else if (/^-?\d{1,3}(?:\.\d{3})+$/.test(text)) {
+    text = text.replace(/\./g, "");
+  }
   const number = Number(text);
   return Number.isFinite(number) ? number : 0;
 }
