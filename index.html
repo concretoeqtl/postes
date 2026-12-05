@@ -370,7 +370,6 @@ function blendDocumentCorners(previous,next,weight){
 }
 function updateStableDocumentCorners(next){
  const now=performance.now(),width=$('docVideo').videoWidth||1000;
- const normalLimit=width*.024,candidateLimit=width*.012;
  if(!docSmoothedCorners){
   docSmoothedCorners=cloneDocumentCorners(next);
   docCandidateCorners=null;docCandidateCount=0;
@@ -378,30 +377,35 @@ function updateStableDocumentCorners(next){
   return true;
  }
  const distance=documentCornerDistance(next,docSmoothedCorners);
- if(distance<=normalLimit){
-  docSmoothedCorners=blendDocumentCorners(docSmoothedCorners,next,.18);
+ const jumpLimit=width*.32;
+ // Reject only isolated, very large jumps. Normal hand movements and gradual
+ // repositioning must keep moving the outline instead of resetting a candidate counter.
+ if(distance>jumpLimit){
+  if(docCandidateCorners&&documentCornerDistance(next,docCandidateCorners)<=width*.14){
+   docCandidateCorners=blendDocumentCorners(docCandidateCorners,next,.55);
+   docCandidateCount++;
+  }else{
+   docCandidateCorners=cloneDocumentCorners(next);
+   docCandidateCount=1;
+  }
+  docStable=0;docStableSince=now;
+  if(docCandidateCount<2)return false;
+  docSmoothedCorners=blendDocumentCorners(docSmoothedCorners,docCandidateCorners,.82);
   docCandidateCorners=null;docCandidateCount=0;
+  return false;
+ }
+ docCandidateCorners=null;docCandidateCount=0;
+ // Responsive smoothing: follow larger motion faster, damp only small jitter.
+ const weight=distance>width*.075?.62:distance>width*.025?.46:.30;
+ docSmoothedCorners=blendDocumentCorners(docSmoothedCorners,next,weight);
+ if(distance<=width*.018){
   if(docStable===0)docStableSince=now;
   docStable++;
   return true;
  }
- // A sudden jump is not accepted immediately. Require several detections
- // to agree on the new position before allowing the outline to follow it.
- if(docCandidateCorners&&documentCornerDistance(next,docCandidateCorners)<=candidateLimit){
-  docCandidateCorners=blendDocumentCorners(docCandidateCorners,next,.35);
-  docCandidateCount++;
- }else{
-  docCandidateCorners=cloneDocumentCorners(next);
-  docCandidateCount=1;
- }
  docStable=0;docStableSince=now;
- if(docCandidateCount>=3){
-  docSmoothedCorners=blendDocumentCorners(docSmoothedCorners,docCandidateCorners,.68);
-  docCandidateCorners=null;docCandidateCount=0;
- }
  return false;
 }
-
 
 function resetDocumentPages(){
  documentPages=[];
@@ -582,7 +586,7 @@ async function documentDetectionLoop(){
  try{
   if(!document.hidden&&$('docVideo').readyState>=2){
    const result=await docScanner.scan($('docVideo'),{
-    mode:'detect',minDetectionConfidence:.58,maxProcessingDimension:800
+    mode:'detect',minDetectionConfidence:.45,maxProcessingDimension:960
    });
    if(result.success&&result.corners){
     docMissed=0;
@@ -602,17 +606,16 @@ async function documentDetectionLoop(){
     }
    }else{
     docMissed++;
-    // Ignore one or two weak frames instead of making the green outline blink.
-    if(docMissed<=3&&docSmoothedCorners){
+    // Keep the last outline for at most two weak frames, then remove it
+    // so the UI never suggests that an obsolete rectangle is still detected.
+    if(docMissed<=2&&docSmoothedCorners){
      drawDocumentOutline({success:true,corners:docSmoothedCorners});
-     $('scannerStatus').textContent='Mantendo o último enquadramento válido…';
+     $('scannerStatus').textContent='Verificando a folha…';
     }else{
      docStable=0;docStableSince=performance.now();
      docCandidateCorners=null;docCandidateCount=0;
-     if(docMissed>=5){
-      docSmoothedCorners=null;
-      drawDocumentOutline(null);
-     }
+     docSmoothedCorners=null;
+     drawDocumentOutline(null);
      $('scannerStatus').textContent='Procurando as bordas da folha…';
     }
    }
