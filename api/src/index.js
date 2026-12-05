@@ -331,6 +331,15 @@ async function authenticateFirebase(env, idToken) {
 }
 
 
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function htmlPage(title, message) {
   return new Response(
     "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" +
@@ -476,7 +485,7 @@ async function finishDriveOAuth(request, env) {
   });
   if (!stored.ok) return htmlPage("Falha ao guardar a autorização", "O token foi recebido, mas não foi possível guardá-lo no armazenamento privado do Worker.");
 
-  return htmlPage("Google Drive autorizado", "A conta " + email + " foi conectada com sucesso. Você já pode fechar esta janela.");
+  return htmlPage("Google Drive autorizado", "A conta " + escapeHtml(email) + " foi conectada com sucesso. Você já pode fechar esta janela.");
 }
 
 async function getGoogleDriveAccessToken(env) {
