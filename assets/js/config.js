@@ -6,5 +6,5 @@ export const FIREBASE_CONFIG = {
   appId: "1:801011427208:web:c8a9c8821d5954fa17fc3d"
 };
 
-// Será preenchida após a implantação do Apps Script como aplicativo da Web.
-export const APPS_SCRIPT_URL = "";
+// Endpoint publicado do Apps Script.
+export const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4Cr9Bv1zBbC833DvKa_nyJ-W3I90ygPH6GWQKGFv_7DLufjgluUDQwANpT9rSAShS/exec";
