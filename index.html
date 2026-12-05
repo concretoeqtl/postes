@@ -159,9 +159,23 @@ function render(){
  $('save').hidden=false;
 }
 let revision=0;
-async function search(){const rev=++revision;clearNote();const k=$('key').value.trim();if(!/^\d{44}$/.test(k)){status('Informe uma chave de 44 dígitos.');return}
- try{let rows;if(test){let saved;try{saved=JSON.parse(sessionStorage.getItem('postes-demo-v1'))}catch{}rows=k===testKey?(saved||sample()):[]}else{const docs=await F.getDocsFromServer(F.collection(db,'notas',k,'itens'));rows=docs.docs.map(d=>({...d.data(),id:d.id}))}
- if(rev!==revision)return;if(!rows.length){status('Nota fiscal não encontrada.');return}items=rows;loaded=k;render();status('')}catch{status('Consulta indisponível. Verifique sua conexão e seu acesso.')}}
+async function search(){
+ const rev=++revision,k=$('key').value.trim();
+ clearNote();$('key').value=k;
+ if(!/^\d{44}$/.test(k)){status('Informe uma chave de 44 dígitos.');return}
+ try{
+  let rows;
+  if(test){let saved;try{saved=JSON.parse(sessionStorage.getItem('postes-demo-v1'))}catch{}rows=k===testKey?(saved||sample()):[]}
+  else{const docs=await F.getDocsFromServer(F.collection(db,'notas',k,'itens'));rows=docs.docs.map(d=>({...d.data(),id:d.id}))}
+  if(rev!==revision)return;
+  $('key').value=k;
+  if(!rows.length){status('Nota fiscal não encontrada.');return}
+  items=rows;loaded=k;render();status('');
+ }catch{
+  $('key').value=k;
+  status('Consulta indisponível. Verifique sua conexão e seu acesso.');
+ }
+}
 $('find').onclick=search;$('key').oninput=()=>{revision++;clearNote();status('')};
 $('demo').onclick=()=>{test=true;openWork();search()};
 $('save').onclick=async()=>{if(busy||!loaded)return;const changes=[];
