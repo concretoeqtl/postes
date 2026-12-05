@@ -1,11 +1,33 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recebimento de Postes</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#152d46;font:16px system-ui,sans-serif}header{background:#10375a;color:white;padding:16px max(5vw,20px);display:flex;align-items:center;justify-content:space-between}header strong{letter-spacing:.03em}main{max-width:800px;margin:5vh auto;padding:0 18px}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;margin:0 0 20px}h2{font-size:21px}section,article{background:white;border:1px solid #d7e2eb;border-radius:16px;padding:20px;margin:12px 0}label{display:block;margin:10px 0;font-weight:600}input:not([type=checkbox]){display:block;width:100%;padding:12px;border:1px solid #91a5b6;border-radius:8px;margin-top:5px;font:inherit}button{background:#0759aa;color:white;border:0;border-radius:9px;padding:12px 16px;font:600 15px system-ui;margin:4px 5px 4px 0;cursor:pointer}button.alt{background:#e4eef6;color:#154472}button:disabled{opacity:.5}p{line-height:1.5}video{width:100%;max-height:260px}article{border-left:4px solid #43858c}article input[type=number]{max-width:150px}#msg{font-weight:600}small{font-weight:400}[hidden]{display:none!important}
+:root{font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:#172f48;background:#f4f7fa;--blue:#075bb1;--line:#d9e2eb}
+*{box-sizing:border-box}body{margin:0}header{background:white;border-bottom:1px solid var(--line)}
+.bar,main{max-width:820px;margin:auto;padding:0 16px}.bar{display:flex;align-items:center;gap:10px;min-height:52px}
+.mark{width:28px;height:28px;border-radius:7px;background:repeating-linear-gradient(90deg,#084c83 0 3px,white 3px 5px,#084c83 5px 7px,white 7px 10px);border:4px solid #084c83}
+#mode{margin-left:auto;color:#496079;font-size:.85rem}.bar strong{font-size:1rem}main{padding-bottom:18px}
+h1{font-size:clamp(1.45rem,4vw,2rem);letter-spacing:-.035em;margin:18px 0 12px}h2{margin:16px 0 8px;font-size:1.08rem}
+section,article,.summary{background:white;border:1px solid var(--line);border-radius:12px}
+section{padding:14px}button,summary,input{font:inherit}button,summary{cursor:pointer}button{border:0;border-radius:8px;padding:8px 14px;min-height:44px;background:var(--blue);color:white;font-weight:650}
+button.alt{background:#eef4fa;color:#154c7e}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #007caa;outline-offset:2px}
+label{display:block;font-size:.86rem;font-weight:600}input:not([type=checkbox]){width:100%;min-width:0;min-height:44px;padding:7px 9px;border:1px solid #a4b7c8;border-radius:7px;font-size:16px;color:inherit}
+#entry{max-width:440px}#login label{margin-bottom:12px}#entry>button{margin-top:14px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#scan{flex:1;text-align:left;display:flex;align-items:center;gap:10px}
+.barcode{width:19px;height:17px;background:repeating-linear-gradient(90deg,white 0 2px,transparent 2px 4px,white 4px 5px,transparent 5px 7px)}
+#manual{width:100%;margin-top:6px}summary{min-height:44px;align-content:center;color:#27577a;font-weight:600;font-size:.92rem}
+.keyline{display:flex;gap:6px}video{width:100%;max-height:220px}.summary{display:grid;grid-template-columns:1fr 2fr 1fr;margin:10px 0 0;padding:10px 12px;gap:8px 16px}
+dt,.muted{font-size:.78rem;color:#50667a}dd{margin:2px 0 0;font-weight:650;overflow-wrap:anywhere}
+article{display:grid;grid-template-columns:minmax(0,1fr) 124px 100px;align-items:center;gap:8px 16px;padding:10px 12px;margin:6px 0}
+.info{min-width:0}.info strong{font-size:1rem}.info p{margin:2px 0;overflow-wrap:anywhere}.switch,.qty{display:grid;gap:3px}
+.toggle{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:8px;background:#edf1f5;color:#41566a;cursor:pointer}
+.toggle:has(:checked){background:#e4f4eb;color:#146237}.toggle input{width:18px;height:18px;accent-color:#167641}.qty input:disabled{background:#f3f5f7}
+footer{position:sticky;bottom:0;background:#f4f7faf5;padding:8px 0 max(8px,env(safe-area-inset-bottom));display:flex;gap:8px}
+#save{flex:1}#msg{margin:8px 0;font-weight:600}#msg:empty{display:none}[hidden]{display:none!important}
+@media(max-width:550px){.bar,main{padding-inline:12px}.summary{grid-template-columns:minmax(0,1fr) auto}.summary div:nth-child(2){grid-column:1/-1;grid-row:2}article{grid-template-columns:minmax(0,1fr) minmax(92px,32%);gap:6px 12px}.info{grid-column:1/-1}.switch{width:min(100%,128px)}h1{margin-top:12px}}
 </style>
-<header><strong>Recebimento de Postes</strong><span id="mode"></span></header><main><h1 id="heading">Acesso ao recebimento</h1>
+<header><div class="bar"><i class="mark" aria-hidden="true"></i><strong>Recebimento de Postes</strong><span id="mode"></span></div></header><main><h1 id="heading">Acesso ao recebimento</h1>
 <section id="entry"><form id="login"><label>E-mail corporativo<input id="email" type="email" placeholder="Insira seu e-mail corporativo" autocomplete="username" required></label><label>Senha<input id="pass" type="password" minlength="6" required></label><button>Entrar</button><button class="alt" id="signup" type="submit">Criar cadastro</button></form><button class="alt" id="demo">Testar com nota fictícia</button></section>
-<div id="work" hidden><section><label>Chave de acesso<input id="key" inputmode="numeric" placeholder="44 dígitos"></label><button id="find">Buscar nota</button><button class="alt" id="scan">Escanear código</button><button class="alt" id="stop" hidden>Fechar câmera</button><video id="video" hidden playsinline muted></video></section><div id="result"></div><button id="save" hidden>Confirmar recebimento</button><button id="exit" class="alt">Sair</button></div><p role="status" id="msg"></p></main>
+<div id="work" hidden><section><div class="tools"><button id="scan"><span class="barcode" aria-hidden="true"></span>Escanear nota fiscal</button><button class="alt" id="stop" hidden>Fechar câmera</button></div><details id="manual"><summary>Digitar chave de acesso</summary><div class="keyline"><input id="key" aria-label="Chave de acesso de 44 dígitos" inputmode="numeric" placeholder="44 dígitos"><button id="find">Buscar</button></div></details><video id="video" hidden playsinline muted></video></section><div id="result"></div><footer><button id="save" hidden>Confirmar recebimento</button><button id="exit" class="alt">Sair</button></footer></div><p role="status" id="msg"></p></main>
 <script type="module">
 const $=id=>document.getElementById(id);
 const testKey='1'.padStart(44,'0');
@@ -34,19 +56,36 @@ $('login').onsubmit=async e=>{
  test=false;openWork();status('');
  }catch(e){status(e.message==='blocked'?'Cadastro bloqueado.':location.protocol==='file:'?'Use a demonstração neste arquivo. O login funciona no Firebase Hosting.':'Não foi possível concluir. Confira os dados, a conexão e a liberação do domínio.')}
 };
-const sample=()=>[10,5,8].map((qty,i)=>({id:String(i+1),MATERIAL:'MAT-TESTE-0'+(i+1),DESCRICAO:'Poste de concreto '+[11,12,14][i]+' m','QTD NF':qty,NF:'000001',FORNECEDOR:'Fornecedor fictício',RECEBIDO:false,'QTD RECEBIDA':0}));
+const sample=()=>[10,5,8].map((qty,i)=>({id:String(i+1),MATERIAL:'MAT-TESTE-0'+(i+1),DESCRICAO:'Poste de concreto '+[11,12,14][i]+' m','QTD NF':qty,NF:'000001',FORNECEDOR:'Fornecedor fictício',EMISSAO:'04/12/2026',RECEBIDO:false,'QTD RECEBIDA':0}));
 function stopCamera(){scanRun++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('video').hidden=$('stop').hidden=true}
 $('stop').onclick=stopCamera;
 $('scan').onclick=async()=>{stopCamera();const run=scanRun;
  try{const reader=new BarcodeDetector({formats:['code_128']});const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(run!==scanRun){cam.getTracks().forEach(t=>t.stop());return}stream=cam;$('video').srcObject=cam;$('video').hidden=$('stop').hidden=false;await $('video').play();
  while(run===scanRun){const hits=await reader.detect($('video'));if(run!==scanRun)return;const hit=hits.find(x=>/^\d{44}$/.test(x.rawValue));if(hit){$('key').value=hit.rawValue;stopCamera();await search();return}await new Promise(r=>setTimeout(r,200))}
- }catch{if(run===scanRun){stopCamera();status('Câmera ou leitor indisponível. Digite ou cole a chave.')}}};
+ }catch{if(run===scanRun){stopCamera();$('manual').open=true;status('Câmera ou leitor indisponível. Digite ou cole a chave.')}}};
 function element(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
-function render(){const out=$('result');out.replaceChildren(element('h2','NF '+items[0].NF+' · '+items[0].FORNECEDOR),element('p',items.length+' itens encontrados'));
- for(const x of items){const card=element('article','');card.append(element('strong',x.MATERIAL),element('p',x.DESCRICAO+' · Qtd. na NF: '+x['QTD NF']));
- const yes=document.createElement('input');yes.type='checkbox';yes.checked=x.RECEBIDO===true;const lab=element('label',' Recebido');lab.prepend(yes);
- const quantity=document.createElement('input');quantity.type='number';quantity.min='1';quantity.step='1';quantity.disabled=!yes.checked;quantity.value=x['QTD RECEBIDA']||'';const field=element('label','Quantidade recebida');field.append(quantity);card.append(lab,field);out.append(card);yes.onchange=()=>{quantity.disabled=!yes.checked};x.controls={yes,quantity}}
- $('save').hidden=false}
+function render(){
+ const out=$('result'), nota=items[0], summary=element('dl','');
+ summary.className='summary';
+ for(const [title,value] of [['Nº da nota',nota.NF],['Fornecedor',nota.FORNECEDOR],['Emissão',nota.EMISSAO]]){
+   const group=element('div','');group.append(element('dt',title),element('dd',value?.toDate?.().toLocaleDateString('pt-BR') || value || '—'));summary.append(group);
+ }
+ out.replaceChildren(summary,element('h2','Itens da nota ('+items.length+')'));
+ for(const x of items){
+   const card=element('article',''),info=element('div','');info.className='info';
+   const expected=element('small','Qtd. na NF: '+x['QTD NF']);expected.className='muted';
+   info.append(element('strong',x.MATERIAL),element('p',x.DESCRICAO),expected);
+   const yes=document.createElement('input');yes.type='checkbox';yes.checked=x.RECEBIDO===true;
+   const received=element('label','Recebido');received.className='switch';
+   const toggle=element('span','');toggle.className='toggle';
+   const state=element('span',yes.checked?'Sim':'Não');toggle.append(yes,state);received.append(toggle);
+   const quantity=document.createElement('input');quantity.type='number';quantity.inputMode='numeric';quantity.min='1';quantity.step='1';quantity.disabled=!yes.checked;quantity.value=x['QTD RECEBIDA']||'';
+   quantity.placeholder='0';const field=element('label','Qtd. recebida');field.className='qty';field.append(quantity);
+   yes.onchange=()=>{quantity.disabled=!yes.checked;state.textContent=yes.checked?'Sim':'Não'};
+   card.append(info,received,field);out.append(card);x.controls={yes,quantity};
+ }
+ $('save').hidden=false;
+}
 let revision=0;
 async function search(){const rev=++revision;clearNote();const k=$('key').value.trim();if(!/^\d{44}$/.test(k)){status('Informe uma chave de 44 dígitos.');return}
  try{let rows;if(test){let saved;try{saved=JSON.parse(sessionStorage.getItem('postes-demo-v1'))}catch{}rows=k===testKey?(saved||sample()):[]}else{const docs=await F.getDocsFromServer(F.collection(db,'notas',k,'itens'));rows=docs.docs.map(d=>({...d.data(),id:d.id}))}
