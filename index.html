@@ -1,66 +1,45 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#102a43">
-  <meta name="description" content="Sistema de recebimento e conferência de postes por nota fiscal.">
-  <title>Recebimento de Postes</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102e58">
+<meta name="description" content="Recebimento e conferência de postes por nota fiscal.">
+<title>Recebimento de Postes</title>
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <main class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="Recebimento de Postes - início">
-        <span class="brand-mark">RP</span>
-        <span><strong>RECEBIMENTO</strong><small>CONTROLE DE POSTES</small></span>
-      </a>
-      <span class="environment"><i></i> AMBIENTE DE DESENVOLVIMENTO</span>
-    </header>
-
-    <section class="intro">
-      <div class="eyebrow">OPERAÇÃO · ALMOXARIFADO</div>
-      <h1>Recebimento de<br><span>materiais</span></h1>
-      <p>Consulte a nota fiscal, confira os itens e registre as quantidades recebidas.</p>
-    </section>
-
-    <section id="login-view" class="panel login-panel">
-      <div class="panel-heading">
-        <div><span class="step">ACESSO</span><h2>Entrar no sistema</h2></div>
-        <span class="lock-icon">↗</span>
-      </div>
-      <form id="login-form">
-        <label for="email">E-mail corporativo</label>
-        <input id="email" type="email" autocomplete="username" placeholder="seu.email@empresa.com" required>
-        <label for="password">Senha</label>
-        <input id="password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
-        <button class="primary-button" type="submit">Entrar <span>→</span></button>
-        <p id="auth-message" class="message" role="status"></p>
-      </form>
-      <div class="panel-foot">Acesso restrito a usuários autorizados.</div>
-    </section>
-
-    <section id="app-view" class="workspace" hidden>
-      <div class="workspace-head">
-        <div><span class="step">CONFERÊNCIA</span><h2>Localizar nota fiscal</h2></div>
-        <button id="logout-button" class="text-button" type="button">Sair ↗</button>
-      </div>
-      <form id="invoice-form" class="search-form">
-        <label for="access-key">Chave de acesso da NF-e</label>
-        <div class="search-row">
-          <input id="access-key" inputmode="numeric" maxlength="44" placeholder="Digite ou leia a chave de 44 dígitos" required>
-          <button class="primary-button" type="submit">Consultar <span>→</span></button>
-        </div>
-        <p class="hint">A leitura do código de barras poderá ser utilizada neste campo.</p>
-      </form>
-      <div id="invoice-result" aria-live="polite"></div>
-    </section>
-
-    <footer><span>RECEBIMENTO DE POSTES</span><span>VERSÃO 0.1.0</span></footer>
-  </main>
-  <script type="module" src="assets/js/app.js"></script>
-</body>
-</html>
+<header><div class="bar"><i class="mark" aria-hidden="true"></i><strong>Recebimento de Postes</strong><span id="mode">ACESSO RESTRITO</span></div></header>
+<main>
+<h1 id="heading">Acesso ao recebimento</h1>
+<div id="login-view">
+<div id="loginScene">
+<div class="art" role="img" aria-label="Identidade visual do recebimento de postes"></div>
+<section id="entry">
+<span class="eyebrow">ÁREA OPERACIONAL</span>
+<h2>Acesse sua conta</h2>
+<form id="login-form">
+<label for="email">E-mail corporativo</label>
+<input id="email" type="email" autocomplete="username" placeholder="Insira seu e-mail" required>
+<label for="password">Senha</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+<button id="submitAuth" type="submit">Entrar <span>→</span></button>
+<p id="auth-message" role="status" aria-live="polite"></p>
+</form>
+<div class="panel-foot">Acesso restrito a usuários autorizados.</div>
+</section>
+</div>
+</div>
+<section id="app-view" hidden>
+<div class="workspace-head"><div><span class="eyebrow">CONFERÊNCIA</span><h2>Conferir nota fiscal</h2></div><button id="logout-button" class="alt" type="button">Sair</button></div>
+<section class="search-panel">
+<div class="tools"><button id="scan" type="button">▥ &nbsp; Escanear nota fiscal</button><button id="stop" class="alt" type="button" hidden>Fechar câmera</button></div>
+<details id="manual"><summary>Digitar chave de acesso</summary><div class="keyline"><input id="access-key" inputmode="numeric" maxlength="44" placeholder="Chave de acesso com 44 dígitos"><button id="find" type="button">Buscar</button></div></details>
+<video id="video" hidden playsinline muted></video>
+</section>
+<div id="invoice-result" aria-live="polite"></div>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<footer><span>RECEBIMENTO DE POSTES</span><span>VERSÃO 0.1.0</span></footer>
+</main>
+<script type="module" src="assets/js/app.js"></script>
+</body></html>
