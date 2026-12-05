@@ -11,9 +11,9 @@
   "theme_color": "#1768a8",
   "icons": [
     {
-      "src": "./img/postes-pwa.svg",
+      "src": "./img/postes.png",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
