@@ -11,9 +11,9 @@
   "theme_color": "#1768a8",
   "icons": [
     {
-      "src": "./img/postes.png",
+      "src": "./img/postes-app.svg",
       "sizes": "any",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
