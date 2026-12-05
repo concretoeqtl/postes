@@ -14,7 +14,14 @@
       "src": "./img/postes-app.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./img/postes.png",
+      "sizes": "128x111",
+      "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "id": "./"
 }
