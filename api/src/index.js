@@ -330,8 +330,190 @@ async function authenticateFirebase(env, idToken) {
   return { uid: String(account.localId || ""), email: String(account.email).trim().toLowerCase() };
 }
 
+
+function htmlPage(title, message) {
+  return new Response(
+    "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" +
+    title +
+    "</title><body style=\"font:16px system-ui;max-width:560px;margin:10vh auto;padding:24px;color:#17324d\"><h2>" +
+    title +
+    "</h2><p>" + message +
+    "</p></body></html>",
+    { status: 200, headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    } }
+  );
+}
+
+function safeEqual(a, b) {
+  const left = encoder.encode(String(a || ""));
+  const right = encoder.encode(String(b || ""));
+  if (left.length !== right.length) return false;
+  let diff = 0;
+  for (let i = 0; i < left.length; i++) diff |= left[i] ^ right[i];
+  return diff === 0;
+}
+
+async function getOAuthGate(env) {
+  const id = env.SHEET_GATE.idFromName("recebimento-postes-planilha");
+  return env.SHEET_GATE.get(id);
+}
+
+async function startDriveOAuth(request, env) {
+  if (request.method === "GET") {
+    return new Response(
+      "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Autorizar Drive</title><body style=\"font:16px system-ui;max-width:480px;margin:10vh auto;padding:24px;color:#17324d\"><h2>Configuração do Google Drive</h2><p>Informe a chave temporária de configuração fornecida pelo administrador do sistema.</p><form method=\"post\"><label>Chave de configuração<br><input name=\"setupKey\" type=\"password\" required autocomplete=\"off\" style=\"width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box\"></label><button style=\"padding:12px 18px\">Continuar para Google</button></form></body></html>",
+      { status: 200, headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff"
+      } }
+    );
+  }
+
+  if (request.method !== "POST") {
+    return new Response("Método não permitido.", { status: 405 });
+  }
+  if (!env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET || !env.GOOGLE_OAUTH_SETUP_KEY) {
+    return htmlPage("Configuração incompleta", "O cliente OAuth e a chave temporária ainda precisam ser configurados no Cloudflare.");
+  }
+
+  const form = await request.formData();
+  const supplied = String(form.get("setupKey") || "");
+  if (!safeEqual(supplied, env.GOOGLE_OAUTH_SETUP_KEY)) {
+    return new Response("Chave de configuração inválida.", { status: 403 });
+  }
+
+  const random = new Uint8Array(32);
+  crypto.getRandomValues(random);
+  const state = base64UrlBytes(random);
+  const gate = await getOAuthGate(env);
+  const saved = await gate.fetch("https://sheet-gate.internal/oauth/state", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ state: state, createdAt: Date.now() })
+  });
+  if (!saved.ok) throw new HttpError(500, "Não foi possível iniciar a autorização segura.");
+
+  const redirectUri = new URL("/oauth/callback", request.url).toString();
+  const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  authUrl.search = new URLSearchParams({
+    client_id: env.GOOGLE_OAUTH_CLIENT_ID,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: "openid email https://www.googleapis.com/auth/drive.file",
+    access_type: "offline",
+    prompt: "consent",
+    include_granted_scopes: "true",
+    state: state,
+    login_hint: env.GOOGLE_DRIVE_OWNER_EMAIL || ""
+  }).toString();
+
+  return Response.redirect(authUrl.toString(), 302);
+}
+
+async function finishDriveOAuth(request, env) {
+  const url = new URL(request.url);
+  const oauthError = url.searchParams.get("error");
+  if (oauthError) return htmlPage("Autorização não concluída", "O Google não concedeu a autorização. Nenhuma alteração foi feita.");
+
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state");
+  if (!code || !state) {
+    return new Response("Resposta OAuth incompleta.", { status: 400 });
+  }
+  if (!env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET) {
+    return htmlPage("Configuração incompleta", "As credenciais do cliente OAuth ainda não estão configuradas no Cloudflare.");
+  }
+
+  const gate = await getOAuthGate(env);
+  const checked = await gate.fetch("https://sheet-gate.internal/oauth/state?state=" + encodeURIComponent(state));
+  if (!checked.ok) return new Response("Estado OAuth inválido ou expirado. Reinicie a autorização.", { status: 400 });
+  const tokenForm = new URLSearchParams({
+    code: code,
+    client_id: env.GOOGLE_OAUTH_CLIENT_ID,
+    client_secret: env.GOOGLE_OAUTH_CLIENT_SECRET,
+    redirect_uri: new URL("/oauth/callback", request.url).toString(),
+    grant_type: "authorization_code"
+  });
+
+  const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: tokenForm
+  });
+  const tokens = await tokenResponse.json().catch(() => ({}));
+  if (!tokenResponse.ok || !tokens.access_token) {
+    return htmlPage("Falha na autorização", "O Google não concluiu a troca do código. Confira o Client ID, Client Secret e o URI de redirecionamento.");
+  }
+
+  const infoResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+    headers: { "Authorization": "Bearer " + tokens.access_token }
+  });
+  const info = await infoResponse.json().catch(() => ({}));
+  const email = String(info.email || "").trim().toLowerCase();
+  const expected = String(env.GOOGLE_DRIVE_OWNER_EMAIL || "").trim().toLowerCase();
+  if (!infoResponse.ok || !email || info.email_verified !== true || (expected && email !== expected)) {
+    return htmlPage("Conta Google não autorizada", "A autorização deve ser concluída pela conta Google proprietária da pasta de anexos.");
+  }
+
+  if (!tokens.refresh_token) {
+    return htmlPage("Token permanente não recebido", "O Google não retornou um refresh token. Revogue a autorização deste aplicativo na sua Conta Google e repita a configuração com consentimento.");
+  }
+
+  const stored = await gate.fetch("https://sheet-gate.internal/oauth/token", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      refreshToken: tokens.refresh_token,
+      email: email,
+      grantedScope: String(tokens.scope || "")
+    })
+  });
+  if (!stored.ok) return htmlPage("Falha ao guardar a autorização", "O token foi recebido, mas não foi possível guardá-lo no armazenamento privado do Worker.");
+
+  return htmlPage("Google Drive autorizado", "A conta " + email + " foi conectada com sucesso. Você já pode fechar esta janela.");
+}
+
+async function getGoogleDriveAccessToken(env) {
+  const gate = await getOAuthGate(env);
+  const response = await gate.fetch("https://sheet-gate.internal/oauth/token");
+  if (!response.ok) throw new HttpError(503, "A conta proprietária ainda não autorizou o Google Drive.");
+  const saved = await response.json();
+  if (!saved.refreshToken) throw new HttpError(503, "A autorização do Google Drive não está configurada.");
+
+  const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: env.GOOGLE_OAUTH_CLIENT_ID,
+      client_secret: env.GOOGLE_OAUTH_CLIENT_SECRET,
+      refresh_token: saved.refreshToken,
+      grant_type: "refresh_token"
+    })
+  });
+  const result = await tokenResponse.json().catch(() => ({}));
+  if (!tokenResponse.ok || !result.access_token) {
+    throw new HttpError(502, "Não foi possível renovar a autorização do Google Drive. Reconecte a conta proprietária.");
+  }
+  return { accessToken: result.access_token, email: saved.email };
+}
+
 export default {
   async fetch(request, env) {
+    const route = new URL(request.url).pathname;
+    if (route === "/oauth/start") {
+      try { return await startDriveOAuth(request, env); }
+      catch (_) { return htmlPage("Falha ao iniciar autorização", "Não foi possível iniciar a configuração do Google Drive. Confira as variáveis do Worker."); }
+    }
+    if (route === "/oauth/callback") {
+      try { return await finishDriveOAuth(request, env); }
+      catch (_) { return htmlPage("Falha na autorização", "Ocorreu um erro ao concluir a autorização do Google Drive. Revise a configuração e tente novamente."); }
+    }
     const origin = request.headers.get("Origin") || "";
     if (origin && origin !== env.ALLOWED_ORIGIN) return json({ ok: false, error: "Origem não autorizada." }, 403, "", env);
 
@@ -380,6 +562,32 @@ export class SheetGate {
 
   async fetch(request) {
     return this.state.blockConcurrencyWhile(async () => {
+      const internalUrl = new URL(request.url);
+      if (internalUrl.pathname === "/oauth/state" && request.method === "PUT") {
+        const value = await request.json();
+        await this.state.storage.put("google-drive-oauth-state", value);
+        return new Response("{}", { status: 200 });
+      }
+      if (internalUrl.pathname === "/oauth/state" && request.method === "GET") {
+        const saved = await this.state.storage.get("google-drive-oauth-state");
+        const supplied = internalUrl.searchParams.get("state") || "";
+        if (!saved || !supplied || saved.state !== supplied || Date.now() - saved.createdAt > 10 * 60 * 1000) {
+          return new Response("Estado inválido ou expirado.", { status: 400 });
+        }
+        await this.state.storage.delete("google-drive-oauth-state");
+        return new Response("{}", { status: 200 });
+      }
+      if (internalUrl.pathname === "/oauth/token" && request.method === "PUT") {
+        const value = await request.json();
+        if (!value.refreshToken || !value.email) return new Response("Dados OAuth incompletos.", { status: 400 });
+        await this.state.storage.put("google-drive-oauth-token", value);
+        return new Response("{}", { status: 200 });
+      }
+      if (internalUrl.pathname === "/oauth/token" && request.method === "GET") {
+        const saved = await this.state.storage.get("google-drive-oauth-token");
+        if (!saved) return new Response("Autorização ausente.", { status: 404 });
+        return new Response(JSON.stringify(saved), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
       try {
         const body = await request.json();
         const uid = body.user && body.user.uid;
