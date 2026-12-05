@@ -454,13 +454,24 @@ $('importPhotos').onchange=async event=>{
 $('clearPages').onclick=()=>{resetDocumentPages();$('docHint').textContent='Páginas removidas.'};
 async function loadPdfLibrary(){
  if(window.jspdf&&window.jspdf.jsPDF)return window.jspdf.jsPDF;
- await new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js';
-  script.onload=resolve;script.onerror=()=>reject(new Error('Não foi possível carregar o gerador de PDF.'));
-  document.head.append(script);
- });
- return window.jspdf.jsPDF;
+ const sources=[
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',
+  'https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js'
+ ];
+ for(const src of sources){
+  try{
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=src;script.async=true;
+    script.onload=resolve;
+    script.onerror=()=>{script.remove();reject(new Error('CDN indisponível: '+src))};
+    document.head.append(script);
+   });
+   if(window.jspdf&&window.jspdf.jsPDF)return window.jspdf.jsPDF;
+  }catch(e){}
+ }
+ throw new Error('Não foi possível carregar o gerador de PDF. Verifique a conexão com a internet e tente novamente.');
 }
 async function makeInvoicePdf(){
  const JsPDF=await loadPdfLibrary();
