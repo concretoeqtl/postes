@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "recebimento-postes-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "FIREBASE_API_KEY": "AIzaSyDjwnw76EjzA3H_nrsaG4fGi99bkTMhrXs",
+    "GOOGLE_SPREADSHEET_ID": "1q3Cc7dDtrxPMNHuxS0GfUXrVrqafrGuCGNfs5dudLfM",
+    "ALLOWED_ORIGIN": "https://concretoeqtl.github.io"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SHEET_GATE", "class_name": "SheetGate" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["SheetGate"] }
+  ]
+}
