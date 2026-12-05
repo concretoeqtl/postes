@@ -348,6 +348,7 @@ $('save').onclick=async()=>{
 let documentPages=[],scanDocumentModule=null,docScanner=null,docStream=null;
 let docLoop=false,docBusy=false,docStable=0,docLastCorners=null,docLastCapture=0;
 let docSmoothedCorners=null,docCandidateCorners=null,docCandidateCount=0;
+let docCornerHistory=[];
 let docStableSince=0,docMissed=0;
 
 function cloneDocumentCorners(corners){
@@ -367,6 +368,20 @@ function blendDocumentCorners(previous,next,weight){
   };
  }
  return blended;
+}
+function filterDocumentCornerJitter(next){
+ docCornerHistory.push(cloneDocumentCorners(next));
+ if(docCornerHistory.length>3)docCornerHistory.shift();
+ if(docCornerHistory.length<3)return cloneDocumentCorners(next);
+ const median=(a,b,c)=>[a,b,c].sort((x,y)=>x-y)[1];
+ const filtered={};
+ for(const key of ['topLeft','topRight','bottomRight','bottomLeft']){
+  filtered[key]={
+   x:median(docCornerHistory[0][key].x,docCornerHistory[1][key].x,docCornerHistory[2][key].x),
+   y:median(docCornerHistory[0][key].y,docCornerHistory[1][key].y,docCornerHistory[2][key].y)
+  };
+ }
+ return filtered;
 }
 function updateStableDocumentCorners(next){
  const now=performance.now(),width=$('docVideo').videoWidth||1000;
@@ -396,7 +411,8 @@ function updateStableDocumentCorners(next){
  }
  docCandidateCorners=null;docCandidateCount=0;
  // Responsive smoothing: follow larger motion faster, damp only small jitter.
- const weight=distance>width*.075?.62:distance>width*.025?.46:.30;
+ const relative=distance/width;
+ const weight=relative>.075?.62:relative>.025?.38:.18;
  docSmoothedCorners=blendDocumentCorners(docSmoothedCorners,next,weight);
  if(distance<=width*.018){
   if(docStable===0)docStableSince=now;
@@ -409,7 +425,7 @@ function updateStableDocumentCorners(next){
 
 function resetDocumentPages(){
  documentPages=[];
- docSmoothedCorners=null;docCandidateCorners=null;docCandidateCount=0;docStable=0;docMissed=0;
+ docSmoothedCorners=null;docCandidateCorners=null;docCandidateCount=0;docCornerHistory=[];docStable=0;docMissed=0;
  const tray=$('docPages');if(tray)tray.replaceChildren();
  if($('uploadControls'))$('uploadControls').hidden=true;
  if($('attachmentStatus'))$('attachmentStatus').textContent='Nenhuma página digitalizada.';
@@ -556,7 +572,7 @@ async function closeDocumentCamera(){
  if(overlay)overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height);
  $('docCamera').hidden=true;docScanner=null;
  docStable=0;docLastCorners=null;docSmoothedCorners=null;
- docCandidateCorners=null;docCandidateCount=0;docMissed=0;
+ docCandidateCorners=null;docCandidateCount=0;docMissed=0;docCornerHistory=[];docCornerHistory=[];
  $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||test;
 }
 async function captureDocumentPage(){
@@ -590,7 +606,8 @@ async function documentDetectionLoop(){
    });
    if(result.success&&result.corners){
     docMissed=0;
-    const stable=updateStableDocumentCorners(result.corners);
+    const filteredCorners=filterDocumentCornerJitter(result.corners);
+    const stable=updateStableDocumentCorners(filteredCorners);
     drawDocumentOutline({success:!!docSmoothedCorners,corners:docSmoothedCorners});
     if(stable){
      const elapsed=performance.now()-docStableSince;
