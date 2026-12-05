@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recebimento de Postes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#152d46;font:16px system-ui,sans-serif}header{background:#10375a;color:white;padding:16px max(5vw,20px);display:flex;align-items:center;justify-content:space-between}header strong{letter-spacing:.03em}main{max-width:800px;margin:5vh auto;padding:0 18px}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;margin:0 0 20px}h2{font-size:21px}section,article{background:white;border:1px solid #d7e2eb;border-radius:16px;padding:20px;margin:12px 0}label{display:block;margin:10px 0;font-weight:600}input:not([type=checkbox]){display:block;width:100%;padding:12px;border:1px solid #91a5b6;border-radius:8px;margin-top:5px;font:inherit}button{background:#0759aa;color:white;border:0;border-radius:9px;padding:12px 16px;font:600 15px system-ui;margin:4px 5px 4px 0;cursor:pointer}button.alt{background:#e4eef6;color:#154472}button:disabled{opacity:.5}p{line-height:1.5}video{width:100%;max-height:260px}article{border-left:4px solid #43858c}article input[type=number]{max-width:150px}#msg{font-weight:600}small{font-weight:400}[hidden]{display:none!important}
+</style>
+<header><strong>Recebimento de Postes</strong><span id="mode"></span></header><main><h1 id="heading">Acesso ao recebimento</h1>
+<section id="entry"><form id="login"><label>E-mail corporativo<input id="email" type="email" placeholder="Insira seu e-mail corporativo" autocomplete="username" required></label><label>Senha<input id="pass" type="password" minlength="6" required></label><button>Entrar</button><button class="alt" id="signup" type="submit">Criar cadastro</button></form><button class="alt" id="demo">Testar com nota fictícia</button></section>
+<div id="work" hidden><section><label>Chave de acesso<input id="key" inputmode="numeric" placeholder="44 dígitos"></label><button id="find">Buscar nota</button><button class="alt" id="scan">Escanear código</button><button class="alt" id="stop" hidden>Fechar câmera</button><video id="video" hidden playsinline muted></video></section><div id="result"></div><button id="save" hidden>Confirmar recebimento</button><button id="exit" class="alt">Sair</button></div><p role="status" id="msg"></p></main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const testKey='1'.padStart(44,'0');
+let auth,db,A,F,profile,test=false,items=[],loaded='',stream,scanRun=0,busy=false;
+const status=text=>$('msg').textContent=text;
+function clearNote(){items=[];loaded='';$('result').replaceChildren();$('save').hidden=true}
+function openWork(){clearNote();$('entry').hidden=true;$('work').hidden=false;$('heading').textContent='Conferir nota fiscal';$('mode').textContent=test?'Demonstração':'Recebimento';$('key').value=test?testKey:''}
+async function connect(){
+ if(auth)return;
+ const response=await fetch('/__/firebase/init.json');
+ if(!response.ok)throw Error();
+ const cfg=await response.json();
+ const base='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
+ const [sdk,a,f]=await Promise.all(['app','auth','firestore'].map(n=>import(base+n+'.js')));
+ const app=sdk.initializeApp(cfg);A=a;F=f;db=f.getFirestore(app);auth=a.getAuth(app);
+}
+$('login').onsubmit=async e=>{
+ e.preventDefault();const create=e.submitter===$('signup');status('Conectando…');
+ try{await connect();const mail=$('email').value.trim(),pw=$('pass').value;
+ const credential=await (create?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword)(auth,mail,pw);
+ if(create){await A.sendEmailVerification(credential.user);status('Confirme o link enviado ao seu e-mail e depois entre.');return}
+ if(!credential.user.emailVerified){status('Confirme o endereço pelo link enviado ao seu e-mail.');return}
+ profile=F.doc(db,'usuarios',credential.user.uid);const p=await F.getDoc(profile);
+ if(!p.exists())await F.setDoc(profile,{ativo:true,email:credential.user.email});
+ else if(!p.data().ativo)throw Error('blocked');
+ test=false;openWork();status('');
+ }catch(e){status(e.message==='blocked'?'Cadastro bloqueado.':location.protocol==='file:'?'Use a demonstração neste arquivo. O login funciona no Firebase Hosting.':'Não foi possível concluir. Confira os dados, a conexão e a liberação do domínio.')}
+};
+const sample=()=>[10,5,8].map((qty,i)=>({id:String(i+1),MATERIAL:'MAT-TESTE-0'+(i+1),DESCRICAO:'Poste de concreto '+[11,12,14][i]+' m','QTD NF':qty,NF:'000001',FORNECEDOR:'Fornecedor fictício',RECEBIDO:false,'QTD RECEBIDA':0}));
+function stopCamera(){scanRun++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('video').hidden=$('stop').hidden=true}
+$('stop').onclick=stopCamera;
+$('scan').onclick=async()=>{stopCamera();const run=scanRun;
+ try{const reader=new BarcodeDetector({formats:['code_128']});const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(run!==scanRun){cam.getTracks().forEach(t=>t.stop());return}stream=cam;$('video').srcObject=cam;$('video').hidden=$('stop').hidden=false;await $('video').play();
+ while(run===scanRun){const hits=await reader.detect($('video'));if(run!==scanRun)return;const hit=hits.find(x=>/^\d{44}$/.test(x.rawValue));if(hit){$('key').value=hit.rawValue;stopCamera();await search();return}await new Promise(r=>setTimeout(r,200))}
+ }catch{if(run===scanRun){stopCamera();status('Câmera ou leitor indisponível. Digite ou cole a chave.')}}};
+function element(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
+function render(){const out=$('result');out.replaceChildren(element('h2','NF '+items[0].NF+' · '+items[0].FORNECEDOR),element('p',items.length+' itens encontrados'));
+ for(const x of items){const card=element('article','');card.append(element('strong',x.MATERIAL),element('p',x.DESCRICAO+' · Qtd. na NF: '+x['QTD NF']));
+ const yes=document.createElement('input');yes.type='checkbox';yes.checked=x.RECEBIDO===true;const lab=element('label',' Recebido');lab.prepend(yes);
+ const quantity=document.createElement('input');quantity.type='number';quantity.min='1';quantity.step='1';quantity.disabled=!yes.checked;quantity.value=x['QTD RECEBIDA']||'';const field=element('label','Quantidade recebida');field.append(quantity);card.append(lab,field);out.append(card);yes.onchange=()=>{quantity.disabled=!yes.checked};x.controls={yes,quantity}}
+ $('save').hidden=false}
+let revision=0;
+async function search(){const rev=++revision;clearNote();const k=$('key').value.trim();if(!/^\d{44}$/.test(k)){status('Informe uma chave de 44 dígitos.');return}
+ try{let rows;if(test){let saved;try{saved=JSON.parse(sessionStorage.getItem('postes-demo-v1'))}catch{}rows=k===testKey?(saved||sample()):[]}else{const docs=await F.getDocsFromServer(F.collection(db,'notas',k,'itens'));rows=docs.docs.map(d=>({...d.data(),id:d.id}))}
+ if(rev!==revision)return;if(!rows.length){status('Nota fiscal não encontrada.');return}items=rows;loaded=k;render();status('')}catch{status('Consulta indisponível. Verifique sua conexão e seu acesso.')}}
+$('find').onclick=search;$('key').oninput=()=>{revision++;clearNote();status('')};
+$('demo').onclick=()=>{test=true;openWork();search()};
+$('save').onclick=async()=>{if(busy||!loaded)return;const changes=[];
+ for(const x of items){const {yes,quantity}=x.controls;const n=yes.checked?Number(quantity.value):0;if(yes.checked&&(!Number.isSafeInteger(n)||n<1)){quantity.focus();status('Informe a quantidade inteira recebida.');return}if(yes.checked!==x.RECEBIDO||n!==x['QTD RECEBIDA'])changes.push({x,data:{RECEBIDO:yes.checked,'QTD RECEBIDA':n}})}
+ if(!changes.length){status('Nenhuma alteração para salvar.');return}
+ busy=true;$('work').inert=true;
+ try{if(!test){const k=loaded;await F.runTransaction(db,async tx=>{const refs=changes.map(({x})=>F.doc(db,'notas',k,'itens',x.id));const docs=await Promise.all(refs.map(ref=>tx.get(ref)));docs.forEach((d,i)=>{const old=changes[i].x;if(!d.exists()||d.data().RECEBIDO!==old.RECEBIDO||d.data()['QTD RECEBIDA']!==old['QTD RECEBIDA'])throw Error('conflict');tx.update(refs[i],changes[i].data)})})}
+ if(test){const saved=items.map(({controls,...row})=>({...row,...changes.find(c=>c.x.id===row.id)?.data}));sessionStorage.setItem('postes-demo-v1',JSON.stringify(saved))}
+ changes.forEach(c=>Object.assign(c.x,c.data));status(test?'Recebimento de teste salvo nesta sessão.':'Recebimento confirmado.')}
+ catch(e){status(e.message==='conflict'?'Outro operador alterou o item. Busque a nota novamente.':'Falha ao salvar. Verifique seu acesso e tente novamente.')}finally{busy=false;$('work').inert=false}};
+$('exit').onclick=async()=>{revision++;stopCamera();if(auth)await A.signOut(auth);location.reload()};window.addEventListener('pagehide',stopCamera);
+</script></html>
