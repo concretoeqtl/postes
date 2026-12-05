@@ -270,6 +270,10 @@ $('save').onclick=async()=>{
  }
  busy=true;$('work').inert=true;
  try{
+  if(!test && documentPages.length){
+   $('docHint').textContent='Enviando o PDF para ANEXOS antes de confirmar o recebimento…';
+   await uploadCapturedPdf();
+  }
   if(!test){
    await apiRequest({
     action:'atualizar',
@@ -477,23 +481,26 @@ function blobToBase64(blob){
   return btoa(binary);
  });
 }
+async function uploadCapturedPdf(){
+ if(test||!loaded||!documentPages.length)throw new Error('Nenhuma página está pronta para anexar.');
+ await closeDocumentCamera();
+ $('docHint').textContent='Gerando PDF…';
+ const blob=await makeInvoicePdf();
+ if(blob.size>10*1024*1024)throw new Error('O PDF ultrapassou 10 MB. Reduza a quantidade de páginas ou importe imagens menores.');
+ const pdfBase64=await blobToBase64(blob);
+ $('docHint').textContent='Enviando PDF para a pasta ANEXOS…';
+ const result=await apiRequest({action:'anexar',chave:loaded,pdfBase64:pdfBase64});
+ items.forEach(x=>x.ANEXOS=result.url);
+ renderAttachmentPanel();
+ resetDocumentPages();
+ $('docHint').textContent='Arquivo '+result.name+' enviado e registrado em '+result.lines+' linha(s) da planilha.';
+ return result;
+}
 $('uploadPdf').onclick=async()=>{
  if(busy||test||!loaded||!documentPages.length)return;
  busy=true;$('work').inert=true;$('uploadPdf').disabled=true;
  try{
-  await closeDocumentCamera();
-  $('docHint').textContent='Gerando PDF…';
-  const blob=await makeInvoicePdf();
-  if(blob.size>10*1024*1024)throw new Error('O PDF ultrapassou 10 MB. Reduza a quantidade de páginas ou importe imagens menores.');
-  const pdfBase64=await blobToBase64(blob);
-  $('docHint').textContent='Enviando PDF para a pasta ANEXOS…';
-  const result=await apiRequest({action:'anexar',chave:loaded,pdfBase64:pdfBase64});
-  items.forEach(x=>x.ANEXOS=result.url);
-  renderAttachmentPanel();resetDocumentPages();
-  $('attachmentStatus').replaceChildren(document.createTextNode('PDF salvo. '));
-  const link=document.createElement('a');link.href=result.url;link.target='_blank';link.rel='noopener';link.textContent='Abrir anexo';$('attachmentStatus').append(link);
-  $('startDocCamera').disabled=true;$('importPhotosButton').disabled=true;
-  $('docHint').textContent='Arquivo '+result.name+' enviado e registrado em '+result.lines+' linha(s) da planilha.';
+  await uploadCapturedPdf();
  }catch(error){
   $('docHint').textContent=error.message||'Não foi possível enviar o PDF.';
  }finally{
