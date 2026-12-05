@@ -11,6 +11,7 @@
     "GOOGLE_SPREADSHEET_ID": "1q3Cc7dDtrxPMNHuxS0GfUXrVrqafrGuCGNfs5dudLfM",
     "DRIVE_FOLDER_ID": "1MAA7sI1uORDQVeawcr3wYZtNJjBfmNwb",
     "GOOGLE_DRIVE_OWNER_EMAIL": "concretoequatorial02@gmail.com",
+    "GOOGLE_OAUTH_CLIENT_ID": "63346973849-n06c4h6v35ss3jb63ig7i0l57d3ffdfd.apps.googleusercontent.com",
     "ALLOWED_ORIGIN": "https://concretoeqtl.github.io"
   },
   "durable_objects": {
