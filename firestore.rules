@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function permittedDomain() {
+      return verified() && request.auth.token.email.lower().split('@')[1] in
+        get(/databases/$(database)/documents/config/acesso).data.dominios;
+    }
+    function active() {
+      return permittedDomain() &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.ativo == true;
+    }
+    match /usuarios/{uid} {
+      allow get: if verified() && request.auth.uid == uid;
+      allow create: if permittedDomain() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['ativo','email']) &&
+        request.resource.data.ativo == true && request.resource.data.email == request.auth.token.email;
+    }
+    match /notas/{chave}/itens/{id} {
+      allow read: if active() && chave.matches('[0-9]{44}');
+      allow update: if active() && chave.matches('[0-9]{44}') &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['RECEBIDO','QTD RECEBIDA']) &&
+        request.resource.data.RECEBIDO is bool &&
+        request.resource.data['QTD RECEBIDA'] is int &&
+        ((request.resource.data.RECEBIDO && request.resource.data['QTD RECEBIDA'] > 0) ||
+         (!request.resource.data.RECEBIDO && request.resource.data['QTD RECEBIDA'] == 0));
+    }
+  }
+}
