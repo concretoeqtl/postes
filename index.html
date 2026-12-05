@@ -258,6 +258,12 @@ footer{position:sticky;bottom:0;display:flex;justify-content:center;z-index:15;m
  #startDocCamera,#importDoc{flex:1 1 45%;padding:8px 10px;font-size:.61rem}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.imported-pdf-card{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:7px 10px;padding:12px;background:#f5f9fd}
+.imported-pdf-card>.icon{grid-row:1/3;width:25px;height:25px;color:#1765a8}
+.imported-pdf-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1a446e;font-size:.7rem}
+.imported-pdf-card small{grid-column:2;color:#7890a8;font-size:.6rem;font-weight:900;letter-spacing:.1em}
+.imported-pdf-card button{grid-column:3;grid-row:1/3;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;background:#fff;color:#9b4a4a;box-shadow:inset 0 0 0 1px #e8d9d9}
 </style>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="i-enter" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
@@ -308,7 +314,7 @@ footer{position:sticky;bottom:0;display:flex;justify-content:center;z-index:15;m
   <div class="attach-actions">
    <button type="button" id="startDocCamera" title="ABRIR SCANNER"><svg class="icon"><use href="#i-camera"></use></svg>ABRIR SCANNER</button>
    <button type="button" id="importDoc" title="IMPORTAR ANEXO"><svg class="icon"><use href="#i-upload"></use></svg>IMPORTAR ANEXO</button>
-   <input id="docFile" type="file" accept="image/*" aria-label="IMPORTAR IMAGEM DA NOTA">
+   <input id="docFile" type="file" accept="image/*,application/pdf,.pdf" aria-label="IMPORTAR ANEXO DA NOTA">
   </div>
   <div id="docCamera" hidden>
    <div class="scanner-top"><strong>CAPTURA DA NOTA FISCAL</strong><span id="scannerStatus">CÂMERA PRONTA.</span></div>
@@ -459,13 +465,15 @@ function render(){
   const field=element('div','');field.className='qty';
   const caption=element('label','QTD RECEBIDA');caption.htmlFor=quantity.id;
   const step=element('div','');step.className='step';
-  function stepButton(symbol,delta,iconName){
-   const button=element('button',symbol);button.type='button';button.className='step-control';
+  function stepButton(delta){
+   const button=element('button','');button.type='button';button.className='step-control';
    button.setAttribute('aria-label',(delta>0?'AUMENTAR':'DIMINUIR')+' QUANTIDADE DE '+x.MATERIAL);button.disabled=!yes.checked;
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','icon');
+   const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',delta>0?'#i-plus':'#i-minus');svg.append(use);button.append(svg);
    button.onclick=()=>{quantity.value=String(Math.max(1,(Number(quantity.value)||0)+delta))};
    return button;
   }
-  const minus=stepButton('−',-1),plus=stepButton('+',1);
+  const minus=stepButton(-1),plus=stepButton(1);
   step.append(minus,quantity,plus);field.append(caption,step);
   yes.onchange=()=>{
    quantity.disabled=minus.disabled=plus.disabled=!yes.checked;
@@ -513,7 +521,7 @@ $('save').onclick=async()=>{
    changes.push({x,recebido:yes.checked,qtdRecebida:n});
   }
  }
- if(!changes.length&&!documentPages.length){status('Nenhuma alteração para salvar.');return}
+ if(!changes.length&&!documentPages.length&&!documentPdfFile){status('Nenhuma alteração para salvar.');return}
  const pending=items.filter(x=>!x.controls.yes.checked);
  if(changes.length&&pending.length){
   const listed=pending.slice(0,15).map(x=>
@@ -531,7 +539,7 @@ $('save').onclick=async()=>{
  }
  busy=true;$('work').inert=true;
  try{
-  if(!test && documentPages.length){
+  if(!test && (documentPages.length||documentPdfFile)){
    $('docHint').textContent='Enviando o PDF para ANEXOS antes de confirmar o recebimento…';
    await uploadCapturedPdf();
   }
@@ -575,14 +583,14 @@ $('save').onclick=async()=>{
  }
 };
 
-let documentPages=[],scanDocumentModule=null,docStream=null,docCornerEditor=null;
+let documentPages=[],documentPdfFile=null,scanDocumentModule=null,docStream=null,docCornerEditor=null;
 let docBusy=false;
 
 function resetDocumentPages(){
  if(docCornerEditor){docCornerEditor.destroy();docCornerEditor=null}
  $('cornerEditorPanel').hidden=true;
  $('editorHost').replaceChildren();
- documentPages=[];
+ documentPages=[];documentPdfFile=null;
  const tray=$('docPages');if(tray)tray.replaceChildren();
  if($('uploadControls'))$('uploadControls').hidden=true;
  if($('attachmentStatus'))$('attachmentStatus').textContent='Nenhuma página digitalizada.';
@@ -606,6 +614,22 @@ function renderAttachmentPanel(){
 }
 function renderDocumentPages(){
  const tray=$('docPages');tray.replaceChildren();
+ if(documentPdfFile){
+  const card=element('div','');card.className='doc-page imported-pdf-card';
+  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('class','icon');
+  const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#i-file');icon.append(use);
+  const name=element('strong',documentPdfFile.name);name.className='imported-pdf-name';
+  const caption=element('small','PDF IMPORTADO');caption.className='muted';
+  const remove=element('button','');remove.type='button';remove.title='REMOVER PDF';remove.setAttribute('aria-label','REMOVER PDF');
+  const removeIcon=document.createElementNS('http://www.w3.org/2000/svg','svg');removeIcon.setAttribute('class','icon');
+  const removeUse=document.createElementNS('http://www.w3.org/2000/svg','use');removeUse.setAttribute('href','#i-trash');removeIcon.append(removeUse);remove.append(removeIcon);
+  remove.onclick=()=>{documentPdfFile=null;renderDocumentPages()};
+  card.append(icon,name,caption,remove);tray.append(card);
+  $('uploadControls').hidden=false;
+  $('startDocCamera').disabled=true;
+  $('attachmentStatus').textContent='PDF IMPORTADO · PRONTO PARA ANEXAR.';
+  return;
+ }
  documentPages.forEach((canvas,index)=>{
   const card=element('div','');card.className='doc-page';
   const image=document.createElement('img');image.alt='Página '+(index+1);image.src=canvas.toDataURL('image/jpeg',.92);
@@ -747,6 +771,7 @@ async function openDocumentCornerEditor(image){
   ...(corners?{corners}:{}),
   magnifier:{enabled:true,size:112,zoom:2},
   nudges:{enabled:true,steps:[1,5]},
+  toolbar:{enabled:true,reset:true,cancel:true,apply:true,labels:{reset:'REINICIAR',cancel:'CANCELAR',apply:'APLICAR'}},
   handleHitArea:52,
   theme:{
    accent:'#20c997',
@@ -805,13 +830,22 @@ async function imageFileToCanvas(file){
 async function importDocumentFile(file){
  if(!file||docBusy||busy)return;
  $('importDoc').disabled=true;
- $('docHint').textContent='CARREGANDO IMAGEM PARA AJUSTE…';
  try{
   if(docStream)await closeDocumentCamera();
+  if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+   if(documentPages.length)throw new Error('LIMPE AS PÁGINAS DE IMAGEM ANTES DE IMPORTAR UM PDF COMPLETO.');
+   if(file.size>10*1024*1024)throw new Error('O PDF ULTRAPASSA O LIMITE DE 10 MB.');
+   documentPdfFile=file;
+   $('docHint').textContent='PDF IMPORTADO. O ARQUIVO ORIGINAL SERÁ ANEXADO SEM ALTERAR SUAS PÁGINAS.';
+   renderDocumentPages();
+   return;
+  }
+  if(documentPdfFile)throw new Error('REMOVA O PDF IMPORTADO ANTES DE ADICIONAR IMAGENS.');
+  $('docHint').textContent='CARREGANDO IMAGEM PARA AJUSTE…';
   const image=await imageFileToCanvas(file);
   await openDocumentCornerEditor(image);
  }catch(error){
-  $('docHint').textContent=error.message||'NÃO FOI POSSÍVEL IMPORTAR A IMAGEM.';
+  $('docHint').textContent=error.message||'NÃO FOI POSSÍVEL IMPORTAR O ANEXO.';
  }finally{
   $('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||test;
   $('docFile').value='';
@@ -895,10 +929,10 @@ function blobToBase64(blob){
  });
 }
 async function uploadCapturedPdf(){
- if(test||!loaded||!documentPages.length)throw new Error('Nenhuma página está pronta para anexar.');
+ if(test||!loaded||(!documentPages.length&&!documentPdfFile))throw new Error('NENHUM ANEXO ESTÁ PRONTO PARA ENVIAR.');
  await closeDocumentCamera();
- $('docHint').textContent='Gerando PDF…';
- const blob=await makeInvoicePdf();
+ $('docHint').textContent=documentPdfFile?'PREPARANDO PDF IMPORTADO…':'GERANDO PDF…';
+ const blob=documentPdfFile||await makeInvoicePdf();
  if(blob.size>10*1024*1024)throw new Error('O PDF ultrapassou 10 MB. Reduza a quantidade de páginas ou importe imagens menores.');
  const pdfBase64=await blobToBase64(blob);
  $('docHint').textContent='Enviando PDF para a pasta ANEXOS…';
