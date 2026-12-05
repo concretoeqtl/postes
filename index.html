@@ -90,10 +90,10 @@ $('login').onsubmit=async e=>{
  }catch(e){status(e.message==='blocked'?'Cadastro bloqueado.':location.protocol==='file:'?'Use a demonstração neste arquivo. O login funciona no Firebase Hosting.':'Não foi possível concluir. Confira os dados e a conexão.')}
 };
 const sample=()=>[10,5,8].map((qty,i)=>({id:String(i+1),MATERIAL:'MAT-TESTE-0'+(i+1),DESCRICAO:'Poste de concreto '+[11,12,14][i]+' m','QTD NF':qty,NF:'000001',FORNECEDOR:'Fornecedor fictício',EMISSAO:'04/12/2026',RECEBIDO:false,'QTD RECEBIDA':0}));
-function stopCamera(){scanRun++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('video').hidden=$('stop').hidden=true}
+function stopCamera(){scanRun++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('video').hidden=$('stop').hidden=true;document.body.classList.remove('scanning')}
 $('stop').onclick=stopCamera;
 $('scan').onclick=async()=>{stopCamera();const run=scanRun;
- try{const reader=new BarcodeDetector({formats:['code_128']});const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(run!==scanRun){cam.getTracks().forEach(t=>t.stop());return}stream=cam;$('video').srcObject=cam;$('video').hidden=$('stop').hidden=false;await $('video').play();
+ try{const reader=new BarcodeDetector({formats:['code_128']});const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(run!==scanRun){cam.getTracks().forEach(t=>t.stop());return}stream=cam;$('video').srcObject=cam;$('video').hidden=$('stop').hidden=false;document.body.classList.add('scanning');await $('video').play();
  while(run===scanRun){const hits=await reader.detect($('video'));if(run!==scanRun)return;const hit=hits.find(x=>/^\d{44}$/.test(x.rawValue));if(hit){$('key').value=hit.rawValue;stopCamera();await search();return}await new Promise(r=>setTimeout(r,200))}
  }catch{if(run===scanRun){stopCamera();$('manual').open=true;status('Câmera ou leitor indisponível. Digite ou cole a chave.')}}};
 function element(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
