@@ -337,7 +337,7 @@ $('save').onclick=async()=>{
    :'Recebimento confirmado. Informe a próxima chave.');
   $('key').focus();
  }catch(e){
-  status(e.message==='conflict'
+  status(e.message.startsWith('conflict')
    ?'Outro operador alterou o item. Busque a nota novamente.'
    :e.message||'Falha ao salvar. Verifique o acesso e tente novamente.');
  }finally{
@@ -508,8 +508,9 @@ $('startDocCamera').onclick=async()=>{
   const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{
    facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}
   }});
+  docStream=stream;
   const scanner=new module.Scanner();await scanner.initialize();
-  docScanner=scanner;docStream=stream;
+  docScanner=scanner;
   const video=$('docVideo');video.srcObject=stream;
   $('docCamera').hidden=false;await video.play();
   $('docOverlay').width=video.videoWidth;$('docOverlay').height=video.videoHeight;
@@ -567,6 +568,7 @@ function blobToBase64(blob){
 }
 async function uploadCapturedPdf(){
  if(test||!loaded||!documentPages.length)throw new Error('Nenhuma página está pronta para anexar.');
+ await closeDocumentCamera();
  $('docHint').textContent='Gerando PDF…';
  const blob=await makeInvoicePdf();
  if(blob.size>10*1024*1024)throw new Error('O PDF ultrapassou 10 MB. Reduza a quantidade de páginas ou importe imagens menores.');
