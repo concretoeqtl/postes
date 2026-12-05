@@ -27,6 +27,7 @@ Backend gratuito do aplicativo Recebimento de Postes. A planilha permanece priva
 - POST /: operações autenticadas buscar e atualizar.
 - Exige usuário Firebase ativo com e-mail confirmado.
 - A API só altera NOTAS_ITENS!K:L e registra o histórico em AUDITORIA.
+- O Worker inclui bloqueio de concorrência por Durable Object, limite por usuário e reserva de cota para a conta técnica.
 - Gravação e auditoria são feitas na mesma operação atômica da Google Sheets API.
 - Um Durable Object serializa chamadas, limita cada usuário a 60 operações por minuto e reserva no máximo 50 chamadas ponderadas por minuto para a conta de serviço compartilhada, mantendo margem abaixo da cota oficial do Google.
 - A chave privada da conta de serviço nunca deve ficar no GitHub, HTML ou JavaScript do navegador.
