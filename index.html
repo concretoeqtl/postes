@@ -223,7 +223,7 @@ function render(){
    yes.onchange=()=>{quantity.disabled=minus.disabled=plus.disabled=!yes.checked;if(yes.checked&&!quantity.value)quantity.value=String(x['QTD NF']||'');state.textContent=yes.checked?'Sim':'Não';const all=$('confirmAll');if(all)all.checked=items.every(item=>item.controls.yes.checked)};
    card.append(info,received,field);out.append(card);x.controls={yes,quantity,state,minus,plus};
  }
- const all=$('confirmAll');all.checked=items.every(x=>x.RECEBIDO===true);
+ all.checked=items.every(x=>x.RECEBIDO===true);
  $('save').hidden=false;
  $('attachment').hidden=false;
  renderAttachmentPanel();
