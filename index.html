@@ -185,9 +185,9 @@ async function search(){
   $('key').value=k;
   if(!rows.length){status('Nota fiscal não encontrada.');return}
   items=rows;loaded=k;render();status('');
- }catch{
+ }catch(e){
   $('key').value=k;
-  status('Consulta indisponível. Verifique sua conexão e seu acesso.');
+  status(e && e.message ? e.message : 'Consulta indisponível. Verifique sua conexão e seu acesso.');
  }
 }
 $('find').onclick=search;$('key').oninput=()=>{revision++;clearNote();status('')};
