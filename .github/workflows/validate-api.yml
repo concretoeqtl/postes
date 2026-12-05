@@ -16,5 +16,9 @@ jobs:
           node-version: 22
       - name: Validate Worker JavaScript
         run: node --check api/src/index.js
+      - name: Validate frontend module syntax
+        run: |
+          node -e "const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const match=html.match(/<script type=\"module\">([\\s\\S]*?)<\\/script>/);if(!match)throw new Error('Frontend module script not found');fs.writeFileSync('/tmp/frontend.mjs',match[1]);"
+          node --check /tmp/frontend.mjs
       - name: Validate Wrangler configuration
         run: node -e "JSON.parse(require('fs').readFileSync('api/wrangler.jsonc','utf8'))"
