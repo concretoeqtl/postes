@@ -249,7 +249,13 @@ async function updateInvoice(env, key, requested, user) {
 
   updates.forEach(function(item) {
     requests.push({ updateCells: {
-      range: { sheetId: dataSheet.sheetId, startRowIndex: item.rowNumber - 1, startColumnIndex: 10 },
+      range: {
+        sheetId: dataSheet.sheetId,
+        startRowIndex: item.rowNumber - 1,
+        endRowIndex: item.rowNumber,
+        startColumnIndex: 10,
+        endColumnIndex: 12
+      },
       rows: [{ values: [asCell(item.received ? "Sim" : "Não"), asCell(item.quantity)] }],
       fields: "userEnteredValue"
     } });
@@ -262,7 +268,7 @@ async function updateInvoice(env, key, requested, user) {
   let auditStartIndex = auditValues.length;
   if (auditValues.length === 0) {
     requests.push({ updateCells: {
-      range: { sheetId: auditSheet.sheetId, startRowIndex: 0, startColumnIndex: 0 },
+      range: { sheetId: auditSheet.sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 10 },
       rows: [{ values: header.map(asCell) }],
       fields: "userEnteredValue"
     } });
@@ -277,7 +283,13 @@ async function updateInvoice(env, key, requested, user) {
     ];
   });
   requests.push({ updateCells: {
-    range: { sheetId: auditSheet.sheetId, startRowIndex: auditStartIndex, startColumnIndex: 0 },
+    range: {
+      sheetId: auditSheet.sheetId,
+      startRowIndex: auditStartIndex,
+      endRowIndex: auditStartIndex + auditRows.length,
+      startColumnIndex: 0,
+      endColumnIndex: 10
+    },
     rows: auditRows.map(function(row) { return { values: row.map(asCell) }; }),
     fields: "userEnteredValue"
   } });
