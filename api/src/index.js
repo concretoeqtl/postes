@@ -512,6 +512,112 @@ async function getGoogleDriveAccessToken(env) {
   return { accessToken: result.access_token, email: saved.email };
 }
 
+
+async function startDrivePicker(request, env) {
+  if (request.method === "GET") {
+    return new Response(
+      "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Vincular pasta de anexos</title><body style=\"font:16px system-ui;max-width:480px;margin:10vh auto;padding:24px;color:#17324d\"><h2>Vincular pasta ANEXOS</h2><p>Informe a mesma chave temporária usada na autorização do Google Drive.</p><form method=\"post\"><label>Chave de configuração<br><input name=\"setupKey\" type=\"password\" required autocomplete=\"off\" style=\"width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box\"></label><button style=\"padding:12px 18px\">Abrir seletor do Google Drive</button></form></body></html>",
+      { status: 200, headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff"
+      } }
+    );
+  }
+  if (request.method !== "POST") return new Response("Método não permitido.", { status: 405 });
+  if (!env.GOOGLE_PICKER_API_KEY || !env.GOOGLE_OAUTH_SETUP_KEY || !env.DRIVE_FOLDER_ID) {
+    return htmlPage("Configuração incompleta", "A chave do Google Picker ainda não foi cadastrada no Cloudflare.");
+  }
+  const form = await request.formData();
+  if (!safeEqual(String(form.get("setupKey") || ""), env.GOOGLE_OAUTH_SETUP_KEY)) {
+    return new Response("Chave de configuração inválida.", { status: 403 });
+  }
+
+  const drive = await getGoogleDriveAccessToken(env);
+  const random = new Uint8Array(32);
+  crypto.getRandomValues(random);
+  const session = base64UrlBytes(random);
+  const gate = await getOAuthGate(env);
+  const saved = await gate.fetch("https://sheet-gate.internal/oauth/picker-session", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session: session, createdAt: Date.now() })
+  });
+  if (!saved.ok) throw new HttpError(500, "Não foi possível iniciar o seletor de pastas.");
+
+  const tokenJson = JSON.stringify(drive.accessToken);
+  const keyJson = JSON.stringify(env.GOOGLE_PICKER_API_KEY);
+  const sessionJson = JSON.stringify(session);
+  const appIdJson = JSON.stringify("63346973849");
+  const html = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Selecionar pasta ANEXOS</title>
+  <body style="font:16px system-ui;max-width:620px;margin:8vh auto;padding:24px;color:#17324d"><h2>Selecione a pasta ANEXOS</h2><p>Na janela do Google Drive, escolha a pasta <strong>ANEXOS</strong> e confirme a seleção.</p><p id="status">Carregando seletor do Google Drive…</p><button id="open" hidden style="padding:12px 18px">Abrir seletor</button>
+  <script>
+  const accessToken=${tokenJson}, apiKey=${keyJson}, session=${sessionJson}, appId=${appIdJson};
+  const statusNode=document.getElementById("status"), openButton=document.getElementById("open");
+  function message(value){statusNode.textContent=value}
+  function pickerCallback(data){
+    if(data.action===google.picker.Action.CANCEL){message("Seleção cancelada. Você pode abrir o seletor novamente.");openButton.hidden=false;return}
+    if(data.action!==google.picker.Action.PICKED)return;
+    const doc=data.docs&&data.docs[0];
+    if(!doc){message("Nenhuma pasta foi selecionada.");return}
+    if(doc.mimeType!=="application/vnd.google-apps.folder"){message("Selecione uma pasta, não um arquivo.");openButton.hidden=false;return}
+    message("Validando a pasta selecionada…");
+    fetch("/oauth/folder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:session,folderId:doc.id,mimeType:doc.mimeType})})
+      .then(async response=>{const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Não foi possível vincular a pasta.");message("Pasta ANEXOS vinculada com sucesso. Você já pode fechar esta janela.")})
+      .catch(error=>message(error.message||"Falha ao validar a pasta."));
+  }
+  function openPicker(){
+    const view=new google.picker.DocsView(google.picker.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes("application/vnd.google-apps.folder");
+    new google.picker.PickerBuilder().setAppId(appId).setDeveloperKey(apiKey).setOAuthToken(accessToken).addView(view).setCallback(pickerCallback).setTitle("Selecione a pasta ANEXOS").build().setVisible(true);
+    openButton.hidden=true;
+  }
+  function onPickerLoaded(){openButton.hidden=false;message("Pronto para selecionar a pasta ANEXOS.");openButton.onclick=openPicker;openPicker()}
+  window.gapiLoaded=()=>gapi.load("picker",{callback:onPickerLoaded});
+  </script><script async defer src="https://apis.google.com/js/api.js?onload=gapiLoaded"></script></body></html>`;
+  return new Response(html, { status: 200, headers: {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY"
+  } });
+}
+
+async function savePickedDriveFolder(request, env) {
+  if (request.method !== "POST") return json({ ok: false, error: "Método não permitido." }, 405);
+  const origin = request.headers.get("Origin") || "";
+  if (origin && origin !== new URL(request.url).origin) return json({ ok: false, error: "Origem não autorizada." }, 403);
+  const body = await request.json().catch(() => ({}));
+  const session = String(body.session || "");
+  const folderId = String(body.folderId || "");
+  if (!session || !folderId || body.mimeType !== "application/vnd.google-apps.folder") {
+    return json({ ok: false, error: "Selecione uma pasta válida." }, 400);
+  }
+  if (!safeEqual(folderId, env.DRIVE_FOLDER_ID || "")) {
+    return json({ ok: false, error: "A pasta selecionada não corresponde à pasta ANEXOS configurada." }, 403);
+  }
+  const gate = await getOAuthGate(env);
+  const claimed = await gate.fetch("https://sheet-gate.internal/oauth/picker-session?session=" + encodeURIComponent(session));
+  if (!claimed.ok) return json({ ok: false, error: "Sessão expirada. Reinicie a vinculação da pasta." }, 403);
+
+  const drive = await getGoogleDriveAccessToken(env);
+  const response = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(folderId) + "?fields=id,name,mimeType", {
+    headers: { "Authorization": "Bearer " + drive.accessToken }
+  });
+  const folder = await response.json().catch(() => ({}));
+  if (!response.ok || folder.id !== folderId || folder.mimeType !== "application/vnd.google-apps.folder") {
+    return json({ ok: false, error: "O Google Drive não confirmou o acesso à pasta selecionada." }, 403);
+  }
+  const stored = await gate.fetch("https://sheet-gate.internal/oauth/folder", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ folderId: folderId, name: String(folder.name || "ANEXOS"), email: drive.email, linkedAt: Date.now() })
+  });
+  if (!stored.ok) return json({ ok: false, error: "Não foi possível registrar a pasta no Worker." }, 500);
+  return json({ ok: true, folder: String(folder.name || "ANEXOS") }, 200);
+}
+
 export default {
   async fetch(request, env) {
     const route = new URL(request.url).pathname;
@@ -522,6 +628,14 @@ export default {
     if (route === "/oauth/callback") {
       try { return await finishDriveOAuth(request, env); }
       catch (_) { return htmlPage("Falha na autorização", "Ocorreu um erro ao concluir a autorização do Google Drive. Revise a configuração e tente novamente."); }
+    }
+    if (route === "/oauth/picker") {
+      try { return await startDrivePicker(request, env); }
+      catch (_) { return htmlPage("Falha ao abrir o seletor", "Não foi possível abrir o Google Picker. Confira a autorização do Drive e a chave da API."); }
+    }
+    if (route === "/oauth/folder") {
+      try { return await savePickedDriveFolder(request, env); }
+      catch (_) { return json({ ok: false, error: "Não foi possível vincular a pasta do Google Drive." }, 500); }
     }
     const origin = request.headers.get("Origin") || "";
     if (origin && origin !== env.ALLOWED_ORIGIN) return json({ ok: false, error: "Origem não autorizada." }, 403, "", env);
@@ -595,6 +709,32 @@ export class SheetGate {
       if (internalUrl.pathname === "/oauth/token" && request.method === "GET") {
         const saved = await this.state.storage.get("google-drive-oauth-token");
         if (!saved) return new Response("Autorização ausente.", { status: 404 });
+        return new Response(JSON.stringify(saved), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      if (internalUrl.pathname === "/oauth/picker-session" && request.method === "PUT") {
+        const value = await request.json();
+        if (!value.session || !value.createdAt) return new Response("Sessão inválida.", { status: 400 });
+        await this.state.storage.put("google-drive-picker-session", value);
+        return new Response("{}", { status: 200 });
+      }
+      if (internalUrl.pathname === "/oauth/picker-session" && request.method === "GET") {
+        const saved = await this.state.storage.get("google-drive-picker-session");
+        const supplied = internalUrl.searchParams.get("session") || "";
+        if (!saved || !supplied || saved.session !== supplied || Date.now() - saved.createdAt > 10 * 60 * 1000) {
+          return new Response("Sessão inválida ou expirada.", { status: 403 });
+        }
+        await this.state.storage.delete("google-drive-picker-session");
+        return new Response("{}", { status: 200 });
+      }
+      if (internalUrl.pathname === "/oauth/folder" && request.method === "PUT") {
+        const value = await request.json();
+        if (!value.folderId || !value.email) return new Response("Pasta inválida.", { status: 400 });
+        await this.state.storage.put("google-drive-folder", value);
+        return new Response("{}", { status: 200 });
+      }
+      if (internalUrl.pathname === "/oauth/folder" && request.method === "GET") {
+        const saved = await this.state.storage.get("google-drive-folder");
+        if (!saved) return new Response("Pasta não vinculada.", { status: 404 });
         return new Response(JSON.stringify(saved), { status: 200, headers: { "Content-Type": "application/json" } });
       }
       try {
