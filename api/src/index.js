@@ -215,6 +215,15 @@ async function updateInvoice(env, key, requested, user) {
     }
 
     const found = matches[0];
+    if (Object.prototype.hasOwnProperty.call(item, "expectedRecebido") &&
+        Object.prototype.hasOwnProperty.call(item, "expectedQtdRecebida")) {
+      const expectedReceived = item.expectedRecebido === true;
+      const expectedQuantity = Number(item.expectedQtdRecebida);
+      if (normalizeReceived(found.row[10]) !== expectedReceived ||
+          toNumber(found.row[11]) !== expectedQuantity) {
+        throw new HttpError(409, "conflict");
+      }
+    }
     if (seenRows.has(found.rowNumber)) throw new HttpError(400, "A solicitação contém uma linha repetida.");
     seenRows.add(found.rowNumber);
     const invoiceQuantity = toNumber(found.row[7]);
