@@ -408,29 +408,49 @@ function enhanceScannedPage(source){
  ctx.drawImage(source,0,0,canvas.width,canvas.height);
  const image=ctx.getImageData(0,0,canvas.width,canvas.height),pixels=image.data;
  const histogram=new Uint32Array(256);
- const luminance=new Uint8Array(canvas.width*canvas.height);
- for(let i=0,p=0;i<pixels.length;i+=4,p++){
-  const y=Math.round(.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2]);
-  luminance[p]=y;histogram[y]++;
+ for(let i=0;i<pixels.length;i+=4){
+  const y=Math.min(255,Math.round(.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2]));
+  histogram[y]++;
  }
- const total=luminance.length;
- function percentile(limit){
-  const target=Math.floor(total*limit);let count=0;
-  for(let value=0;value<256;value++){count+=histogram[value];if(count>=target)return value}
-  return 255;
+ const total=canvas.width*canvas.height,target=Math.floor(total*.98);
+ let sum=0,p98=255;
+ for(let y=0;y<256;y++){sum+=histogram[y];if(sum>=target){p98=y;break}}
+ // Preserve the original RGB image. Only roll off bright highlights gently when
+ // the captured frame is overexposed; never threshold, desaturate or boost contrast.
+ const gamma=p98>=250?1.07:p98>=242?1.035:1;
+ if(gamma!==1){
+  const lut=new Uint8Array(256);
+  for(let v=0;v<256;v++)lut[v]=Math.round(255*Math.pow(v/255,gamma));
+  for(let i=0;i<pixels.length;i+=4){
+   pixels[i]=lut[pixels[i]];
+   pixels[i+1]=lut[pixels[i+1]];
+   pixels[i+2]=lut[pixels[i+2]];
+  }
+  ctx.putImageData(image,0,0);
  }
- const black=percentile(.012),white=percentile(.992);
- const span=Math.max(60,white-black);
- for(let p=0,i=0;p<luminance.length;p++,i+=4){
-  let tone=(luminance[p]-black)/span;
-  tone=Math.max(0,Math.min(1,tone));
-  // Smooth grayscale preserves anti-aliased letters, small print and illustrations.
-  const output=Math.round(7+241*Math.pow(tone,.92));
-  pixels[i]=pixels[i+1]=pixels[i+2]=output;
-  pixels[i+3]=255;
- }
- ctx.putImageData(image,0,0);
  return canvas;
+}
+
+async function tuneDocumentCamera(stream){
+ const track=stream.getVideoTracks()[0];
+ if(!track||!track.getCapabilities||!track.applyConstraints)return 'Exposição automática do aparelho.';
+ try{
+  const caps=track.getCapabilities(),advanced={};
+  const exposure=caps.exposureCompensation;
+  if(exposure&&Number.isFinite(exposure.min)&&Number.isFinite(exposure.max)&&exposure.min<0){
+   let target=Math.max(exposure.min,Math.min(exposure.max,-0.7));
+   if(Number.isFinite(exposure.step)&&exposure.step>0)target=Math.round(target/exposure.step)*exposure.step;
+   advanced.exposureCompensation=Math.max(exposure.min,Math.min(exposure.max,target));
+  }
+  if(Array.isArray(caps.exposureMode)&&caps.exposureMode.includes('continuous'))advanced.exposureMode='continuous';
+  if(Array.isArray(caps.focusMode)&&caps.focusMode.includes('continuous'))advanced.focusMode='continuous';
+  if(Array.isArray(caps.whiteBalanceMode)&&caps.whiteBalanceMode.includes('continuous'))advanced.whiteBalanceMode='continuous';
+  if(!Object.keys(advanced).length)return 'Exposição automática do aparelho.';
+  await track.applyConstraints({advanced:[advanced]});
+  return advanced.exposureCompensation!==undefined?'Exposição reduzida para proteger os detalhes claros.':'Foco e exposição automáticos ajustados.';
+ }catch(error){
+  return 'Exposição automática do aparelho.';
+ }
 }
 function drawDocumentOutline(result){
  const canvas=$('docOverlay'),video=$('docVideo'),ctx=canvas.getContext('2d');
@@ -514,6 +534,8 @@ $('startDocCamera').onclick=async()=>{
    facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}
   }});
   docStream=stream;
+  $('scannerStatus').textContent='Ajustando exposição e foco da câmera…';
+  const cameraMode=await tuneDocumentCamera(stream);
   const scanner=new module.Scanner();await scanner.initialize();
   docScanner=scanner;
   const video=$('docVideo');video.srcObject=stream;
@@ -521,7 +543,7 @@ $('startDocCamera').onclick=async()=>{
   $('docOverlay').width=video.videoWidth;$('docOverlay').height=video.videoHeight;
   docLoop=true;docStable=0;docLastCorners=null;
   $('scannerStatus').textContent='Procurando as bordas da folha…';
-  $('docHint').textContent='A borda verde indica que o documento foi enquadrado. A captura é automática quando o celular fica estável.';
+  $('docHint').textContent=cameraMode+' O scanner preserva as cores e reduz apenas realces excessivos na imagem capturada.';
   documentDetectionLoop();
  }catch(error){
   await closeDocumentCamera();$('startDocCamera').disabled=false;
