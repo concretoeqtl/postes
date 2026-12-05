@@ -347,9 +347,65 @@ $('save').onclick=async()=>{
 
 let documentPages=[],scanDocumentModule=null,docScanner=null,docStream=null;
 let docLoop=false,docBusy=false,docStable=0,docLastCorners=null,docLastCapture=0;
+let docSmoothedCorners=null,docCandidateCorners=null,docCandidateCount=0;
+let docStableSince=0,docMissed=0;
+
+function cloneDocumentCorners(corners){
+ return {
+  topLeft:{x:corners.topLeft.x,y:corners.topLeft.y},
+  topRight:{x:corners.topRight.x,y:corners.topRight.y},
+  bottomRight:{x:corners.bottomRight.x,y:corners.bottomRight.y},
+  bottomLeft:{x:corners.bottomLeft.x,y:corners.bottomLeft.y}
+ };
+}
+function blendDocumentCorners(previous,next,weight){
+ const blended={};
+ for(const key of ['topLeft','topRight','bottomRight','bottomLeft']){
+  blended[key]={
+   x:previous[key].x+(next[key].x-previous[key].x)*weight,
+   y:previous[key].y+(next[key].y-previous[key].y)*weight
+  };
+ }
+ return blended;
+}
+function updateStableDocumentCorners(next){
+ const now=performance.now(),width=$('docVideo').videoWidth||1000;
+ const normalLimit=width*.024,candidateLimit=width*.012;
+ if(!docSmoothedCorners){
+  docSmoothedCorners=cloneDocumentCorners(next);
+  docCandidateCorners=null;docCandidateCount=0;
+  docStable=1;docStableSince=now;
+  return true;
+ }
+ const distance=documentCornerDistance(next,docSmoothedCorners);
+ if(distance<=normalLimit){
+  docSmoothedCorners=blendDocumentCorners(docSmoothedCorners,next,.18);
+  docCandidateCorners=null;docCandidateCount=0;
+  if(docStable===0)docStableSince=now;
+  docStable++;
+  return true;
+ }
+ // A sudden jump is not accepted immediately. Require several detections
+ // to agree on the new position before allowing the outline to follow it.
+ if(docCandidateCorners&&documentCornerDistance(next,docCandidateCorners)<=candidateLimit){
+  docCandidateCorners=blendDocumentCorners(docCandidateCorners,next,.35);
+  docCandidateCount++;
+ }else{
+  docCandidateCorners=cloneDocumentCorners(next);
+  docCandidateCount=1;
+ }
+ docStable=0;docStableSince=now;
+ if(docCandidateCount>=3){
+  docSmoothedCorners=blendDocumentCorners(docSmoothedCorners,docCandidateCorners,.68);
+  docCandidateCorners=null;docCandidateCount=0;
+ }
+ return false;
+}
+
 
 function resetDocumentPages(){
  documentPages=[];
+ docSmoothedCorners=null;docCandidateCorners=null;docCandidateCount=0;docStable=0;docMissed=0;
  const tray=$('docPages');if(tray)tray.replaceChildren();
  if($('uploadControls'))$('uploadControls').hidden=true;
  if($('attachmentStatus'))$('attachmentStatus').textContent='Nenhuma página digitalizada.';
@@ -487,34 +543,28 @@ async function closeDocumentCamera(){
  if(video){try{video.pause()}catch{}video.srcObject=null}
  const overlay=$('docOverlay');
  if(overlay)overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height);
- $('docCamera').hidden=true;docScanner=null;docStable=0;docLastCorners=null;
+ $('docCamera').hidden=true;docScanner=null;
+ docStable=0;docLastCorners=null;docSmoothedCorners=null;
+ docCandidateCorners=null;docCandidateCount=0;docMissed=0;
  $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||test;
 }
 async function captureDocumentPage(){
- if(!docStream||!docScanner||docBusy)return;
+ if(!docStream||!docScanner||docBusy||!docSmoothedCorners)return;
  docBusy=true;docLoop=false;
  try{
-  $('scannerStatus').textContent='Confirmando o enquadramento e corrigindo a perspectiva…';
-  const video=$('docVideo');
-  const detection=await docScanner.scan(video,{
-   mode:'detect',minDetectionConfidence:.5,maxProcessingDimension:800
-  });
-  if(!detection.success||!detection.corners){
-   throw new Error('Não foi possível confirmar as quatro bordas. Ajuste a folha dentro do contorno verde e tente novamente.');
-  }
-  // The overlay and the saved crop share this exact set of camera-pixel coordinates.
-  docLastCorners=detection.corners;
-  drawDocumentOutline(detection);
-  const extracted=await docScanner.extract(video,docLastCorners,{output:'canvas'});
+  $('scannerStatus').textContent='Enquadramento estabilizado. Digitalizando…';
+  const extracted=await scanDocumentModule.extractDocument(
+   $('docVideo'),cloneDocumentCorners(docSmoothedCorners),{output:'canvas'}
+  );
   if(!extracted.success||!extracted.output){
-   throw new Error('Não foi possível corrigir a perspectiva com o enquadramento selecionado.');
+   throw new Error('Não foi possível corrigir a perspectiva. Reposicione a folha e tente novamente.');
   }
   documentPages.push(enhanceScannedPage(extracted.output));
   renderDocumentPages();
   await closeDocumentCamera();
-  $('docHint').textContent='Página digitalizada. A área salva corresponde exatamente ao contorno verde.';
+  $('docHint').textContent='Página digitalizada. O enquadramento estabilizado foi aplicado ao PDF.';
  }catch(error){
-  docLoop=true;docStable=0;
+  docLoop=true;docStable=0;docStableSince=performance.now();
   $('scannerStatus').textContent='Ajuste a folha dentro do contorno e tente novamente.';
   $('docHint').textContent=error.message||'Falha na digitalização. A câmera continua aberta para nova tentativa.';
  }finally{docBusy=false}
@@ -524,25 +574,46 @@ async function documentDetectionLoop(){
  const started=performance.now();
  try{
   if(!document.hidden&&$('docVideo').readyState>=2){
-   const result=await docScanner.scan($('docVideo'),{mode:'detect',minDetectionConfidence:.5,maxProcessingDimension:800});
-   drawDocumentOutline(result);
-   if(result.success){
-    $('scannerStatus').textContent='Documento identificado. Mantenha o telefone firme…';
-    const stable=documentCornerDistance(result.corners,docLastCorners)<Math.max(8,$('docVideo').videoWidth*.012);
-    docStable=stable?docStable+1:0;docLastCorners=result.corners;
-    if(docStable>=8&&Date.now()-docLastCapture>1200){
-     docLastCapture=Date.now();await captureDocumentPage();
+   const result=await docScanner.scan($('docVideo'),{
+    mode:'detect',minDetectionConfidence:.58,maxProcessingDimension:800
+   });
+   if(result.success&&result.corners){
+    docMissed=0;
+    const stable=updateStableDocumentCorners(result.corners);
+    drawDocumentOutline({success:!!docSmoothedCorners,corners:docSmoothedCorners});
+    if(stable){
+     const elapsed=performance.now()-docStableSince;
+     $('scannerStatus').textContent=docStable>=10&&elapsed>=1200
+      ?'Enquadramento firme. Captura automática…'
+      :'Ajustando os cantos… mantenha a folha parada.';
+     if(docStable>=12&&elapsed>=1200&&Date.now()-docLastCapture>1800){
+      docLastCapture=Date.now();
+      await captureDocumentPage();
+     }
+    }else{
+     $('scannerStatus').textContent='Estabilizando a borda da folha…';
     }
    }else{
-    docStable=0;docLastCorners=null;
-    drawDocumentOutline(null);
-    $('scannerStatus').textContent='Procurando as bordas da folha…';
+    docMissed++;
+    // Ignore one or two weak frames instead of making the green outline blink.
+    if(docMissed<=3&&docSmoothedCorners){
+     drawDocumentOutline({success:true,corners:docSmoothedCorners});
+     $('scannerStatus').textContent='Mantendo o último enquadramento válido…';
+    }else{
+     docStable=0;docStableSince=performance.now();
+     docCandidateCorners=null;docCandidateCount=0;
+     if(docMissed>=5){
+      docSmoothedCorners=null;
+      drawDocumentOutline(null);
+     }
+     $('scannerStatus').textContent='Procurando as bordas da folha…';
+    }
    }
   }
  }catch(error){
-  $('scannerStatus').textContent='A detecção falhou. Reposicione a nota.';
+  $('scannerStatus').textContent='Detecção temporariamente instável. Mantenha a folha parada.';
  }
- if(docLoop)setTimeout(documentDetectionLoop,Math.max(0,100-(performance.now()-started)));
+ if(docLoop)setTimeout(documentDetectionLoop,Math.max(0,120-(performance.now()-started)));
 }
 $('startDocCamera').onclick=async()=>{
  if(busy||test||items.some(x=>String(x.ANEXOS||'').trim()))return;
@@ -566,7 +637,7 @@ $('startDocCamera').onclick=async()=>{
   const initialMaxHeight=window.innerHeight*.68;
   $('docCameraView').style.width=Math.min(initialMaxWidth,initialMaxHeight*initialRatio)+'px';
   $('docCameraView').style.aspectRatio=video.videoWidth+'/'+video.videoHeight;
-  docLoop=true;docStable=0;docLastCorners=null;
+  docLoop=true;docStable=0;docLastCorners=null;docSmoothedCorners=null;docCandidateCorners=null;docCandidateCount=0;docMissed=0;
   $('scannerStatus').textContent='Procurando as bordas da folha…';
   $('docHint').textContent=cameraMode+' O scanner preserva as cores e reduz apenas realces excessivos na imagem capturada.';
   documentDetectionLoop();
