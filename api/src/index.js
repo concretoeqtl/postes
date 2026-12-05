@@ -158,28 +158,63 @@ function asCell(value) {
 function makeAuditTimestamp() {
   return new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", hour12: false });
 }
+function normalizeHeader(value) {
+  return String(value == null ? "" : value).trim().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").toUpperCase();
+}
+function buildHeaderMap(headerRow) {
+  const headers = Object.create(null);
+  (headerRow || []).forEach(function(value, index) {
+    const name = normalizeHeader(value);
+    if (!name) return;
+    if (Object.prototype.hasOwnProperty.call(headers, name)) {
+      throw new HttpError(500, "Cabeçalho duplicado na aba NOTAS_ITENS: " + name + ".");
+    }
+    headers[name] = index;
+  });
+  return headers;
+}
+function columnIndex(headers, name, required) {
+  const key = normalizeHeader(name);
+  const index = Object.prototype.hasOwnProperty.call(headers, key) ? headers[key] : -1;
+  if (index < 0 && required !== false) {
+    throw new HttpError(500, 'Cabeçalho obrigatório "' + name + '" não encontrado na aba NOTAS_ITENS.');
+  }
+  return index;
+}
+function cellValue(row, headers, name, fallback) {
+  const index = columnIndex(headers, name, false);
+  return index < 0 || row[index] == null ? (fallback == null ? "" : fallback) : row[index];
+}
+async function readNotesTable(env) {
+  const values = await readValues(env, "'NOTAS_ITENS'!A:ZZ");
+  if (!values.length) throw new HttpError(500, "A aba NOTAS_ITENS não possui cabeçalhos.");
+  return { headers: buildHeaderMap(values[0]), rows: values.slice(1) };
+}
 async function searchInvoice(env, key) {
-  const values = await readValues(env, "'NOTAS_ITENS'!A2:O");
+  const table = await readNotesTable(env);
+  const keyIndex = columnIndex(table.headers, "CHAVE");
+  const idIndex = columnIndex(table.headers, "ID");
   const result = [];
-  values.forEach(function(row) {
+  table.rows.forEach(function(row) {
     const shown = Array.isArray(row) ? row : [];
-    if (digitsOnly(shown[12]) !== key) return;
+    if (digitsOnly(shown[keyIndex]) !== key) return;
     result.push({
-      id: String(shown[0] == null ? "" : shown[0]).trim(),
-      ID: String(shown[0] == null ? "" : shown[0]).trim(),
-      FORNECEDOR: String(shown[1] || ""),
-      CNPJ: String(shown[2] || ""),
-      NF: String(shown[3] || ""),
-      EMISSAO: String(shown[4] || ""),
-      MATERIAL: String(shown[5] || ""),
-      DESCRICAO: String(shown[6] || ""),
-      "QTD NF": toNumber(shown[7]),
-      CENTRO: String(shown[8] || ""),
-      DEPOSITO: String(shown[9] || ""),
-      RECEBIDO: normalizeReceived(shown[10]),
-      "QTD RECEBIDA": toNumber(shown[11]),
-      ANEXOS: String(shown[13] || ""),
-      STATUS: String(shown[14] || "AGUARDANDO CONFIRMACAO")
+      id: String(shown[idIndex] == null ? "" : shown[idIndex]).trim(),
+      ID: String(shown[idIndex] == null ? "" : shown[idIndex]).trim(),
+      FORNECEDOR: String(cellValue(shown, table.headers, "FORNECEDOR")),
+      CNPJ: String(cellValue(shown, table.headers, "CNPJ")),
+      NF: String(cellValue(shown, table.headers, "NF")),
+      EMISSAO: String(cellValue(shown, table.headers, "EMISSAO")),
+      MATERIAL: String(cellValue(shown, table.headers, "MATERIAL")),
+      DESCRICAO: String(cellValue(shown, table.headers, "DESCRICAO")),
+      "QTD NF": toNumber(cellValue(shown, table.headers, "QTD NF")),
+      CENTRO: String(cellValue(shown, table.headers, "CENTRO")),
+      DEPOSITO: String(cellValue(shown, table.headers, "DEPOSITO")),
+      RECEBIDO: normalizeReceived(cellValue(shown, table.headers, "RECEBIDO")),
+      "QTD RECEBIDA": toNumber(cellValue(shown, table.headers, "QTD RECEBIDA")),
+      ANEXOS: String(cellValue(shown, table.headers, "ANEXOS")),
+      STATUS: String(cellValue(shown, table.headers, "STATUS", "AGUARDANDO CONFIRMACAO") || "AGUARDANDO CONFIRMACAO")
     });
   });
   return result;
@@ -188,7 +223,14 @@ async function updateInvoice(env, key, requested, user) {
   if (!Array.isArray(requested) || requested.length === 0) throw new HttpError(400, "Nenhum item informado para atualização.");
   if (requested.length > 200) throw new HttpError(400, "O limite por operação é de 200 itens.");
 
-  const values = await readValues(env, "'NOTAS_ITENS'!A2:O");
+  const table = await readNotesTable(env);
+  const idIndex = columnIndex(table.headers, "ID");
+  const keyIndex = columnIndex(table.headers, "CHAVE");
+  const materialIndex = columnIndex(table.headers, "MATERIAL");
+  const invoiceQuantityIndex = columnIndex(table.headers, "QTD NF");
+  const receivedIndex = columnIndex(table.headers, "RECEBIDO");
+  const receivedQuantityIndex = columnIndex(table.headers, "QTD RECEBIDA");
+  const statusIndex = columnIndex(table.headers, "STATUS");
   const sheets = await getSheetMetadata(env);
   const dataSheet = sheets.find(function(sheet) { return sheet.title === "NOTAS_ITENS"; });
   if (!dataSheet) throw new HttpError(500, "Aba NOTAS_ITENS não encontrada.");
@@ -211,10 +253,12 @@ async function updateInvoice(env, key, requested, user) {
     if (!received && quantity !== 0) throw new HttpError(400, "Para marcar Não recebido, a quantidade deve ser zero.");
 
     const matches = [];
-    values.forEach(function(row, index) {
+    table.rows.forEach(function(row, index) {
       const shown = Array.isArray(row) ? row : [];
-      const rowId = String(shown[0] == null ? "" : shown[0]).trim();
-      if (rowId === itemId && digitsOnly(shown[12]) === key) matches.push({ rowNumber: index + 2, row: shown });
+      const rowId = String(shown[idIndex] == null ? "" : shown[idIndex]).trim();
+      if (rowId === itemId && digitsOnly(shown[keyIndex]) === key) {
+        matches.push({ rowNumber: index + 2, row: shown });
+      }
     });
     if (matches.length !== 1) {
       throw new HttpError(409, matches.length > 1 ? "ID de item duplicado para esta nota." : "Item não encontrado para esta chave.");
@@ -225,23 +269,23 @@ async function updateInvoice(env, key, requested, user) {
         Object.prototype.hasOwnProperty.call(item, "expectedQtdRecebida")) {
       const expectedReceived = item.expectedRecebido === true;
       const expectedQuantity = Number(item.expectedQtdRecebida);
-      if (normalizeReceived(found.row[10]) !== expectedReceived ||
-          toNumber(found.row[11]) !== expectedQuantity) {
+      if (normalizeReceived(found.row[receivedIndex]) !== expectedReceived ||
+          toNumber(found.row[receivedQuantityIndex]) !== expectedQuantity) {
         throw new HttpError(409, "conflict");
       }
     }
     if (seenRows.has(found.rowNumber)) throw new HttpError(400, "A solicitação contém uma linha repetida.");
     seenRows.add(found.rowNumber);
-    const invoiceQuantity = toNumber(found.row[7]);
+    const invoiceQuantity = toNumber(found.row[invoiceQuantityIndex]);
     if (quantity > invoiceQuantity) throw new HttpError(400, "Quantidade recebida não pode superar QTD NF.");
 
     updates.push({
       rowNumber: found.rowNumber,
       id: itemId,
-      material: String(found.row[5] || ""),
-      previousReceived: normalizeReceived(found.row[10]),
-      previousQuantity: toNumber(found.row[11]),
-      previousStatus: String(found.row[14] || "AGUARDANDO CONFIRMACAO"),
+      material: String(found.row[materialIndex] || ""),
+      previousReceived: normalizeReceived(found.row[receivedIndex]),
+      previousQuantity: toNumber(found.row[receivedQuantityIndex]),
+      previousStatus: String(found.row[statusIndex] || "AGUARDANDO CONFIRMACAO"),
       received: received,
       quantity: quantity
     });
@@ -255,28 +299,23 @@ async function updateInvoice(env, key, requested, user) {
   }
 
   updates.forEach(function(item) {
-    requests.push({ updateCells: {
-      range: {
-        sheetId: dataSheet.sheetId,
-        startRowIndex: item.rowNumber - 1,
-        endRowIndex: item.rowNumber,
-        startColumnIndex: 10,
-        endColumnIndex: 12
-      },
-      rows: [{ values: [asCell(item.received ? "Sim" : "Não"), asCell(item.quantity)] }],
-      fields: "userEnteredValue"
-    } });
-    requests.push({ updateCells: {
-      range: {
-        sheetId: dataSheet.sheetId,
-        startRowIndex: item.rowNumber - 1,
-        endRowIndex: item.rowNumber,
-        startColumnIndex: 14,
-        endColumnIndex: 15
-      },
-      rows: [{ values: [asCell(item.received ? "RECEBIDO" : "AGUARDANDO CONFIRMACAO")] }],
-      fields: "userEnteredValue"
-    } });
+    [
+      { column: receivedIndex, value: item.received ? "Sim" : "Não" },
+      { column: receivedQuantityIndex, value: item.quantity },
+      { column: statusIndex, value: item.received ? "RECEBIDO" : "AGUARDANDO CONFIRMACAO" }
+    ].forEach(function(field) {
+      requests.push({ updateCells: {
+        range: {
+          sheetId: dataSheet.sheetId,
+          startRowIndex: item.rowNumber - 1,
+          endRowIndex: item.rowNumber,
+          startColumnIndex: field.column,
+          endColumnIndex: field.column + 1
+        },
+        rows: [{ values: [asCell(field.value)] }],
+        fields: "userEnteredValue"
+      } });
+    });
   });
 
   requests.push({ setDataValidation: {
@@ -284,8 +323,8 @@ async function updateInvoice(env, key, requested, user) {
       sheetId: dataSheet.sheetId,
       startRowIndex: 1,
       endRowIndex: 10000,
-      startColumnIndex: 14,
-      endColumnIndex: 15
+      startColumnIndex: statusIndex,
+      endColumnIndex: statusIndex + 1
     },
     rule: {
       condition: {
@@ -343,6 +382,7 @@ async function updateInvoice(env, key, requested, user) {
   });
 }
 
+
 function safeDriveName(value) {
   return String(value || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 150) || "NOTA";
 }
@@ -381,22 +421,26 @@ async function uploadInvoiceAttachment(env, body, user) {
     throw new HttpError(503, "A pasta ANEXOS ainda não está vinculada ao Google Drive.");
   }
 
-  const values = await readValues(env, "'NOTAS_ITENS'!A2:N");
+  const table = await readNotesTable(env);
+  const keyIndex = columnIndex(table.headers, "CHAVE");
+  const invoiceIndex = columnIndex(table.headers, "NF");
+  const supplierIndex = columnIndex(table.headers, "FORNECEDOR");
+  const attachmentIndex = columnIndex(table.headers, "ANEXOS");
   const matches = [];
-  values.forEach(function(row, index) {
+  table.rows.forEach(function(row, index) {
     const shown = Array.isArray(row) ? row : [];
-    if (digitsOnly(shown[12]) !== key) return;
+    if (digitsOnly(shown[keyIndex]) !== key) return;
     matches.push({ rowNumber: index + 2, row: shown });
   });
   if (!matches.length) throw new HttpError(404, "Nota fiscal não encontrada para anexar o PDF.");
-  const invoiceNumber = String(matches[0].row[3] || "").trim();
-  const supplier = String(matches[0].row[1] || "").trim();
+  const invoiceNumber = String(matches[0].row[invoiceIndex] || "").trim();
+  const supplier = String(matches[0].row[supplierIndex] || "").trim();
   if (!invoiceNumber || !supplier) throw new HttpError(422, "A nota não possui número ou fornecedor para nomear o PDF.");
   if (matches.some(function(item) {
-    return String(item.row[3] || "").trim() !== invoiceNumber ||
-      String(item.row[1] || "").trim() !== supplier;
+    return String(item.row[invoiceIndex] || "").trim() !== invoiceNumber ||
+      String(item.row[supplierIndex] || "").trim() !== supplier;
   })) throw new HttpError(409, "A chave está associada a dados divergentes na planilha.");
-  if (matches.some(function(item) { return String(item.row[13] || "").trim(); })) {
+  if (matches.some(function(item) { return String(item.row[attachmentIndex] || "").trim(); })) {
     throw new HttpError(409, "Esta nota já possui um PDF anexado na coluna ANEXOS.");
   }
 
@@ -449,8 +493,8 @@ async function uploadInvoiceAttachment(env, body, user) {
           sheetId: dataSheet.sheetId,
           startRowIndex: item.rowNumber - 1,
           endRowIndex: item.rowNumber,
-          startColumnIndex: 13,
-          endColumnIndex: 14
+          startColumnIndex: attachmentIndex,
+          endColumnIndex: attachmentIndex + 1
         },
         rows: [{ values: [{
           userEnteredValue: { stringValue: safeDriveName(invoiceNumber) + "_" + safeDriveName(supplier) },
