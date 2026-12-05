@@ -159,7 +159,7 @@ function makeAuditTimestamp() {
   return new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", hour12: false });
 }
 async function searchInvoice(env, key) {
-  const values = await readValues(env, "'NOTAS_ITENS'!A2:N");
+  const values = await readValues(env, "'NOTAS_ITENS'!A2:O");
   const result = [];
   values.forEach(function(row) {
     const shown = Array.isArray(row) ? row : [];
@@ -178,7 +178,8 @@ async function searchInvoice(env, key) {
       DEPOSITO: String(shown[9] || ""),
       RECEBIDO: normalizeReceived(shown[10]),
       "QTD RECEBIDA": toNumber(shown[11]),
-      ANEXOS: String(shown[13] || "")
+      ANEXOS: String(shown[13] || ""),
+      STATUS: String(shown[14] || "AGUARDANDO CONFIRMACAO")
     });
   });
   return result;
@@ -187,7 +188,7 @@ async function updateInvoice(env, key, requested, user) {
   if (!Array.isArray(requested) || requested.length === 0) throw new HttpError(400, "Nenhum item informado para atualização.");
   if (requested.length > 200) throw new HttpError(400, "O limite por operação é de 200 itens.");
 
-  const values = await readValues(env, "'NOTAS_ITENS'!A2:M");
+  const values = await readValues(env, "'NOTAS_ITENS'!A2:O");
   const sheets = await getSheetMetadata(env);
   const dataSheet = sheets.find(function(sheet) { return sheet.title === "NOTAS_ITENS"; });
   if (!dataSheet) throw new HttpError(500, "Aba NOTAS_ITENS não encontrada.");
@@ -240,6 +241,7 @@ async function updateInvoice(env, key, requested, user) {
       material: String(found.row[5] || ""),
       previousReceived: normalizeReceived(found.row[10]),
       previousQuantity: toNumber(found.row[11]),
+      previousStatus: String(found.row[14] || "AGUARDANDO CONFIRMACAO"),
       received: received,
       quantity: quantity
     });
@@ -264,7 +266,39 @@ async function updateInvoice(env, key, requested, user) {
       rows: [{ values: [asCell(item.received ? "Sim" : "Não"), asCell(item.quantity)] }],
       fields: "userEnteredValue"
     } });
+    requests.push({ updateCells: {
+      range: {
+        sheetId: dataSheet.sheetId,
+        startRowIndex: item.rowNumber - 1,
+        endRowIndex: item.rowNumber,
+        startColumnIndex: 14,
+        endColumnIndex: 15
+      },
+      rows: [{ values: [asCell(item.received ? "RECEBIDO" : "AGUARDANDO CONFIRMACAO")] }],
+      fields: "userEnteredValue"
+    } });
   });
+
+  requests.push({ setDataValidation: {
+    range: {
+      sheetId: dataSheet.sheetId,
+      startRowIndex: 1,
+      endRowIndex: 10000,
+      startColumnIndex: 14,
+      endColumnIndex: 15
+    },
+    rule: {
+      condition: {
+        type: "ONE_OF_LIST",
+        values: [
+          { userEnteredValue: "AGUARDANDO CONFIRMACAO" },
+          { userEnteredValue: "RECEBIDO" }
+        ]
+      },
+      strict: true,
+      showCustomUi: true
+    }
+  } });
 
   const header = [
     "DATA/HORA", "USUÁRIO", "CHAVE", "LINHA", "ID", "MATERIAL",
