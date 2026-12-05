@@ -75,9 +75,9 @@ article:has(.switch input:checked){border-color:#9bc9c0}.summary{border-radius:1
 .scanner-top{display:flex;flex-direction:column;gap:4px;text-align:center;color:#fff}
 .scanner-top strong{font-size:1rem;letter-spacing:.04em}
 #scannerStatus{font-size:.86rem;color:#d7e7f5}
-#docCameraView{position:relative;width:100%;max-width:720px;max-height:68svh;margin:0 auto;overflow:hidden;background:#000;border:1px solid #34485c;border-radius:16px}
-#docVideo{display:block;width:100%;height:100%;object-fit:contain;background:#000}
-#docOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#docCameraView{position:relative;flex:none;width:100%;max-width:720px;margin:0 auto;overflow:hidden;background:#000;border:1px solid #34485c;border-radius:16px}
+#docVideo{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;object-fit:fill;background:#000}
+#docOverlay{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
 .scanner-guide{max-width:620px;margin:0 auto;text-align:center;color:#d0dfed;font-size:.88rem}
 #docCamera .doc-controls{justify-content:center;gap:10px;padding:4px 0}
 #docCamera .doc-controls button{min-height:52px;min-width:145px;border-radius:999px}
@@ -453,18 +453,25 @@ async function tuneDocumentCamera(stream){
  }
 }
 function drawDocumentOutline(result){
- const canvas=$('docOverlay'),video=$('docVideo'),ctx=canvas.getContext('2d');
+ const canvas=$('docOverlay'),video=$('docVideo'),view=$('docCameraView'),ctx=canvas.getContext('2d');
+ if(!video.videoWidth||!video.videoHeight)return;
  if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){
   canvas.width=video.videoWidth;canvas.height=video.videoHeight;
  }
+ const ratio=video.videoWidth/video.videoHeight;
+ const maxWidth=Math.min(720,$('docCamera').clientWidth-24);
+ const maxHeight=window.innerHeight*.68;
+ const width=Math.max(160,Math.min(maxWidth,maxHeight*ratio));
+ view.style.width=width+'px';
+ view.style.aspectRatio=video.videoWidth+'/'+video.videoHeight;
  ctx.clearRect(0,0,canvas.width,canvas.height);
  if(!result?.success||!result.corners)return;
  const c=result.corners,points=[c.topLeft,c.topRight,c.bottomRight,c.bottomLeft];
  ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
  for(let i=1;i<4;i++)ctx.lineTo(points[i].x,points[i].y);
- ctx.closePath();ctx.strokeStyle='#22e3a2';ctx.lineWidth=Math.max(4,canvas.width/260);
- ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.stroke();
- ctx.fillStyle='rgba(34,227,162,.10)';ctx.fill();
+ ctx.closePath();
+ ctx.strokeStyle='#22e3a2';ctx.lineWidth=Math.max(2,canvas.width/900);
+ ctx.shadowBlur=0;ctx.stroke();
 }
 function documentCornerDistance(a,b){
  if(!a||!b)return Infinity;
@@ -487,16 +494,28 @@ async function captureDocumentPage(){
  if(!docStream||!docScanner||docBusy)return;
  docBusy=true;docLoop=false;
  try{
-  $('scannerStatus').textContent='Digitalizando e corrigindo a perspectiva…';
-  const result=await docScanner.scan($('docVideo'),{mode:'extract',output:'canvas',minDetectionConfidence:.45});
-  if(!result.success||!result.output)throw new Error('Não foi possível identificar os quatro cantos da folha. Ajuste o documento e tente novamente.');
-  documentPages.push(enhanceScannedPage(result.output));
+  $('scannerStatus').textContent='Confirmando o enquadramento e corrigindo a perspectiva…';
+  const video=$('docVideo');
+  const detection=await docScanner.scan(video,{
+   mode:'detect',minDetectionConfidence:.5,maxProcessingDimension:800
+  });
+  if(!detection.success||!detection.corners){
+   throw new Error('Não foi possível confirmar as quatro bordas. Ajuste a folha dentro do contorno verde e tente novamente.');
+  }
+  // The overlay and the saved crop share this exact set of camera-pixel coordinates.
+  docLastCorners=detection.corners;
+  drawDocumentOutline(detection);
+  const extracted=await docScanner.extract(video,docLastCorners,{output:'canvas'});
+  if(!extracted.success||!extracted.output){
+   throw new Error('Não foi possível corrigir a perspectiva com o enquadramento selecionado.');
+  }
+  documentPages.push(enhanceScannedPage(extracted.output));
   renderDocumentPages();
   await closeDocumentCamera();
-  $('docHint').textContent='Página digitalizada. O enquadramento foi corrigido e a câmera foi fechada.';
+  $('docHint').textContent='Página digitalizada. A área salva corresponde exatamente ao contorno verde.';
  }catch(error){
   docLoop=true;docStable=0;
-  $('scannerStatus').textContent='Não foi possível digitalizar. Ajuste o enquadramento.';
+  $('scannerStatus').textContent='Ajuste a folha dentro do contorno e tente novamente.';
   $('docHint').textContent=error.message||'Falha na digitalização. A câmera continua aberta para nova tentativa.';
  }finally{docBusy=false}
 }
@@ -516,6 +535,7 @@ async function documentDetectionLoop(){
     }
    }else{
     docStable=0;docLastCorners=null;
+    drawDocumentOutline(null);
     $('scannerStatus').textContent='Procurando as bordas da folha…';
    }
   }
@@ -541,6 +561,11 @@ $('startDocCamera').onclick=async()=>{
   const video=$('docVideo');video.srcObject=stream;
   $('docCamera').hidden=false;await video.play();
   $('docOverlay').width=video.videoWidth;$('docOverlay').height=video.videoHeight;
+  const initialRatio=video.videoWidth/video.videoHeight;
+  const initialMaxWidth=Math.min(720,$('docCamera').clientWidth-24);
+  const initialMaxHeight=window.innerHeight*.68;
+  $('docCameraView').style.width=Math.min(initialMaxWidth,initialMaxHeight*initialRatio)+'px';
+  $('docCameraView').style.aspectRatio=video.videoWidth+'/'+video.videoHeight;
   docLoop=true;docStable=0;docLastCorners=null;
   $('scannerStatus').textContent='Procurando as bordas da folha…';
   $('docHint').textContent=cameraMode+' O scanner preserva as cores e reduz apenas realces excessivos na imagem capturada.';
