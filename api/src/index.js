@@ -418,8 +418,14 @@ async function uploadInvoiceAttachment(env, body, user) {
           startColumnIndex: 13,
           endColumnIndex: 14
         },
-        rows: [{ values: [asCell(driveFile.webViewLink)] }],
-        fields: "userEnteredValue"
+        rows: [{ values: [{
+          userEnteredValue: { stringValue: safeDriveName(invoiceNumber) + "_" + safeDriveName(supplier) },
+          textFormatRuns: [{
+            startIndex: 0,
+            format: { link: { uri: driveFile.webViewLink } }
+          }]
+        }] }],
+        fields: "userEnteredValue,textFormatRuns"
       } });
     });
     const auditStart = auditValues.length || 1;
