@@ -148,6 +148,21 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
  #result .step input[type=number]{width:25px;font-size:.64rem}
 }
 
+
+/* REFINO FINAL DOS CONTROLES MOBILE */
+.tabs{width:max-content!important;max-width:100%;justify-content:center!important;gap:13px!important;margin:0 auto 15px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+.tabs button{display:grid!important;place-items:center!important;flex:0 0 58px!important;width:58px!important;min-width:58px!important;height:58px!important;min-height:58px!important;padding:0!important;border:1px solid #d5e5ef!important;border-radius:50%!important;background:linear-gradient(145deg,#fff,#eaf4fb)!important;color:#315c7d!important;box-shadow:0 5px 14px #1b527d16!important}
+.tabs button[aria-pressed=true]{background:linear-gradient(135deg,#2184c4,#124c8d)!important;border-color:#ccecf9!important;color:#fff!important;box-shadow:0 0 0 3px #d9f5ff,0 7px 16px #174f8030!important}
+#login .login-field #togglePassword{display:grid!important;flex:0 0 34px!important;place-items:center!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#536f87!important;box-shadow:none!important}
+#login .login-field #togglePassword .icon{width:22px;height:22px}
+#manual{display:block;width:100%;margin:4px auto 0;padding:0;border-top:1px solid #d8e6f0}
+#manual .keyline{padding:8px 0 3px}
+#attachment .attach-actions button{display:grid!important;flex:0 0 46px!important;place-items:center!important;width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;padding:0!important;border:1px solid #dbe7ef!important;border-radius:50%!important}
+#attachment .attach-actions button:first-child{background:linear-gradient(135deg,#217db4,#15578e)!important;border-color:#1b6a9f!important;color:#fff!important}
+#attachment .attach-actions button:last-child{background:linear-gradient(145deg,#fff,#eaf4fb)!important;color:#287292!important}
+#attachment .attach-actions button .icon{width:23px;height:23px}
+@media(max-width:600px){#attachment .attach-actions button{flex-basis:42px!important;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important}}
+
 #loginScene[hidden],#work[hidden],#headerHome[hidden],#headerInvoice[hidden],#lookupPanel[hidden],#scanArea[hidden],#result[hidden],#attachment[hidden],#docCamera[hidden],#cornerEditorPanel[hidden],#manual[hidden],#recentPanel[hidden],#save[hidden],#openLatest[hidden],#uploadControls[hidden],#fineAdjustPanel[hidden]{display:none!important}
 </style>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -176,7 +191,7 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
  <section id="lookupPanel"><div class="scan-stage"><button id="scan" type="button" title="ESCANEAR NOTA FISCAL" aria-label="ESCANEAR NOTA FISCAL"><svg class="icon"><use href="#i-scan"></use></svg></button></div>
  <div class="home-actions"><button id="openManual" type="button" title="DIGITAR CHAVE" aria-label="DIGITAR CHAVE"><svg class="icon"><use href="#i-keyboard"></use></svg></button><button id="homeImport" type="button" title="IMPORTAR ANEXO" aria-label="IMPORTAR ANEXO" disabled><svg class="icon"><use href="#i-upload"></use></svg></button><button id="homeHistory" type="button" title="HISTÓRICO" aria-label="HISTÓRICO"><svg class="icon"><use href="#i-history"></use></svg></button></div>
  <div class="home-stats"><div><small>ITENS</small><strong id="homeItemCount">00</strong></div><span class="stats-divider"></span><div><small>QTD</small><strong id="homeQuantityCount">00</strong></div></div><div id="recentPanel" hidden></div>
- <details id="manual" hidden><summary><svg class="icon"><use href="#i-keyboard"></use></svg><span>DIGITAR CHAVE DE ACESSO</span><b>＋</b></summary><div class="keyline"><input id="key" aria-label="CHAVE DE ACESSO DE 44 DÍGITOS" inputmode="numeric" placeholder="44 DÍGITOS"><button id="find" type="button" aria-label="BUSCAR"><svg class="icon"><use href="#i-enter"></use></svg></button></div></details></section>
+ <div id="manual" hidden><div class="keyline"><input id="key" aria-label="CHAVE DE ACESSO DE 44 DÍGITOS" inputmode="numeric" placeholder="44 DÍGITOS"><button id="find" type="button" aria-label="BUSCAR"><svg class="icon"><use href="#i-enter"></use></svg></button></div></div></section>
  <div class="scan-area" id="scanArea" hidden><button id="stop" type="button" title="VOLTAR" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><div id="reader"><div class="placeholder" id="scanPlaceholder"></div></div></div>
  <div id="result" hidden></div>
  <section id="attachment" hidden><div class="attach-head"><strong>ANEXOS</strong><span id="attachmentStatus" role="status" class="sr-only"></span></div><div class="attach-content-row"><div class="attach-actions">
