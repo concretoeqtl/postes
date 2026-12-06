@@ -646,8 +646,8 @@ function openRegularizationWhatsApp(name,phone){
  '--------------------------------',
  '       AGUARDANDO REGULARIZACAO',
  '================================'
- ].join('\\n');
- const message='*SOLICITAÇÃO DE REGULARIZAÇÃO DE NOTA FISCAL*\\n\\n```\\n'+receipt+'\\n```';
+ ].join('\n');
+ const message='*SOLICITAÇÃO DE REGULARIZAÇÃO DE NOTA FISCAL*\n\n```\n'+receipt+'\n```';
  const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
  $('contactsModal').hidden=true;
  const win=window.open(url,'_blank','noopener,noreferrer');
