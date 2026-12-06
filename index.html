@@ -501,9 +501,10 @@ function readReceivingData(){
  return data;
 }
 function receivingDataChanged(data){
- const first=items[0]||{};
- return data.dataRecebimento!==dateToInput(first["DATA ENTREGA"])||
-  ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"].some(field=>data[field]!==String(first[field]||"").trim());
+ return items.some(row=>
+  data.dataRecebimento!==dateToInput(row["DATA ENTREGA"])||
+  ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"].some(field=>data[field]!==String(row[field]||"").trim())
+ );
 }
 document.addEventListener("click",event=>{
  if(!event.target.closest(".receive-field"))document.querySelectorAll(".receive-menu").forEach(menu=>menu.hidden=true);
