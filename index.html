@@ -544,6 +544,29 @@ body.in-nota .tabbar{display:none}
 @media(max-width:380px){#invoice .item-controls{justify-content:flex-start;gap:7px}#invoice .item-controls .sw-label{min-width:53px;font-size:9px}}
 /* Movimento horizontal controlado para desacelerar de forma progressiva */
 @media(pointer:coarse),(max-width:760px){.deck{touch-action:pan-x pan-y pinch-zoom;scroll-snap-type:x mandatory;scroll-behavior:auto}}
+/* Editor de anexos: controles circulares e confirmação isolada da conferência */
+body.document-overlay-open #invoice .savebar{display:none!important;visibility:hidden!important}
+#cornerEditorPanel .overlay-header button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:#0b5cad;color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 5px 15px rgba(0,0,0,.24)}
+#cornerEditorPanel .overlay-header button .icon{width:20px;height:20px;stroke-width:1.9}
+#cornerEditorPanel .editor-tools{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:10px 0}
+#cornerEditorPanel .tool-circle{width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:#0b5cad;color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 5px 16px rgba(0,0,0,.24);transition:background .16s,transform .16s,box-shadow .16s}
+#cornerEditorPanel .tool-circle .icon{width:21px;height:21px;stroke-width:1.85}
+#cornerEditorPanel .tool-circle:active{transform:scale(.94)}
+#cornerEditorPanel .editor-tools .tool-circle.active{background:#1976c9;outline:2px solid rgba(77,163,255,.28);outline-offset:2px}
+#cornerEditorPanel .editor-confirm{display:flex;justify-content:center;align-items:center;padding:8px 0 4px}
+#cornerEditorPanel .editor-confirm .confirm-crop{width:56px;height:56px;min-width:56px;min-height:56px;background:#0b5cad}
+#cornerEditorPanel .editor-confirm .confirm-crop .icon{width:25px;height:25px;stroke-width:2}
+#cornerEditorPanel .nudge-controls button[data-nudge]{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:#0b5cad;color:#fff;border:1px solid rgba(255,255,255,.16)}
+#cornerEditorPanel .nudge-controls button#nudgeStep{min-width:54px;width:auto;border-radius:18px;padding:0 12px}
+#docCamera .capture-circle{width:58px;height:58px;min-width:58px;min-height:58px;padding:0;border-radius:50%;display:grid;place-items:center;background:#0b5cad;color:#fff;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#docCamera .capture-circle .icon{width:25px;height:25px;stroke-width:1.9}
+.completion-modal{z-index:1200}
+.completion-sheet .ic-top{background:var(--err-soft);color:var(--err)}
+.completion-sheet .ic-top .icon{width:23px;height:23px;stroke-width:1.9}
+.completion-issues{margin:0;padding:0 0 0 20px;display:grid;gap:9px;color:var(--ink-2);font-size:14px;line-height:1.45}
+.completion-issues li::marker{color:var(--err)}
+.completion-sheet .row{justify-content:stretch}
+.completion-sheet .row .btn{width:100%}
 </style>
 </head>
 <body>
@@ -709,11 +732,11 @@ body.in-nota .tabbar{display:none}
       <div class="view"><div id="reader"></div></div>
       <footer>APONTE PARA O CÓDIGO DE BARRAS</footer>
     </div>
- <div id="docCamera" class="cam document-overlay" hidden><div class="overlay-header"><button id="closeDocCamera" type="button" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><strong>CAPTURAR ANEXO</strong><span></span></div><span id="scannerStatus" class="sr-only"></span><div id="docCameraView"><video id="docVideo" playsinline muted autoplay></video></div><div class="capture-controls"><button id="capturePage" type="button" aria-label="CAPTURAR E AJUSTAR"><svg class="icon"><use href="#i-camera"></use></svg></button></div></div>
+ <div id="docCamera" class="cam document-overlay" hidden><div class="overlay-header"><button id="closeDocCamera" type="button" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><strong>CAPTURAR ANEXO</strong><span></span></div><span id="scannerStatus" class="sr-only"></span><div id="docCameraView"><video id="docVideo" playsinline muted autoplay></video></div><div class="capture-controls"><button class="tool-circle capture-circle" id="capturePage" type="button" aria-label="CAPTURAR E AJUSTAR" title="CAPTURAR"><svg class="icon"><use href="#i-camera"></use></svg></button></div></div>
  <div id="cornerEditorPanel" class="cam document-overlay" hidden><div class="overlay-header"><button id="cancelCornerEditor" type="button" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><strong>AJUSTAR ANEXO</strong><span></span></div><div class="editor-frame"><div id="editorHost"></div><div id="cropGuide" hidden></div></div>
- <div class="editor-tools"><button id="autoCorners" type="button" aria-label="AUTO AJUSTE"><svg class="icon"><use href="#i-auto"></use></svg></button><button id="rotateDoc" type="button" aria-label="GIRAR"><svg class="icon"><use href="#i-rotate"></use></svg></button><button id="toggleCropGuide" type="button" aria-label="RECORTAR"><svg class="icon"><use href="#i-crop"></use></svg></button><button id="toggleFineAdjust" type="button" aria-label="AJUSTE FINO"><svg class="icon"><use href="#i-sliders"></use></svg></button></div>
+ <div class="editor-tools"><button class="tool-circle" id="autoCorners" type="button" aria-label="DETECTAR CANTOS" title="DETECTAR CANTOS"><svg class="icon"><use href="#i-wand"></use></svg></button><button class="tool-circle" id="rotateDoc" type="button" aria-label="GIRAR IMAGEM" title="GIRAR IMAGEM"><svg class="icon"><use href="#i-rotate"></use></svg></button><button class="tool-circle" id="toggleCropGuide" type="button" aria-label="GUIA DE RECORTE" title="GUIA DE RECORTE"><svg class="icon"><use href="#i-crop"></use></svg></button><button class="tool-circle" id="toggleFineAdjust" type="button" aria-label="AJUSTE FINO" title="AJUSTE FINO"><svg class="icon"><use href="#i-sliders"></use></svg></button></div>
  <div id="fineAdjustPanel" hidden><div class="corner-pick"><button data-corner="topLeft" class="active">SUP. ESQ.</button><button data-corner="topRight">SUP. DIR.</button><button data-corner="bottomRight">INF. DIR.</button><button data-corner="bottomLeft">INF. ESQ.</button></div><div class="nudge-controls"><button data-nudge="up">↑</button><button data-nudge="left">←</button><button data-nudge="down">↓</button><button data-nudge="right">→</button><button id="nudgeStep">1 PX</button></div></div>
- <div class="editor-confirm"><button id="confirmCornerCrop" type="button" aria-label="APLICAR"><svg class="icon"><use href="#i-check"></use></svg></button></div><span id="cornerEditorStatus" class="sr-only"></span></div>
+ <div class="editor-confirm"><button class="tool-circle confirm-crop" id="confirmCornerCrop" type="button" aria-label="APLICAR RECORTE" title="APLICAR RECORTE"><svg class="icon"><use href="#i-check"></use></svg></button></div><span id="cornerEditorStatus" class="sr-only"></span></div>
 <div id="notFoundModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="notFoundTitle"><h3 id="notFoundTitle" class="modal-title">NOTA FISCAL NÃO ENCONTRADA</h3><p class="copy">A nota fiscal informada não consta na base de dados.</p><div class="row"><button id="cancelNotFound" type="button" class="btn">CANCELAR</button><button id="startRegularization" type="button" class="btn primary">SOLICITAR REGULARIZAÇÃO</button></div></section></div>
 <div id="regularizationModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="regularizationTitle"><h3 id="regularizationTitle" class="modal-title">SOLICITAR REGULARIZAÇÃO</h3><p class="copy">Informe os dados da nota fiscal para encaminhar ao responsável.</p><form id="regularizationForm"><div class="form-grid">
 <div class="receive-field field full" data-option-field="FORNECEDOR"><label for="regularizationSupplier">FORNECEDOR</label><div class="receive-control"><input id="regularizationSupplier" type="text" autocomplete="off" placeholder="Selecionar fornecedor" required><button type="button" aria-label="OPÇÕES FORNECEDOR" class="receive-arrow">▾</button></div><div class="receive-menu menu" role="listbox" hidden></div></div>
@@ -727,6 +750,15 @@ body.in-nota .tabbar{display:none}
 
 </div>
 
+<div id="completionModal" class="scrim completion-modal" hidden>
+ <section class="sheet completion-sheet" role="dialog" aria-modal="true" aria-labelledby="completionTitle">
+  <div class="ic-top"><svg class="icon"><use href="#i-alert"/></svg></div>
+  <h3 id="completionTitle">CONFERÊNCIA INCOMPLETA</h3>
+  <p class="copy">O recebimento não foi enviado. Antes de confirmar, confira:</p>
+  <ul id="completionIssues" class="completion-issues"></ul>
+  <div class="row"><button id="closeCompletionModal" type="button" class="btn primary">VOLTAR À CONFERÊNCIA</button></div>
+ </section>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <div id="layer"></div>
 
@@ -1324,18 +1356,13 @@ function todayInputDate(){
  return value.year+"-"+value.month+"-"+value.day;
 }
 function readReceivingData(){
- const date=$("receiveDate").value;
- const data={dataRecebimento:date,CENTRO:$("receiveCentro").value.trim(),DEPOSITO:$("receiveDeposito").value.trim(),PARCEIRA:$("receiveParceira").value.trim(),CIDADE:$("receiveCidade").value.trim()};
- if(!date){status("Informe a DATA RECEBIMENTO.");goPanel(1);$("receiveDate").focus();return null;}
- for(const field of ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"]){
-  const value=data[field];
-  if(value&&!(receivingOptions[field]||[]).includes(value)){
-   status("Valor não permitido para "+field+". Selecione uma opção da lista.");
-   const id={CENTRO:"receiveCentro",DEPOSITO:"receiveDeposito",PARCEIRA:"receiveParceira",CIDADE:"receiveCidade"}[field];
-   goPanel(1);$(id).focus();return null;
-  }
- }
- return data;
+ return {
+  dataRecebimento:$("receiveDate").value,
+  CENTRO:$("receiveCentro").value.trim(),
+  DEPOSITO:$("receiveDeposito").value.trim(),
+  PARCEIRA:$("receiveParceira").value.trim(),
+  CIDADE:$("receiveCidade").value.trim()
+ };
 }
 function receivingDataChanged(data){
  return items.some(row=>
@@ -1416,6 +1443,9 @@ $('save').onclick=async()=>{
   if(!await optionsTask){status("Não foi possível carregar as opções. Tente confirmar novamente.");return;}
  }
  if(busy||items!==rows||!loaded)return;
+ const receivingData=readReceivingData();
+ const validation=validateFinalization(receivingData);
+ if(validation.issues.length){showCompletionIssues(validation);return;}
  const changes=[];
  for(const x of items){
   const {yes,quantity}=x.controls;
@@ -1427,25 +1457,8 @@ $('save').onclick=async()=>{
    changes.push({x,recebido:yes.checked,qtdRecebida:n});
   }
  }
- const receivingData=readReceivingData();
- if(!receivingData)return;
  const hasReceivingChanges=receivingDataChanged(receivingData);
  if(!changes.length&&!documentPages.length&&!documentPdfFile&&!hasReceivingChanges){status('Nenhuma alteração para salvar.');return}
- const pending=items.filter(x=>!x.controls.yes.checked);
- if(changes.length&&pending.length){
-  const listed=pending.slice(0,15).map(x=>
-   '• '+x.MATERIAL+(x.DESCRICAO?' — '+x.DESCRICAO:'')
-  ).join('\n');
-  const extra=pending.length>15?'\n... e mais '+(pending.length-15)+' item(ns).':'';
-  const confirmed=window.confirm(
-   'Os itens abaixo estão marcados como NÃO RECEBIDOS:\n\n'+listed+extra+
-   '\n\nConfirma que esses itens realmente não foram recebidos?'
-  );
-  if(!confirmed){
-   status('Operação cancelada. Nenhuma alteração foi enviada.');
-   return;
-  }
- }
  busy=true;$('app').inert=true;
  try{
   if( (documentPages.length||documentPdfFile)){
@@ -1485,10 +1498,81 @@ $('save').onclick=async()=>{
 
 let documentPages=[],documentPdfFile=null,scanDocumentModule=null,docStream=null,docCornerEditor=null,docCurrentImage=null,selectedCornerKey='topLeft',nudgeStep=1;
 let docBusy=false;
+let completionTarget=0,completionFocusId="";
+function syncDocumentOverlayState(){
+ document.body.classList.toggle("document-overlay-open",!$("docCamera").hidden||!$("cornerEditorPanel").hidden);
+}
+function validateFinalization(data){
+ const issues=[];
+ let target=0,focusId="";
+ if(!items.length){
+  issues.push("A nota fiscal não possui itens carregados para conferência.");
+  target=0;
+ }
+ const pending=items.filter(row=>!row.controls?.yes?.checked);
+ if(pending.length){
+  const names=pending.slice(0,4).map(row=>String(row.MATERIAL||"").trim()).filter(Boolean);
+  const detail=names.length?" ("+names.join(", ")+(pending.length>names.length?", …":"")+")":"";
+  issues.push("Confirme todos os itens em ITENS DA NOTA. Pendentes: "+pending.length+detail+".");
+  target=0;
+ }
+ const invalidQuantity=items.filter(row=>row.controls?.yes?.checked&&(!Number.isSafeInteger(Number(row.controls.quantity.value))||Number(row.controls.quantity.value)<1));
+ if(invalidQuantity.length){
+  issues.push("Informe uma QTD. RECEBIDA inteira e maior que zero para todos os itens confirmados.");
+  if(!pending.length)target=0;
+  const first=invalidQuantity[0];
+  focusId=first.controls?.quantity?.id||"";
+ }
+ const required=[
+  ["DATA RECEBIMENTO",data.dataRecebimento,"receiveDate"],
+  ["CENTRO",data.CENTRO,"receiveCentro"],
+  ["DEPÓSITO",data.DEPOSITO,"receiveDeposito"],
+  ["PARCEIRA",data.PARCEIRA,"receiveParceira"],
+  ["CIDADE",data.CIDADE,"receiveCidade"]
+ ];
+ const missing=required.filter(([,value])=>!String(value||"").trim());
+ if(missing.length){
+  issues.push("Preencha os campos obrigatórios de DADOS DO RECEBIMENTO: "+missing.map(([label])=>label).join(", ")+".");
+  if(!pending.length&&!invalidQuantity.length)target=1;
+  if(!focusId)focusId=missing[0][2];
+ }
+ const invalid=required.filter(([label,value])=>label!=="DATA RECEBIMENTO"&&String(value||"").trim()&&!(receivingOptions[{CENTRO:"CENTRO", "DEPÓSITO":"DEPOSITO", PARCEIRA:"PARCEIRA", CIDADE:"CIDADE"}[label]]||[]).includes(value));
+ if(invalid.length){
+  issues.push("Selecione valores válidos nas listas de: "+invalid.map(([label])=>label).join(", ")+".");
+  if(!pending.length&&!invalidQuantity.length)target=1;
+  if(!focusId)focusId=invalid[0][0]==="CENTRO"?"receiveCentro":invalid[0][0]==="DEPÓSITO"?"receiveDeposito":invalid[0][0]==="PARCEIRA"?"receiveParceira":"receiveCidade";
+ }
+ const hasAttachment=documentPages.length>0||Boolean(documentPdfFile)||items.some(row=>String(row.ANEXOS||"").trim());
+ if(!hasAttachment){
+  issues.push("Adicione ao menos um anexo em ANEXOS.");
+  if(!pending.length&&!invalidQuantity.length&&!missing.length&&!invalid.length)target=2;
+ }
+ if(target===0&&pending.length===0&&!invalidQuantity.length&&missing.length)target=1;
+ if(target===0&&pending.length===0&&!invalidQuantity.length&&!missing.length&&!invalid.length&&!hasAttachment)target=2;
+ return {issues,target,focusId};
+}
+function showCompletionIssues(validation){
+ completionTarget=validation.target;
+ completionFocusId=validation.focusId;
+ const list=$("completionIssues");
+ list.replaceChildren();
+ validation.issues.forEach(message=>list.append(element("li",message)));
+ $("completionModal").hidden=false;
+ $("closeCompletionModal").focus({preventScroll:true});
+}
+$("closeCompletionModal").onclick=()=>{
+ $("completionModal").hidden=true;
+ goPanel(completionTarget);
+ if(completionFocusId){
+  const id=completionFocusId;completionFocusId="";
+  setTimeout(()=>$(id)?.focus({preventScroll:true}),520);
+ }
+};
 
 function resetDocumentPages(){
  if(docCornerEditor){docCornerEditor.destroy();docCornerEditor=null}
  $('cornerEditorPanel').hidden=true;
+ syncDocumentOverlayState();
  $('editorHost').replaceChildren();
  documentPages=[];documentPdfFile=null;docCurrentImage=null;
  if($('docFile'))$('docFile').value='';
@@ -1590,11 +1674,13 @@ async function closeDocumentCamera(){
  const video=$('docVideo');
  if(video){try{video.pause()}catch{}video.srcObject=null}
  $('docCamera').hidden=true;
+ syncDocumentOverlayState();
  $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
 }
 function cancelDocumentCornerEditor(){
  const editor=docCornerEditor;docCornerEditor=null;docCurrentImage=null;
  $('cornerEditorPanel').hidden=true;
+ syncDocumentOverlayState();
  $('editorHost').replaceChildren();
  if(editor){try{editor.destroy()}catch{}}
  $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
@@ -1611,6 +1697,7 @@ async function completeDocumentPage(image,corners){
   const editor=docCornerEditor;docCornerEditor=null;docCurrentImage=null;
   if(editor){try{editor.destroy()}catch{}}
   $('cornerEditorPanel').hidden=true;
+  syncDocumentOverlayState();
   $('editorHost').replaceChildren();
   renderDocumentPages();
   $('docHint').textContent='Página digitalizada e corrigida. Você pode adicionar outra página à mesma nota.';
@@ -1619,7 +1706,7 @@ async function completeDocumentPage(image,corners){
  }finally{docBusy=false}
 }
 async function openDocumentCornerEditor(image,initialCorners=null){
- $('cornerEditorPanel').hidden=false;docCurrentImage=image;$('cornerEditorStatus').textContent='DETECTANDO CANTOS…';
+ $('cornerEditorPanel').hidden=false;syncDocumentOverlayState();docCurrentImage=image;$('cornerEditorStatus').textContent='DETECTANDO CANTOS…';
  const module=await getScanDocument();let corners=initialCorners;if(!corners){try{const detected=await module.scanDocument(image,{mode:'detect',minDetectionConfidence:.3,maxProcessingDimension:1600});if(detected.success&&detected.corners)corners=detected.corners}catch(error){}}
  $('editorHost').replaceChildren();$('cropGuide').hidden=true;$('fineAdjustPanel').hidden=true;$('toggleCropGuide').classList.remove('active');$('toggleFineAdjust').classList.remove('active');
  docCornerEditor=module.createCornerEditor({container:$('editorHost'),image,...(corners?{corners}:{}),magnifier:{enabled:true,size:112,zoom:2},nudges:{enabled:false},toolbar:{enabled:false},handleHitArea:52,theme:{accent:'#18bf8b',mask:'rgba(29,68,96,.17)',handleSize:23,handleHit:52,surface:'#fff',surfaceColor:'#255579',radius:'14px'},onConfirm:selected=>completeDocumentPage(image,selected),onCancel:cancelDocumentCornerEditor});
@@ -1706,6 +1793,7 @@ $('startDocCamera').onclick=async()=>{
   docStream=stream;
   const video=$('docVideo');video.srcObject=stream;
   $('docCamera').hidden=false;
+  syncDocumentOverlayState();
   await video.play();
   const ratio=video.videoWidth/video.videoHeight;
   const maxWidth=Math.min(720,$('docCamera').clientWidth-24);
