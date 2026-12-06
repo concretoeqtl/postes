@@ -462,7 +462,7 @@ body.in-nota .tabbar{display:none}
 }
 @media (pointer:coarse), (max-width:760px){
  .slide-slot{display:flex;justify-content:center;min-width:0;scroll-snap-align:center;scroll-snap-stop:always}
- .deck .slide-slot>.panel{transform:perspective(850px) rotateY(var(--card-angle,0deg)) scale(var(--card-scale,1))!important;transform-origin:center;will-change:transform}
+ .deck .slide-slot>.panel{transform:perspective(950px) rotateY(var(--card-angle,0deg)) translateZ(var(--card-z,0px)) scale(var(--card-scale,1))!important;transform-origin:center;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform}
  .stage{height:auto;min-height:0}
  .deck{height:auto;align-items:stretch}
  .deck .panel{min-height:clamp(350px,52dvh,600px);margin-bottom:14px}
@@ -470,7 +470,7 @@ body.in-nota .tabbar{display:none}
  .deck .slide-slot:not(:has(.panel.on)){contain:size}
 }
 @media (prefers-reduced-motion:reduce){
- .deck .slide-slot>.panel{transform:none!important}
+ .panel.on{animation:none!important}
 }
 /* Ajustes visuais da leitura e conferência */
 .vico.scan-badge{background:var(--accent);color:#fff}
@@ -579,6 +579,15 @@ body.document-overlay-open #invoice .savebar{display:none!important;visibility:h
 .contact .contact-whatsapp{margin-left:auto;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:#25D366;color:#fff;box-shadow:0 3px 9px rgba(37,211,102,.2)}
 .contact .contact-whatsapp .icon{width:21px;height:21px;stroke-width:1.9}
 .contact .contact-whatsapp:hover{background:#20bd5b;filter:none}
+/* Padronização visual final */
+body{ text-transform:uppercase }
+input,select,textarea,button{ text-transform:uppercase }
+.vico{border-radius:50%}
+.vico.blue-badge,.vico.scan-badge{border-radius:50%}
+.contact .avatar{background:var(--accent);color:#fff}
+.contact .contact-whatsapp{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+.contact .contact-whatsapp .icon{stroke:var(--accent);stroke-width:1.9}
+.contact .contact-whatsapp:hover{background:var(--accent-soft);color:var(--accent);filter:none}
 </style>
 </head>
 <body>
@@ -983,7 +992,7 @@ function animateTouchTo(target,duration=480){
  const deck=$("deck");
  cancelAnimationFrame(touchSettleRaf);
  const from=deck.scrollLeft,to=target*deck.clientWidth;
- if(reducedMotion.matches||Math.abs(to-from)<1){
+ if(Math.abs(to-from)<1){
   deck.scrollLeft=to;touchDepth();selectTouchPanel(target);return;
  }
  const start=performance.now();
@@ -998,7 +1007,7 @@ function animateTouchTo(target,duration=480){
 }
 function deckAnimate(){
  cancelAnimationFrame(DK.raf);
- if(reducedMotion.matches){DK.p=DK.idx;DK.v=0;deckLayout();return}
+ if(false){DK.p=DK.idx;DK.v=0;deckLayout();return}
  const from=DK.p,to=DK.idx,start=performance.now(),duration=500;
  const settle=now=>{
   const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
@@ -1010,12 +1019,13 @@ function deckAnimate(){
 }
 function touchDepth(){
  const deck=$("deck");
- if(!mobileMotion.matches||!deck.clientWidth||reducedMotion.matches)return;
+ if(!mobileMotion.matches||!deck.clientWidth)return;
  const position=deck.scrollLeft/deck.clientWidth;
  panels.forEach((panel,index)=>{
   const distance=Math.max(-1,Math.min(1,index-position));
-  panel.style.setProperty("--card-angle",(-distance*29)+"deg");
-  panel.style.setProperty("--card-scale",1-Math.abs(distance)*.07);
+  panel.style.setProperty("--card-angle",(-distance*34)+"deg");
+  panel.style.setProperty("--card-z",(-Math.abs(distance)*90)+"px");
+  panel.style.setProperty("--card-scale",1-Math.abs(distance)*.075);
  });
 }
 function selectTouchPanel(index){
