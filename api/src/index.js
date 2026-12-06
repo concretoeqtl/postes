@@ -191,6 +191,20 @@ async function readNotesTable(env) {
   if (!values.length) throw new HttpError(500, "A aba NOTAS_ITENS não possui cabeçalhos.");
   return { headers: buildHeaderMap(values[0]), rows: values.slice(1) };
 }
+async function readReceivingOptions(env) {
+  const values = await readValues(env, "'OPCOES'!A:D");
+  if (!values.length) throw new HttpError(500, "A aba OPCOES não possui cabeçalhos.");
+  const headers = buildHeaderMap(values[0]);
+  const fields = ["CENTRO", "DEPOSITO", "PARCEIRA", "CIDADE"];
+  const result = {};
+  fields.forEach(function(name) {
+    const index = columnIndex(headers, name, false);
+    result[name] = index < 0 ? [] : Array.from(new Set(values.slice(1)
+      .map(function(row) { return String(row[index] == null ? "" : row[index]).trim(); })
+      .filter(Boolean)));
+  });
+  return result;
+}
 async function searchInvoice(env, key) {
   const table = await readNotesTable(env);
   const keyIndex = columnIndex(table.headers, "CHAVE");
@@ -215,13 +229,19 @@ async function searchInvoice(env, key) {
       RECEBIDO: normalizeReceived(cellValue(shown, table.headers, "RECEBIDO")),
       "QTD RECEBIDA": toNumber(cellValue(shown, table.headers, "QTD RECEBIDA")),
       ANEXOS: String(cellValue(shown, table.headers, "ANEXOS")),
-      STATUS: String(cellValue(shown, table.headers, "STATUS", "AGUARDANDO CONFIRMACAO") || "AGUARDANDO CONFIRMACAO")
+      STATUS: String(cellValue(shown, table.headers, "STATUS", "AGUARDANDO CONFIRMACAO") || "AGUARDANDO CONFIRMACAO"),
+      "DATA ENTREGA": String(cellValue(shown, table.headers, "DATA ENTREGA")),
+      CENTRO: String(cellValue(shown, table.headers, "CENTRO")),
+      DEPOSITO: String(cellValue(shown, table.headers, "DEPOSITO")),
+      PARCEIRA: String(cellValue(shown, table.headers, "PARCEIRA")),
+      CIDADE: String(cellValue(shown, table.headers, "CIDADE"))
     });
   });
   return result;
 }
-async function updateInvoice(env, key, requested, user) {
-  if (!Array.isArray(requested) || requested.length === 0) throw new HttpError(400, "Nenhum item informado para atualização.");
+async function updateInvoice(env, key, requested, user, receivingData) {
+  const hasReceivingData = receivingData && typeof receivingData === "object";
+  if (!Array.isArray(requested) || (requested.length === 0 && !hasReceivingData)) throw new HttpError(400, "Nenhuma alteração informada para atualização.");
   if (requested.length > 200) throw new HttpError(400, "O limite por operação é de 200 itens.");
 
   const table = await readNotesTable(env);
@@ -325,12 +345,68 @@ async function updateInvoice(env, key, requested, user) {
     });
   });
 
+  const receivingUpdates = [];
+  if (hasReceivingData) {
+    const optionLists = await readReceivingOptions(env);
+    const receivingFields = [
+      { name: "DATA ENTREGA", value: String(receivingData.dataRecebimento || "").trim() },
+      { name: "CENTRO", value: String(receivingData.CENTRO || "").trim() },
+      { name: "DEPOSITO", value: String(receivingData.DEPOSITO || "").trim() },
+      { name: "PARCEIRA", value: String(receivingData.PARCEIRA || "").trim() },
+      { name: "CIDADE", value: String(receivingData.CIDADE || "").trim() }
+    ];
+    const dateValue = receivingFields[0].value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) throw new HttpError(400, "Informe uma DATA RECEBIMENTO válida.");
+    const [year, month, day] = dateValue.split("-").map(Number);
+    const dateCheck = new Date(Date.UTC(year, month - 1, day));
+    if (dateCheck.getUTCFullYear() !== year || dateCheck.getUTCMonth() !== month - 1 || dateCheck.getUTCDate() !== day) {
+      throw new HttpError(400, "DATA RECEBIMENTO inválida.");
+    }
+    const currentYear = Number(new Intl.DateTimeFormat("en", { timeZone: "America/Sao_Paulo", year: "numeric" }).format(new Date()));
+    if (year < currentYear - 1 || year > currentYear) throw new HttpError(400, "DATA RECEBIMENTO deve estar no ano atual ou no anterior.");
+    receivingFields.slice(1).forEach(function(field) {
+      if (field.value && !optionLists[field.name].includes(field.value)) {
+        throw new HttpError(400, "Valor não permitido para " + field.name + ". Selecione uma opção da aba OPCOES.");
+      }
+    });
+    const receivingIndexes = receivingFields.map(function(field) {
+      return columnIndex(table.headers, field.name);
+    });
+    table.rows.forEach(function(row, index) {
+      const shown = Array.isArray(row) ? row : [];
+      if (digitsOnly(shown[keyIndex]) !== key) return;
+      receivingUpdates.push({
+        rowNumber: index + 2,
+        fields: receivingFields.map(function(field, fieldIndex) {
+          return { column: receivingIndexes[fieldIndex], value: field.value };
+        })
+      });
+    });
+    if (!receivingUpdates.length) throw new HttpError(404, "Nenhuma linha encontrada para gravar os dados do recebimento.");
+  }
+
   const requests = [];
   if (auditSheet.hidden !== true) {
     requests.push({ updateSheetProperties: {
       properties: { sheetId: auditSheet.sheetId, hidden: true }, fields: "hidden"
     } });
   }
+
+  receivingUpdates.forEach(function(item) {
+    item.fields.forEach(function(field) {
+      requests.push({ updateCells: {
+        range: {
+          sheetId: dataSheet.sheetId,
+          startRowIndex: item.rowNumber - 1,
+          endRowIndex: item.rowNumber,
+          startColumnIndex: field.column,
+          endColumnIndex: field.column + 1
+        },
+        rows: [{ values: [asCell(field.value)] }],
+        fields: "userEnteredValue"
+      } });
+    });
+  });
 
   updates.forEach(function(item) {
     const fields = [
@@ -389,24 +465,26 @@ async function updateInvoice(env, key, requested, user) {
     auditStartIndex = 1;
   }
 
-  const auditRows = updates.map(function(item) {
-    return [
-      makeAuditTimestamp(), user.email, key, item.rowNumber, item.id, item.material,
-      item.previousReceived ? "Sim" : "Não", item.received ? "Sim" : "Não",
-      item.previousQuantity, item.quantity
-    ];
-  });
-  requests.push({ updateCells: {
-    range: {
-      sheetId: auditSheet.sheetId,
-      startRowIndex: auditStartIndex,
-      endRowIndex: auditStartIndex + auditRows.length,
-      startColumnIndex: 0,
-      endColumnIndex: 10
-    },
-    rows: auditRows.map(function(row) { return { values: row.map(asCell) }; }),
-    fields: "userEnteredValue"
-  } });
+  if (updates.length) {
+    const auditRows = updates.map(function(item) {
+      return [
+        makeAuditTimestamp(), user.email, key, item.rowNumber, item.id, item.material,
+        item.previousReceived ? "Sim" : "Não", item.received ? "Sim" : "Não",
+        item.previousQuantity, item.quantity
+      ];
+    });
+    requests.push({ updateCells: {
+      range: {
+        sheetId: auditSheet.sheetId,
+        startRowIndex: auditStartIndex,
+        endRowIndex: auditStartIndex + auditRows.length,
+        startColumnIndex: 0,
+        endColumnIndex: 10
+      },
+      rows: auditRows.map(function(row) { return { values: row.map(asCell) }; }),
+      fields: "userEnteredValue"
+    } });
+  }
 
   await googleApi(env, ":batchUpdate", {
     method: "POST",
@@ -579,9 +657,10 @@ async function uploadInvoiceAttachment(env, body, user) {
 }
 
 async function executeAction(env, body) {
+  if (body.action === "opcoes") return await readReceivingOptions(env);
   const key = normalizeKey(body.chave);
   if (body.action === "buscar") return await searchInvoice(env, key);
-  if (body.action === "atualizar") return await updateInvoice(env, key, body.itens, body.user);
+  if (body.action === "atualizar") return await updateInvoice(env, key, body.itens, body.user, body.dadosRecebimento);
   if (body.action === "anexar") return await uploadInvoiceAttachment(env, body, body.user);
   throw new HttpError(400, "Operação não permitida.");
 }
