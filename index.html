@@ -639,7 +639,7 @@ const ic=n=>`<svg class="icon"><use href="#i-${n}"/></svg>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nf=n=>Number(n).toLocaleString("pt-BR");
 
-let auth,A,items=[],loaded='',scanner=null,scanHandled=false,busy=false,receivingOptions={};
+let auth,A,items=[],loaded='',busy=false,receivingOptions={};
 const S={view:null,pending:null};
 const status=text=>{if(text)toast(text,"alert");else $("toast").classList.remove("show")};
 const element=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
@@ -671,14 +671,14 @@ async function connect(){
  A=a;auth=a.getAuth(app);
  await A.setPersistence(auth,A.browserLocalPersistence);
 }
-async function apiRequest(payload){
+async function apiRequest(payload,signal){
  if(!APPS_SCRIPT_URL)throw Error('A API ainda não foi publicada.');
  const user=auth&&auth.currentUser;
  if(!user||!user.emailVerified)throw Error('Entre com um e-mail confirmado.');
  const token=await user.getIdToken();
  const response=await fetch(APPS_SCRIPT_URL,{
   method:'POST',
-  redirect:'follow',
+  redirect:'follow',signal,
   headers:{'Content-Type':'text/plain;charset=utf-8'},
   body:JSON.stringify({...payload,token})
  });
@@ -940,45 +940,59 @@ function setKey(key){
 $("key").oninput=event=>{revision++;setKey(event.target.value.replace(/\D/g,"").slice(0,44));};
 $("key").onkeydown=event=>{if(event.key==="Enter")search();};
 $("find").onclick=search;
-let scanOperation=Promise.resolve();
-let scanRevision=0;
+let activeScan=null,scanNumber=0;
 function stopCamera(){
- ++scanRevision;
+ const session=activeScan;
+ activeScan=null;
  $("scanArea").hidden=true;
- scanOperation=scanOperation.then(async()=>{
-  if(!scanner)return;
-  try{if(scanner.isScanning)await scanner.stop();}catch{}
-  try{scanner.clear();}catch{}
-  scanner=null;
+ if(!session)return;
+ session.host.hidden=true;
+ // Libera a câmera mesmo se a biblioteca demorar a concluir stop().
+ const releaseTracks=()=>session.host.querySelectorAll("video").forEach(video=>{
+  video.srcObject?.getTracks?.().forEach(track=>track.stop());
  });
- return scanOperation;
-}
-$("stop").onclick=stopCamera;
-function extractKey(raw){const digits=String(raw||'').replace(/\D/g,'');if(digits.length===44)return digits;const match=digits.match(/\d{44}/);return match?match[0]:''}
-$("openScan").onclick=async()=>{
- if(!$("scanArea").hidden)return;
- const previous=stopCamera(),rev=scanRevision;
- $("scanArea").hidden=false;
- scanHandled=false;
- scanOperation=previous.then(async()=>{
-  if(rev!==scanRevision)return;
-  try{
-   scanner=new Html5Qrcode("reader",{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.QR_CODE],verbose:false});
-   await scanner.start({facingMode:"environment"},{fps:12,aspectRatio:1.777},decoded=>{
-    if(rev!==scanRevision||scanHandled)return;
-    const key=extractKey(decoded);
-    if(!key){status("O código não contém uma chave de 44 dígitos.");return;}
-    scanHandled=true;
-    setKey(key);
-    stopCamera().then(search);
-   },()=>{});
-  }catch{
-   if(rev===scanRevision){
-    $("scanArea").hidden=true;
-    status("Não foi possível iniciar o leitor. Verifique a permissão da câmera.");
-   }
+ const fallback=setTimeout(releaseTracks,500);
+ Promise.resolve().then(async()=>{
+  try{await session.started;if(session.reader.isScanning)await session.reader.stop();}catch{}
+  finally{
+   clearTimeout(fallback);releaseTracks();
+   try{session.reader.clear();}catch{}
+   session.host.remove();
   }
  });
+}
+$("stop").onclick=stopCamera;
+function extractKey(raw){
+ const text=String(raw||"").trim();
+ return text.match(/(?:^|[^0-9])([0-9]{44})(?![0-9])/)?.[1]||"";
+}
+$("openScan").onclick=()=>{
+ if(activeScan)return;
+ const host=document.createElement("div");
+ host.id="scan-reader-"+(++scanNumber);
+ $("reader").append(host);
+ $("scanArea").hidden=false;
+ try{
+  const reader=new Html5Qrcode(host.id,{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.QR_CODE],verbose:false});
+  const session={reader,host,started:null};
+  activeScan=session;
+  session.started=reader.start({facingMode:"environment"},{fps:8,videoConstraints:{facingMode:{ideal:"environment"},width:{ideal:960},height:{ideal:540}}},decoded=>{
+   if(activeScan!==session)return;
+   const key=extractKey(decoded);
+   if(!key)return;
+   setKey(key);
+   stopCamera();
+   search();
+  },()=>{});
+  session.started.catch(()=>{
+   if(activeScan!==session)return;
+   stopCamera();
+   status("Não foi possível iniciar o leitor. Verifique a permissão da câmera.");
+  });
+ }catch{
+  activeScan=null;host.remove();$("scanArea").hidden=true;
+  status("Não foi possível iniciar o leitor. Verifique a conexão e a permissão da câmera.");
+ }
 };
 function clearNote(){
  revision++;
@@ -990,6 +1004,23 @@ function clearNote(){
  setKey("");
  if(S.view==="nota")go("scan");
 }
+async function readInvoiceData(payload){
+ const controller=new AbortController();
+ let timer;
+ try{
+  return await Promise.race([apiRequest(payload,controller.signal),new Promise((_,reject)=>{
+   timer=setTimeout(()=>{reject(Error("A consulta demorou. Tente buscar a chave novamente."));controller.abort();},25000);
+  })]);
+ }finally{clearTimeout(timer);}
+}
+let optionsTask=null;
+function loadOptions(rows){
+ receivingOptions={};
+ return readInvoiceData({action:"opcoes"}).then(options=>{
+  if(items===rows)receivingOptions=options;
+  return true;
+ }).catch(()=>false);
+}
 let revision=0;
 async function search(){
  const key=$("key").value.trim();
@@ -997,16 +1028,19 @@ async function search(){
  const rev=++revision;
  status("Consultando nota fiscal…");
  try{
-  const rows=await apiRequest({action:"buscar",chave:key});
+  const rows=await readInvoiceData({action:"buscar",chave:key});
   if(rev!==revision)return;
-  const options=await apiRequest({action:"opcoes"}).catch(error=>{if(rows.length)throw error;return {};});
-  if(rev!==revision)return;
-  receivingOptions=options;
   setKey(key);
-  if(!rows.length){showNotFoundModal();status("");return;}
+  if(!rows.length){
+   const options=await readInvoiceData({action:"opcoes"}).catch(()=>({}));
+   if(rev!==revision)return;
+   receivingOptions=options;
+   showNotFoundModal();status("");return;
+  }
   if(docStream)await closeDocumentCamera();
   if(rev!==revision)return;
   items=rows;
+  optionsTask=loadOptions(rows);
   resetDocumentPages();
   loaded=key;
   render();
@@ -1201,6 +1235,14 @@ function summary(){
 }
 $('save').onclick=async()=>{
  if(busy||!loaded)return;
+ const rows=items;
+ if(!await optionsTask){
+  if(items!==rows)return;
+  status("Carregando opções de recebimento…");
+  optionsTask=loadOptions(rows);
+  if(!await optionsTask){status("Não foi possível carregar as opções. Tente confirmar novamente.");return;}
+ }
+ if(busy||items!==rows||!loaded)return;
  const changes=[];
  for(const x of items){
   const {yes,quantity}=x.controls;
