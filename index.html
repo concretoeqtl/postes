@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./img/install.png"><link rel="apple-touch-icon" href="./img/install.png">
-<title>Recebimento de Postes</title>
+<title>GoPOSTES</title>
 <style>
 :root{
   --bg:#f5f5f7; --surface:#ffffff; --surface-2:#fafafc; --ink:#1d1d1f; --ink-2:#515154; --ink-3:#86868b;
@@ -588,6 +588,33 @@ input,select,textarea,button{ text-transform:uppercase }
 .contact .contact-whatsapp{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
 .contact .contact-whatsapp .icon{stroke:var(--accent);stroke-width:1.9}
 .contact .contact-whatsapp:hover{background:var(--accent-soft);color:var(--accent);filter:none}
+/* Tela de acesso GoPOSTES */
+#login{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-end;justify-content:center;padding:18px 16px calc(22px + env(safe-area-inset-bottom));background-color:#111;background-image:linear-gradient(180deg,rgba(4,12,22,.03) 0%,rgba(4,12,22,.10) 48%,rgba(4,12,22,.48) 100%),url("./img/fundo_mobile.png");background-position:center top;background-size:cover;background-repeat:no-repeat;overflow-y:auto}
+#login .login-card{flex:0 0 auto;width:min(100%,420px);margin:auto auto 0;padding:22px 22px 18px;border-radius:24px;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.7)}
+#login .brand{gap:11px}
+#login .brand .mark{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;background:transparent;color:inherit;border-radius:13px;overflow:hidden}
+#login .brand .brand-logo{display:block;width:100%;height:100%;object-fit:contain;border-radius:12px}
+#login .brand b{font-size:16px;letter-spacing:.005em}
+#login .brand small{font-size:10.5px;letter-spacing:.025em}
+#login .login-card h1{font-size:22px;margin:15px 0 2px;letter-spacing:-.025em}
+#login .login-card p.sub{font-size:12.5px;margin:0 0 12px}
+#login .seg{display:flex;align-items:center;justify-content:center;gap:14px;background:transparent;padding:0;margin:10px 0 14px}
+#login .seg button{width:48px;height:48px;min-width:48px;flex:0 0 48px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--fill-2);color:var(--ink-2);border:1px solid var(--line-2);box-shadow:0 2px 7px rgba(0,0,0,.06);transition:background .16s,color .16s,transform .16s,border-color .16s}
+#login .seg button .icon{width:21px;height:21px;stroke-width:1.9}
+#login .seg button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 28%,transparent)}
+#login .seg button:active{transform:scale(.94)}
+#login .field{margin-bottom:10px}
+#login .field>span{margin-bottom:5px;font-size:10.5px}
+#login .input,#login .field input{height:42px;font-size:14px}
+#login .pw button{top:3px}
+#login .login-card .login-submit{width:62px;height:62px;min-width:62px;min-height:62px;max-width:62px;padding:0;margin:12px auto 0;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 32%,transparent);transition:transform .16s,box-shadow .16s}
+#login .login-card .login-submit .icon{width:26px;height:26px;stroke-width:1.95}
+#login .login-card .login-submit:active{transform:scale(.95)}
+#login #installApp{margin-top:10px}
+#app .topbar .brand .mark{background:transparent;border-radius:10px;overflow:hidden}
+#app .topbar .brand .brand-logo{display:block;width:100%;height:100%;object-fit:contain;border-radius:9px}
+@media(max-width:560px){#login{padding:14px 14px calc(18px + env(safe-area-inset-bottom));background-position:center top}#login .login-card{padding:20px 18px 16px}#login .login-card h1{margin-top:13px}}
+@media(max-height:640px){#login{padding-top:10px}#login .login-card{padding-top:16px;padding-bottom:14px}#login .brand .mark{width:40px;height:40px;flex-basis:40px}#login .login-card h1{font-size:20px;margin-top:10px}#login .login-card p.sub{margin-bottom:8px}#login .seg{margin:7px 0 9px}#login .seg button{width:42px;height:42px;min-width:42px;flex-basis:42px}#login .field{margin-bottom:8px}#login .login-card .login-submit{width:54px;height:54px;min-width:54px;min-height:54px;max-width:54px;margin-top:8px}}
 </style>
 </head>
 <body>
@@ -617,6 +644,8 @@ input,select,textarea,button{ text-transform:uppercase }
 <symbol id="i-wand" viewBox="0 0 24 24"><path d="M5 19L16 8M14.5 6.5l3 3M18 3v3M16.5 4.5h3M6 5v2.5M4.75 6.25h2.5M19 14v2.5M17.75 15.25h2.5"/></symbol>
 <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c.6-3.8 3.6-6 7.5-6s6.9 2.2 7.5 6"/></symbol>
+<symbol id="i-login" viewBox="0 0 24 24"><path d="M14 8l4 4-4 4M18 12H8"/><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c.5-3.5 2.8-5.5 6.2-5.5 2 0 3.6.7 4.8 2"/><path d="M19 13v7M15.5 16.5h7"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
@@ -632,17 +661,17 @@ input,select,textarea,button{ text-transform:uppercase }
 <!-- ========== LOGIN ========== -->
 <section id="login">
   <div class="login-card">
-    <div class="brand"><div class="mark"><svg class="icon"><use href="#i-pole"/></svg></div><div><b>Recebimento de Postes</b><small>Conferência de notas fiscais</small></div></div>
+    <div class="brand"><div class="mark"><img class="brand-logo" src="./img/install.png" alt="GoPOSTES"></div><div><b>GoPOSTES</b><small>Conferência de notas fiscais</small></div></div>
     <h1 id="loginTitle">Entrar</h1>
     <p class="sub" id="loginSub">Acesse com seu e-mail.</p>
     <div class="seg" role="group" aria-label="Modo">
-      <button id="tabIn" aria-pressed="true">Entrar</button><button id="tabUp" aria-pressed="false">Cadastrar</button>
+      <button id="tabIn" type="button" aria-label="ENTRAR" title="ENTRAR" aria-pressed="true"><svg class="icon"><use href="#i-login"/></svg></button><button id="tabUp" type="button" aria-label="CADASTRAR" title="CADASTRAR" aria-pressed="false"><svg class="icon"><use href="#i-user-plus"/></svg></button>
     </div>
     <form id="loginForm" autocomplete="on">
       <label class="field" id="nameField" hidden><span>Nome completo</span><input id="lname" placeholder="Seu nome"></label>
       <label class="field"><span>E-mail</span><input id="email" type="email" placeholder="nome@empresa.com.br" autocomplete="username" required></label>
       <label class="field"><span>Senha</span><div class="pw"><input id="pass" type="password" minlength="6" autocomplete="current-password" required><button type="button" class="icon-btn" id="eye" aria-label="Mostrar senha"><svg class="icon"><use href="#i-eye"/></svg></button></div></label>
-      <button class="btn primary lg" id="loginBtn" type="submit">Entrar</button>
+      <button class="btn primary lg login-submit" id="loginBtn" type="submit" aria-label="ENTRAR" title="ENTRAR"><svg class="icon"><use href="#i-login"/></svg></button>
     </form>
     <button class="btn block" id="installApp" type="button" hidden>Instalar aplicativo</button>
   </div>
@@ -652,7 +681,7 @@ input,select,textarea,button{ text-transform:uppercase }
 <div id="app" hidden>
   <div class="main">
     <div class="topbar" id="topbar">
-      <div class="brand sm"><div class="mark"><svg class="icon"><use href="#i-pole"/></svg></div><div><b>Recebimento de Postes</b></div></div>
+      <div class="brand sm"><div class="mark"><img class="brand-logo" src="./img/install.png" alt="GoPOSTES"></div><div><b>GoPOSTES</b></div></div>
       <span class="sp"></span>
       <span class="status-dot"><i></i><span class="hide-s">Conectado</span></span>
       <button class="icon-btn" id="themeBtn" title="Alternar tema" aria-label="Alternar tema"><svg class="icon"><use href="#i-moon"/></svg></button>
@@ -811,7 +840,7 @@ $("themeBtn").onclick=()=>{
 let toastT;
 function toast(msg,icon="check"){const t=$("toast");t.innerHTML=ic(icon)+esc(msg);t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2800)}
 function setMode(m){S.mode=m;const up=m==="up";$("tabIn").setAttribute("aria-pressed",!up);$("tabUp").setAttribute("aria-pressed",up);
- $("nameField").hidden=!up;$("loginTitle").textContent=up?"Criar conta":"Entrar";$("loginBtn").textContent=up?"Cadastrar":"Entrar";
+ $("nameField").hidden=!up;$("loginTitle").textContent=up?"Criar conta":"Entrar";$("loginBtn").innerHTML=ic(up?"user-plus":"login");$("loginBtn").setAttribute("aria-label",up?"CADASTRAR":"ENTRAR");$("loginBtn").title=up?"CADASTRAR":"ENTRAR";
  $("loginSub").textContent=up?"Confirme seu e-mail para acessar o aplicativo.":"Acesse com seu e-mail."}
 $("tabIn").onclick=()=>setMode("in");$("tabUp").onclick=()=>setMode("up");
 $("eye").onclick=()=>{const p=$("pass");p.type=p.type==="password"?"text":"password"};
