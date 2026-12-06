@@ -400,7 +400,8 @@ function applyTheme(theme){document.documentElement.dataset.theme=theme;const da
 applyTheme(localStorage.getItem(themeKey)==='dark'?'dark':'light');
 $('themeToggle').onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';localStorage.setItem(themeKey,next);applyTheme(next)};
 
-function showHomeScreen(){$('lookupPanel').hidden=false;$('result').hidden=true;$('attachment').hidden=true;$('receivingData').hidden=true;$('save').hidden=true;$('openLatest').hidden=!loaded;$('headerHome').hidden=false;$('headerInvoice').hidden=true;$('manual').open=false;$('manual').hidden=true;$('homeImport').disabled=false}
+function setDockActive(id){['openManual','homeImport','scan','homeHistory'].forEach(key=>$(key).toggleAttribute('aria-current',key===id));}
+function showHomeScreen(){setDockActive('');$('lookupPanel').hidden=false;$('result').hidden=true;$('attachment').hidden=true;$('receivingData').hidden=true;$('save').hidden=true;$('openLatest').hidden=!loaded;$('headerHome').hidden=false;$('headerInvoice').hidden=true;$('manual').open=false;$('manual').hidden=true;$('homeImport').disabled=false}
 function showInvoiceScreen(){$('lookupPanel').hidden=true;$('result').hidden=false;$('attachment').hidden=false;$('receivingData').hidden=false;$('save').hidden=false;$('openLatest').hidden=true;$('headerHome').hidden=true;$('headerInvoice').hidden=false}
 function clearNote(){if(docStream)closeDocumentCamera();items=[];loaded='';$('result').replaceChildren();$('result').hidden=true;$('save').hidden=true;$('openLatest').hidden=true;$('attachment').hidden=true;$('manual').open=false;$('manual').hidden=true;$('recentPanel').hidden=true;resetDocumentPages();showHomeScreen()}
 function openWork(){clearNote();$('loginScene').hidden=true;$('work').hidden=false;const user=auth?.currentUser;const name=user?.displayName?.trim()?.split(/\s+/)[0]?.toUpperCase()||user?.email?.trim().split('@')[0]?.toUpperCase()||'USUÁRIO';$('userGreeting').textContent='OLÁ, '+name;$('mode').textContent='RECEBIMENTO DE POSTES';$('key').value=test?testKey:'';showHomeScreen();updateHomeStats([])}
@@ -459,7 +460,7 @@ function selectMode(value){
 $('tabLogin').onclick=()=>selectMode(false);
 $('tabRegister').onclick=()=>selectMode(true);
 $('togglePassword').onclick=()=>{const field=$('pass'),visible=field.type==='password';field.type=visible?'text':'password';$('togglePassword').title=visible?'OCULTAR SENHA':'MOSTRAR SENHA'};
-$('openManual').onclick=()=>{const panel=$('manual'),show=panel.hidden;panel.hidden=!show;panel.open=false;$('openManual').setAttribute('aria-pressed',String(show));if(show)panel.scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('openManual').onclick=()=>{const panel=$('manual'),show=panel.hidden;panel.hidden=!show;panel.open=false;$('openManual').setAttribute('aria-pressed',String(show));setDockActive(show?'openManual':'');if(show)panel.scrollIntoView({behavior:'smooth',block:'nearest'})};
 async function importInvoiceXml(file){
  if(!file)return;
  status('LENDO XML DA NOTA FISCAL…');
@@ -483,9 +484,9 @@ async function importInvoiceXml(file){
   $('xmlFile').value='';
  }
 }
-$('homeImport').onclick=()=>{$('xmlFile').value='';$('xmlFile').click()};
+$('homeImport').onclick=()=>{setDockActive('homeImport');$('xmlFile').value='';$('xmlFile').click()};
 $('xmlFile').onchange=async event=>{await importInvoiceXml(event.target.files?.[0])};
-$('homeHistory').onclick=()=>{$('manual').hidden=true;$('manual').open=false;$('recentPanel').hidden=!$('recentPanel').hidden;if(!$('recentPanel').hidden)renderRecentNotes()};
+$('homeHistory').onclick=()=>{$('manual').hidden=true;$('manual').open=false;const open=$('recentPanel').hidden;$('recentPanel').hidden=!open;setDockActive(open?'homeHistory':'');if(open)renderRecentNotes()};
 $('openLatest').onclick=()=>{if(loaded)showInvoiceScreen()};
 $('backLookup').onclick=()=>{stopCamera();showHomeScreen()};
 $('login').onsubmit=async e=>{
@@ -508,7 +509,7 @@ async function stopCamera(){
  placeholder.append(element('strong','Câmera pronta para iniciar'),element('div','Enquadre o código de barras na horizontal.'));
  $('reader').append(placeholder);
 }
-$('stop').onclick=stopCamera;
+$('stop').onclick=async()=>{await stopCamera();setDockActive('')};
 function extractKey(raw){const digits=String(raw||'').replace(/\D/g,'');if(digits.length===44)return digits;const match=digits.match(/\d{44}/);return match?match[0]:''}
 async function onScanSuccess(decodedText){
  if(scanHandled)return;
@@ -517,7 +518,7 @@ async function onScanSuccess(decodedText){
  scanHandled=true;$('key').value=key;await stopCamera();await search();
 }
 $('scan').onclick=async()=>{
- await stopCamera();
+ setDockActive('scan');await stopCamera();
  try{
   if(typeof Html5Qrcode==='undefined')throw Error('reader-unavailable');
   $('scanArea').hidden=false;$('scan').hidden=true;$('stop').hidden=false;
