@@ -352,6 +352,108 @@ html[data-theme="dark"] .carousel-dots button{background:#405a73}
 html[data-theme="dark"] .carousel-dots button[aria-current="step"]{background:#4da3ff}
 @media(max-width:650px){.carousel-deck{height:clamp(420px,65vh,650px);min-height:420px}.carousel-panel{width:90%;inset:0 auto 24px 50%;border-radius:20px}.carousel-panel[data-position="-1"]{transform:translateX(calc(-50% - 67%)) translateZ(-150px) rotateY(17deg) scale(.82);opacity:.34}.carousel-panel[data-position="1"]{transform:translateX(calc(-50% + 67%)) translateZ(-150px) rotateY(-17deg) scale(.82);opacity:.34}.carousel-controls{gap:9px}}
 
+
+/* ---------- Redesign integrado: identidade Equatorial ---------- */
+:root{--eq-blue:#0757a6;--eq-blue-2:#0b6fba;--eq-blue-light:#eaf4fd;--eq-text:#183b5c;--eq-muted:#71869a;--eq-border:#d8e6f2}
+body{background:linear-gradient(145deg,#f7fbff 0%,#edf5fc 58%,#e7f1fa 100%);color:var(--eq-text)}
+header{position:sticky;top:0;z-index:50;width:100%;max-width:none;margin:0;border-radius:0 0 18px 18px;overflow:visible;background:rgba(255,255,255,.9);border:0;border-bottom:1px solid rgba(16,78,130,.08);box-shadow:0 5px 22px rgba(23,66,105,.07);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.bar{width:min(100%,900px);min-height:68px;margin:auto;padding:8px 18px;display:flex;align-items:center;gap:12px;color:var(--eq-text)}
+.header-state{gap:12px}.avatar{width:42px;height:42px;border:0;background:linear-gradient(145deg,#dff1ff,#a9d5f3);color:#0757a6}
+.header-copy{gap:3px}.header-copy strong{color:#123d65;font-size:.88rem;font-weight:850;letter-spacing:.10em}.header-copy small{color:#7890a6;font-size:.55rem;font-weight:800;letter-spacing:.14em}
+.header-doc-icon{background:#eaf4fd;color:#0757a6;border:1px solid #d7e8f6}
+.header-back,.header-logout,.theme-toggle{width:38px;height:38px;min-height:38px;padding:0;display:grid;place-items:center;border:1px solid #d9e7f3;border-radius:50%;background:#fff;color:#315d83}
+.header-back:hover,.header-logout:hover,.theme-toggle:hover{background:#edf6ff;color:#0757a6}
+.theme-toggle{margin-left:auto}
+#work{width:min(100%,900px);max-width:900px;min-height:calc(100svh - 68px);margin:0 auto;padding:10px 16px 34px;background:transparent}
+#lookupPanel{display:flex;flex-direction:column;gap:14px;width:100%;max-width:780px;margin:0 auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.dockwrap{position:sticky;top:76px;z-index:35;display:flex;justify-content:center;padding:5px 8px 12px;pointer-events:none}
+.dock{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 9px;border:1px solid rgba(19,67,112,.12);border-radius:999px;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);box-shadow:0 10px 30px rgba(19,67,112,.12),inset 0 1px 0 #fff}
+.dock-btn{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;min-width:46px;min-height:46px;max-width:46px;max-height:46px;margin:0;padding:0;border:1px solid #dce7f1;border-radius:50%;background:#fff;color:#536d86;box-shadow:none;aspect-ratio:1;transition:background .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
+.dock-btn .icon{width:21px;height:21px}
+.dock-btn:hover{background:#edf5fd;color:#0757a6;transform:translateY(-2px)}
+.dock-btn:active{transform:scale(.96)}
+.dock-btn[aria-current=page]{background:#0757a6;color:#fff;border-color:#0757a6;box-shadow:0 5px 14px rgba(7,87,166,.2)}
+#lookupPanel .dock #scan.dock-btn{display:grid!important;flex:0 0 46px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;max-width:46px!important;max-height:46px!important;aspect-ratio:1!important;margin:0!important;padding:0!important;border:1px solid #dce7f1!important;border-radius:50%!important;background:#fff!important;color:#536d86!important;box-shadow:none!important}
+#lookupPanel .dock #scan.dock-btn .icon{width:21px!important;height:21px!important}
+#lookupPanel .dock #scan.dock-btn[aria-current=page]{background:#0757a6!important;color:#fff!important;border-color:#0757a6!important;box-shadow:0 5px 14px rgba(7,87,166,.2)!important}
+.home-dashboard{display:grid;gap:14px;width:100%;max-width:680px;margin:0 auto}
+.home-hero{display:flex;align-items:center;gap:16px;padding:22px 24px;border:1px solid #dce9f4;border-radius:22px;background:linear-gradient(120deg,#fff 0%,#f6fbff 100%);box-shadow:0 10px 28px rgba(18,67,109,.07)}
+.home-hero-icon{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#0c70ba,#064582);color:#fff;box-shadow:0 8px 18px rgba(7,87,166,.2)}
+.home-hero-icon .icon{width:27px;height:27px}
+.home-hero-copy{min-width:0}.home-hero-copy>small{display:block;color:#0b65a8;font-size:10px;font-weight:850;letter-spacing:.13em;margin-bottom:4px}
+.home-hero-copy h2{margin:0;color:#173f65;font-size:20px;font-weight:800;letter-spacing:-.025em}
+.home-hero-copy p{margin:4px 0 0;color:#75899b;font-size:13px;line-height:1.4}
+.home-stats{display:flex;align-items:center;justify-content:center;gap:28px;width:100%;margin:0;padding:16px 20px;border:1px solid #dce8f3;border-radius:18px;background:rgba(255,255,255,.9);box-shadow:0 5px 18px rgba(18,67,109,.05)}
+.home-stats>div{display:grid;gap:3px;min-width:90px}
+.home-stats small{color:#6d8499;font-size:10px;font-weight:850;letter-spacing:.13em}
+.home-stats strong{color:#123e68;font-size:26px;font-weight:850;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats-divider{width:1px;height:42px;background:#d6e4f0}
+#recentPanel{width:100%;max-width:none;margin:0;padding:12px;border:1px solid #dce8f3;border-radius:18px;background:rgba(255,255,255,.92);box-shadow:0 5px 18px rgba(18,67,109,.05)}
+.recent-empty{padding:24px 14px;color:#8297a9;font-size:12px;font-weight:750;text-align:center}
+.recent-item{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:4px 0;padding:10px 12px;border:1px solid #e0eaf2;border-radius:13px;background:#fff;color:#1b466b;text-align:left;transition:background .15s,border-color .15s}
+.recent-item:hover{background:#f1f7fd;border-color:#c6dced}
+.recent-item .icon{width:20px;height:20px;color:#0757a6}
+.recent-item span{flex:1;min-width:0}.recent-item strong{display:block;color:#173f65;font-size:13px}.recent-item small{display:block;color:#7b90a2;font-size:11px}
+.recent-actions{display:flex;justify-content:flex-end;padding:2px 2px 8px}
+.recent-clear{min-height:32px;padding:0 12px;border:1px solid #dce7f1;border-radius:999px;background:#f6faff;color:#376487;font-size:11px;font-weight:750}
+#manual{width:100%;margin:0;padding:16px;border:1px solid #dce8f3;border-radius:18px;background:#fff;box-shadow:0 5px 18px rgba(18,67,109,.05)}
+.manual-head{display:grid;gap:3px;margin-bottom:12px}.manual-head strong{color:#173f65;font-size:12px;font-weight:850;letter-spacing:.07em}.manual-head small{color:#7b90a2;font-size:12px}
+.keyline{display:flex;gap:8px;padding:0}.keyline input{flex:1;min-width:0;min-height:46px;padding:8px 14px;border:1px solid #ccdeed;border-radius:12px;background:#f8fbff;color:#173f65;font-size:15px}
+.keyline button{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;min-height:46px;padding:0;border-radius:12px;background:#0757a6;color:#fff}
+.key-hint{display:block;margin-top:8px;color:#7b90a2;font-size:10px;font-weight:700;letter-spacing:.04em}
+#result,#attachment,#receivingData{border:1px solid #dce8f3;border-radius:20px;background:#fff;box-shadow:0 8px 28px rgba(17,63,107,.07)}
+#result{padding:16px}
+#attachment,#receivingData{padding:18px;margin:0}
+#work footer{position:sticky;bottom:0;z-index:40;display:flex;justify-content:flex-end;gap:10px;width:100%;margin-top:12px;padding:12px 4px max(10px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(237,245,252,0),rgba(237,245,252,.96) 34%);pointer-events:none}
+#work footer button{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;height:48px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:linear-gradient(115deg,#0b6fba,#073d82);color:#fff;box-shadow:0 8px 20px rgba(7,87,166,.2);font-size:13px;font-weight:800}
+#work footer button .icon{width:19px;height:19px}
+#work footer button#openLatest{background:#fff;color:#0757a6;border:1px solid #cbdff0}
+.receive-carousel{max-width:850px}
+.carousel-deck{height:clamp(460px,66vh,690px);min-height:460px}
+.carousel-panel{width:min(88%,700px);border:1px solid #dce8f3;border-radius:22px;background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 28px 55px -30px rgba(7,48,91,.3),0 6px 18px rgba(12,57,102,.07)}
+.carousel-controls{margin:8px auto 12px;color:#496781}
+.carousel-controls>button{width:36px;height:36px;min-height:36px;background:#fff;border:1px solid #d8e5f1;color:#175b9d}
+.carousel-dots button[aria-current="step"]{background:#0757a6}
+input:not([type=checkbox]),select{border-radius:12px}
+button{transition:background .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s}
+html[data-theme="dark"] body{background:radial-gradient(900px 520px at 50% -15%,#14385c 0%,transparent 65%),linear-gradient(145deg,#081421,#0d1c2b 65%,#122438);color:#e7f1fa}
+html[data-theme="dark"] header{background:rgba(10,23,38,.9);border-color:#29445f;box-shadow:0 5px 22px rgba(0,0,0,.18)}
+html[data-theme="dark"] .header-copy strong{color:#e8f3fc}html[data-theme="dark"] .header-copy small{color:#9cb7d0}
+html[data-theme="dark"] .avatar{background:linear-gradient(145deg,#255f91,#16436c);color:#eaf5ff}
+html[data-theme="dark"] .header-doc-icon,html[data-theme="dark"] .header-back,html[data-theme="dark"] .header-logout,html[data-theme="dark"] .theme-toggle{background:#172b40;color:#b8d8f4;border-color:#29445f}
+html[data-theme="dark"] .dock{background:rgba(18,34,51,.9);border-color:rgba(160,194,225,.18);box-shadow:0 14px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-theme="dark"] .dock-btn,html[data-theme="dark"] #lookupPanel .dock #scan.dock-btn{background:#1a3048!important;color:#b7cbe0!important;border-color:#2b4660!important}
+html[data-theme="dark"] .dock-btn[aria-current=page],html[data-theme="dark"] #lookupPanel .dock #scan.dock-btn[aria-current=page]{background:#1676c8!important;color:#fff!important;border-color:#1676c8!important}
+html[data-theme="dark"] .home-hero,html[data-theme="dark"] .home-stats,html[data-theme="dark"] #recentPanel,html[data-theme="dark"] #manual{background:linear-gradient(145deg,#14283d,#102338);border-color:#29445f;box-shadow:0 8px 25px rgba(0,0,0,.22)}
+html[data-theme="dark"] .home-hero-copy h2,html[data-theme="dark"] .home-stats strong,html[data-theme="dark"] .manual-head strong{color:#e7f2fc}
+html[data-theme="dark"] .home-hero-copy p,html[data-theme="dark"] .home-stats small,html[data-theme="dark"] .manual-head small{color:#9db5cc}
+html[data-theme="dark"] .recent-item{background:#1a3048;border-color:#2d4964;color:#e8f3fc}
+html[data-theme="dark"] .recent-item strong{color:#e8f3fc}html[data-theme="dark"] .recent-item small{color:#9db5cc}
+html[data-theme="dark"] .recent-empty{color:#9db5cc}
+html[data-theme="dark"] .recent-clear{background:#1a3048;color:#bcd8ef;border-color:#34536f}
+html[data-theme="dark"] #result,html[data-theme="dark"] #attachment,html[data-theme="dark"] #receivingData,html[data-theme="dark"] .carousel-panel,html[data-theme="dark"] .modal-card{background:#14263a!important;color:#eaf3fc;border-color:#29445f}
+html[data-theme="dark"] .carousel-controls{color:#a9c4df}
+html[data-theme="dark"] .carousel-controls>button{background:#1a3048;color:#9dcaff;border-color:#29445f}
+html[data-theme="dark"] input:not([type=checkbox]),html[data-theme="dark"] select{background:#0e1e30;color:#eaf3fc;border-color:#34516e}
+html[data-theme="dark"] .keyline input{background:#0e1e30;color:#eaf3fc;border-color:#34516e}
+html[data-theme="dark"] #work footer{background:linear-gradient(180deg,rgba(8,20,33,0),rgba(8,20,33,.96) 34%)}
+html[data-theme="dark"] #work footer button#openLatest{background:#1a3048;color:#9dcaff;border-color:#34536f}
+@media(max-width:600px){
+ header{border-radius:0 0 15px 15px}
+ .bar{min-height:64px;padding:7px 13px}.avatar{width:38px;height:38px}
+ .header-copy strong{font-size:.77rem}.header-copy small{font-size:.49rem}
+ #work{padding:8px 12px 24px}
+ .dockwrap{top:64px;padding:5px 4px 10px}.dock{gap:6px;padding:6px 7px}
+ .dock-btn,#lookupPanel .dock #scan.dock-btn{flex-basis:44px;width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px}
+ .home-hero{padding:18px 16px;gap:12px}.home-hero-icon{width:46px;height:46px;flex-basis:46px;border-radius:14px}
+ .home-hero-copy h2{font-size:17px}.home-hero-copy p{font-size:12px}
+ .home-stats{padding:14px 16px;gap:20px}.home-stats strong{font-size:24px}
+ .carousel-deck{height:clamp(440px,66vh,620px);min-height:440px}
+ .carousel-panel{width:91%}.carousel-panel[data-position="-1"]{transform:translateX(calc(-50% - 66%)) translateZ(-145px) rotateY(16deg) scale(.83);opacity:.32}.carousel-panel[data-position="1"]{transform:translateX(calc(-50% + 66%)) translateZ(-145px) rotateY(-16deg) scale(.83);opacity:.32}
+ #work footer button{height:46px;min-height:46px;padding:0 16px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.dock-btn,.carousel-panel,button{transition:none!important}}
+
 </style>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6m-3-3h6"/></symbol><symbol id="i-enter" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
@@ -376,14 +478,26 @@ html[data-theme="dark"] .carousel-dots button[aria-current="step"]{background:#4
  <label class="login-field"><svg class="icon"><use href="#i-lock"></use></svg><input id="pass" type="password" minlength="6" placeholder="SENHA" autocomplete="current-password" required aria-label="SENHA"><button id="togglePassword" type="button" title="MOSTRAR SENHA" aria-label="MOSTRAR SENHA"><svg class="icon"><use href="#i-eye"></use></svg></button></label>
  <button id="submitAuth" type="submit" title="ENTRAR" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg><span class="sr-only">ENTRAR</span></button></form></section><button id="installApp" type="button" hidden aria-label="INSTALAR APLICATIVO" title="INSTALAR APLICATIVO"><svg class="install-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg></button></div>
 <div id="work" hidden>
- <section id="lookupPanel"><nav class="dockwrap" aria-label="MENU PRINCIPAL"><div class="dock">
- <button id="openManual" class="dock-btn" type="button" title="DIGITAR CHAVE" aria-label="DIGITAR CHAVE"><svg class="icon"><use href="#i-keyboard"></use></svg></button>
- <button id="homeImport" class="dock-btn" type="button" title="IMPORTAR XML DA NOTA FISCAL" aria-label="IMPORTAR XML DA NOTA FISCAL"><svg class="icon"><use href="#i-xml-import"></use></svg></button>
- <button id="scan" class="dock-btn" type="button" title="ESCANEAR NOTA FISCAL" aria-label="ESCANEAR NOTA FISCAL"><svg class="icon"><use href="#i-scan"></use></svg></button>
- <button id="homeHistory" class="dock-btn" type="button" title="HISTÓRICO" aria-label="HISTÓRICO"><svg class="icon"><use href="#i-history"></use></svg></button>
- </div></nav><input id="xmlFile" type="file" accept=".xml,application/xml,text/xml" hidden>
- <div class="home-stats"><div><small>ITENS</small><strong id="homeItemCount">00</strong></div><span class="stats-divider"></span><div><small>QTD</small><strong id="homeQuantityCount">00</strong></div></div><div id="recentPanel" hidden></div>
- <div id="manual" hidden><div class="keyline"><input id="key" aria-label="CHAVE DE ACESSO DE 44 DÍGITOS" inputmode="numeric" placeholder="44 DÍGITOS"><button id="find" type="button" aria-label="BUSCAR"><svg class="icon"><use href="#i-enter"></use></svg></button></div><small class="key-hint">INFORME A CHAVE DE ACESSO COM 44 DÍGITOS.</small></div></section>
+ <section id="lookupPanel">
+ <nav class="dockwrap" aria-label="MENU PRINCIPAL"><div class="dock">
+  <button id="openManual" class="dock-btn" type="button" title="DIGITAR CHAVE" aria-label="DIGITAR CHAVE"><svg class="icon"><use href="#i-keyboard"></use></svg></button>
+  <button id="homeImport" class="dock-btn" type="button" title="IMPORTAR XML DA NOTA FISCAL" aria-label="IMPORTAR XML DA NOTA FISCAL"><svg class="icon"><use href="#i-xml-import"></use></svg></button>
+  <button id="scan" class="dock-btn" type="button" title="ESCANEAR NOTA FISCAL" aria-label="ESCANEAR NOTA FISCAL"><svg class="icon"><use href="#i-scan"></use></svg></button>
+  <button id="homeHistory" class="dock-btn" type="button" title="HISTÓRICO" aria-label="HISTÓRICO"><svg class="icon"><use href="#i-history"></use></svg></button>
+ </div></nav>
+ <input id="xmlFile" type="file" accept=".xml,application/xml,text/xml" hidden>
+ <div class="home-dashboard">
+  <section class="home-hero">
+   <div class="home-hero-icon"><svg class="icon"><use href="#i-scan"></use></svg></div>
+   <div class="home-hero-copy"><small>PAINEL DE OPERAÇÃO</small><h2>Recebimento de Postes</h2><p>Consulte a nota fiscal e acompanhe a conferência do recebimento.</p></div>
+  </section>
+  <section class="home-stats">
+   <div><small>ITENS</small><strong id="homeItemCount">00</strong></div><span class="stats-divider"></span><div><small>QUANTIDADE</small><strong id="homeQuantityCount">00</strong></div>
+  </section>
+  <section id="recentPanel" hidden></section>
+  <section id="manual" hidden><div class="manual-head"><strong>INFORMAR CHAVE DE ACESSO</strong><small>Digite os 44 dígitos da NF-e</small></div><div class="keyline"><input id="key" aria-label="CHAVE DE ACESSO DE 44 DÍGITOS" inputmode="numeric" placeholder="44 DÍGITOS"><button id="find" type="button" aria-label="BUSCAR"><svg class="icon"><use href="#i-enter"></use></svg></button></div><small class="key-hint">INFORME A CHAVE DE ACESSO COM 44 DÍGITOS.</small></section>
+ </div>
+</section>
  <div class="scan-area" id="scanArea" hidden><button id="stop" type="button" title="VOLTAR" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><div id="reader"><div class="placeholder" id="scanPlaceholder"></div></div></div>
  <div class="receive-carousel" id="receiveCarousel" hidden>
   <div class="carousel-deck" id="carouselDeck">
@@ -410,7 +524,7 @@ html[data-theme="dark"] .carousel-dots button[aria-current="step"]{background:#4
   </div>
   <div class="carousel-controls"><button type="button" id="carouselPrev" aria-label="ETAPA ANTERIOR">‹</button><div class="carousel-dots"><button type="button" data-step-go="0" aria-label="ITENS"></button><button type="button" data-step-go="1" aria-label="ANEXOS"></button><button type="button" data-step-go="2" aria-label="DADOS DO RECEBIMENTO"></button></div><span id="carouselCaption">ITENS</span><button type="button" id="carouselNext" aria-label="PRÓXIMA ETAPA">›</button></div>
  </div>
- <footer><button id="openLatest" type="button" hidden aria-label="ABRIR ÚLTIMA NOTA"><svg class="icon"><use href="#i-check"></use></svg></button><button id="save" type="button" hidden aria-label="CONFIRMAR RECEBIMENTO"><svg class="icon"><use href="#i-check"></use></svg><span class="sr-only">CONFIRMAR RECEBIMENTO</span></button></footer>
+ <footer><button id="openLatest" type="button" hidden aria-label="ABRIR ÚLTIMA NOTA"><svg class="icon"><use href="#i-file"></use></svg><span>ABRIR ÚLTIMA NOTA</span></button><button id="save" type="button" hidden aria-label="CONFIRMAR RECEBIMENTO"><svg class="icon"><use href="#i-check"></use></svg><span>CONFIRMAR RECEBIMENTO</span></button></footer>
 </div>
 <div id="notFoundModal" class="modal-backdrop" hidden><section class="modal-card compact" role="dialog" aria-modal="true" aria-labelledby="notFoundTitle"><h2 id="notFoundTitle" class="modal-title">NOTA FISCAL NÃO ENCONTRADA</h2><p class="modal-copy">A nota fiscal informada não consta na base de dados.</p><div class="modal-actions"><button id="cancelNotFound" type="button" class="secondary">CANCELAR</button><button id="startRegularization" type="button" class="primary">SOLICITAR REGULARIZAÇÃO</button></div></section></div>
 <div id="regularizationModal" class="modal-backdrop" hidden><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="regularizationTitle"><h2 id="regularizationTitle" class="modal-title">SOLICITAR REGULARIZAÇÃO</h2><p class="modal-copy">Informe os dados da nota fiscal para encaminhar ao responsável.</p><form id="regularizationForm"><div class="regularization-grid">
