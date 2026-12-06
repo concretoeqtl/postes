@@ -338,9 +338,10 @@ async function connect(){
  A=a;auth=a.getAuth(app);
  await A.setPersistence(auth,A.browserLocalPersistence);
 }
-function showLoginScreen(){
+function showLoginScreen(clearFields=false){
  $('work').hidden=true;$('loginScene').hidden=false;
- $('email').value='';$('pass').value='';selectMode(false);
+ if(clearFields){$('email').value='';$('pass').value='';}
+ selectMode(false);
 }
 async function startAuthSession(){
  try{
@@ -965,5 +966,5 @@ if('serviceWorker' in navigator){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
 }
 
-$('exit').onclick=async()=>{revision++;stopCamera();clearNote();if(auth&&A)await A.signOut(auth);showLoginScreen();status('');};window.addEventListener('pagehide',stopCamera);
+$('exit').onclick=async()=>{revision++;stopCamera();clearNote();if(auth&&A)await A.signOut(auth);showLoginScreen(true);status('');};window.addEventListener('pagehide',stopCamera);
 </script></html>
