@@ -1,6 +1,6 @@
 {
   "name": "Recebimento de Postes",
-  "short_name": "Postes",
+  "short_name": "GoPOSTES",
   "description": "Aplicativo de conferência e recebimento de notas fiscais de postes.",
   "lang": "pt-BR",
   "start_url": "./",
@@ -12,7 +12,7 @@
   "icons": [
     {
       "src": "./img/install.png",
-      "sizes": "1536x1536",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
