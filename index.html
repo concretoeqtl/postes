@@ -410,6 +410,12 @@ body.in-nota .tabbar{display:none}
 /* overrides finais */
 @media (max-width:860px){.content{padding:0 14px 40px}.topbar{padding:0 16px}.stage{height:clamp(400px,calc(100dvh - 370px),720px)}.savebar{bottom:12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (pointer: coarse), (max-width: 760px){
+ .dock,.savebar,.topbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
+ .panel.on,.swipe-hint .icon{animation:none}
+ .panel::after,.panel::before,.deck::after{display:none}
+ .panel,[data-theme="dark"] .panel{box-shadow:0 4px 12px rgba(0,0,0,.14)}
+}
 </style>
 <style>
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -752,6 +758,8 @@ function dockTip(t){const e=$("dockTip");e.textContent=t;e.classList.add("show")
 function prepare(v){
  if(v==="historico")renderHist();if(v==="contatos")renderContacts();
  if(v==="key"&&!matchMedia("(pointer:coarse)").matches)setTimeout(()=>$("key").focus({preventScroll:true}),350)}
+const mobileMotion=matchMedia("(pointer: coarse), (max-width: 760px)");
+const reducedMotion=matchMedia("(prefers-reduced-motion:reduce)");
 function go(v){
  if(v==="nota"&&!S.pending){toast("Nenhuma nota pendente","alert");return}
  if(v===S.view)return;
@@ -761,7 +769,7 @@ function go(v){
  const prev=S.view,el=viewEl(v);
  const old=$$("[data-view]").find(x=>!x.hidden);
  const dir=prev?Math.sign(ORDER.indexOf(v)-ORDER.indexOf(prev))||1:0;
- const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ const reduce=reducedMotion.matches;
  S.view=v;updateDock(v);document.body.classList.toggle("in-nota",v==="nota");
  if(prev)dockTip(LABEL[v]);
  let done=false,oa=null;
@@ -769,12 +777,14 @@ function go(v){
   $$("[data-view]").forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.hidden=x!==el});
   prepare(v);window.scrollTo(0,0);
   if(v==="nota")deckEnter();
-  if(dir&&!reduce)el.animate([
+  if(dir&&!reduce&&mobileMotion.matches){
+   el.animate([{transform:`translateX(${dir*12}px)`,opacity:.8},{transform:"translateX(0)",opacity:1}],{duration:140,easing:"ease-out"});
+  }else if(dir&&!reduce)el.animate([
    {transform:`${P3} translateX(${dir*90}px) translateZ(-300px) rotateY(${-dir*34}deg) scale(.94)`,opacity:0},
    {transform:`${P3} translateX(0) translateZ(0) rotateY(0) scale(1)`,opacity:1}],
    {duration:520,easing:"cubic-bezier(.18,.9,.25,1.08)"})};
  const finish=()=>{if(done)return;done=true;completePrev=null;if(oa)oa.cancel();swap()};
- if(old&&old!==el&&dir&&!reduce){
+ if(old&&old!==el&&dir&&!reduce&&!mobileMotion.matches){
   old.getAnimations().forEach(a=>a.cancel());
   oa=old.animate([
    {transform:`${P3} translateX(0) translateZ(0) rotateY(0) scale(1)`,opacity:1},
@@ -785,6 +795,8 @@ function go(v){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&b.dataset.go&&!b.disabled)go(b.dataset.go)});
 function setPending(k){S.pending=k;updateDock(S.view)}
 
+const panels=$("#deck .panel");
+const stepButtons=$("#steps button");
 const DK={p:0,idx:0,v:0,raf:0,drag:null,hinted:false};
 const clampI=i=>Math.max(0,Math.min(2,i));
 function badges(){
@@ -801,39 +813,50 @@ function badges(){
  }
 }
 function deckLayout(){
- const panels=$$(".panel");const near=Math.round(Math.max(0,Math.min(2,DK.p)));
+ const near=Math.round(Math.max(0,Math.min(2,DK.p)));
  panels.forEach((el,i)=>{
-  const d=i-DK.p,a=Math.abs(d),pw=el.offsetWidth;
-  const x=d*pw*.66,z=-Math.min(a,2.2)*170,rot=Math.max(-62,Math.min(62,-d*40)),sc=1-Math.min(a,2)*.07;
-  el.style.transform=`translateX(-50%) translate3d(${x}px,${Math.min(a,2)*6}px,${z}px) rotateY(${rot}deg) scale(${sc})`;
+  const d=i-DK.p,a=Math.abs(d);
+  const x=d*66,z=-Math.min(a,2.2)*170,rot=Math.max(-62,Math.min(62,-d*40)),sc=1-Math.min(a,2)*.07;
+  el.style.transform=`translateX(-50%) translate3d(${x}%,${Math.min(a,2)*6}px,${z}px) rotateY(${rot}deg) scale(${sc})`;
   el.style.opacity=String(Math.max(0,1-Math.max(0,a-1.05)*.9));
   el.style.zIndex=String(100-Math.round(a*10));
-  el.style.setProperty("--a",Math.min(a,1.5).toFixed(3));el.style.setProperty("--d",Math.max(-1.5,Math.min(1.5,d)).toFixed(3));
+  if(!mobileMotion.matches){el.style.setProperty("--a",Math.min(a,1.5).toFixed(3));el.style.setProperty("--d",Math.max(-1.5,Math.min(1.5,d)).toFixed(3));}
   el.classList.toggle("on",i===near);
  });
- $$("#steps button").forEach((b,i)=>b.setAttribute("aria-selected",i===near));
+ stepButtons.forEach((b,i)=>b.setAttribute("aria-selected",i===near));
  $("prevP").disabled=near===0;$("nextP").disabled=near===2}
 function deckAnimate(){cancelAnimationFrame(DK.raf);
+ if(reducedMotion.matches){DK.p=DK.idx;DK.v=0;deckLayout();return}
+ if(mobileMotion.matches){
+  const from=DK.p,start=performance.now();
+  const settle=now=>{
+   const progress=Math.min(1,(now-start)/160);
+   DK.p=DK.idx+(from-DK.idx)*(1-progress)**3;
+   deckLayout();
+   if(progress<1)DK.raf=requestAnimationFrame(settle);
+  };
+  DK.raf=requestAnimationFrame(settle);return;
+ }
  const step=()=>{const diff=DK.idx-DK.p;DK.v+=diff*.11;DK.v*=.76;DK.p+=DK.v;
   if(Math.abs(diff)<.0008&&Math.abs(DK.v)<.0008){DK.p=DK.idx;DK.v=0;deckLayout();return}
   deckLayout();DK.raf=requestAnimationFrame(step)};step()}
 function goPanel(i){DK.idx=clampI(i);deckAnimate();hideHint()}
 function hideHint(){if(DK.hinted)return;DK.hinted=true;const h=$("swipeHint");if(h)h.style.opacity=.0}
-function deckEnter(){DK.idx=0;DK.p=-1.25;DK.v=0;DK.hinted=false;$("swipeHint").style.opacity=1;deckLayout();requestAnimationFrame(deckAnimate)}
+function deckEnter(){DK.idx=0;cancelAnimationFrame(DK.raf);DK.p=mobileMotion.matches||reducedMotion.matches?0:-1.25;DK.v=0;DK.hinted=false;$("swipeHint").style.opacity=1;deckLayout();if(DK.p!==0)deckAnimate()}
 (function(){
  const deck=$("deck");let blockClick=false;
  deck.addEventListener("pointerdown",e=>{if(e.button>0)return;
-  DK.drag={x:e.clientX,y:e.clientY,p0:DK.p,on:false,pid:e.pointerId,last:[{x:e.clientX,t:performance.now()}],start:DK.idx};cancelAnimationFrame(DK.raf)});
+  DK.drag={x:e.clientX,y:e.clientY,p0:DK.p,span:Math.max(1,panels[0].offsetWidth*.66),on:false,pid:e.pointerId,last:[{x:e.clientX,t:performance.now()}],start:DK.idx};cancelAnimationFrame(DK.raf)});
  deck.addEventListener("pointermove",e=>{const d=DK.drag;if(!d||e.pointerId!==d.pid)return;
   const dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(!d.on){if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.2){d.on=true;deck.setPointerCapture(e.pointerId);deck.classList.add("dragging");if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
    else return}
-  const sp=(document.querySelector(".panel")||{offsetWidth:320}).offsetWidth*.66;
+  const sp=d.span;
   let p=d.p0-dx/sp;if(p<0)p=p*.35;if(p>2)p=2+(p-2)*.35;DK.p=p;
-  d.last.push({x:e.clientX,t:performance.now()});if(d.last.length>5)d.last.shift();deckLayout();hideHint()});
+  d.last.push({x:e.clientX,t:performance.now()});if(d.last.length>5)d.last.shift();cancelAnimationFrame(DK.raf);DK.raf=requestAnimationFrame(deckLayout);hideHint()});
  const end=e=>{const d=DK.drag;if(!d||e.pointerId!==d.pid)return;DK.drag=null;deck.classList.remove("dragging");
-  if(!d.on)return;blockClick=true;setTimeout(()=>blockClick=false,60);
-  const a=d.last[0],b=d.last[d.last.length-1],dt=Math.max(1,b.t-a.t),sp=(document.querySelector(".panel")||{offsetWidth:320}).offsetWidth*.66;
+  if(!d.on){if(DK.p!==DK.idx)deckAnimate();return}blockClick=true;setTimeout(()=>blockClick=false,60);
+  const a=d.last[0],b=d.last[d.last.length-1],dt=Math.max(1,b.t-a.t),sp=d.span;
   const vel=-((b.x-a.x)/dt)/sp;           // painéis por ms
   let t=Math.round(DK.p+vel*220);t=Math.max(d.start-1,Math.min(d.start+1,t));
   DK.idx=clampI(t);DK.v=0;deckAnimate()};
