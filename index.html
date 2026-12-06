@@ -935,7 +935,7 @@ startAuthSession();
 let deferredInstallPrompt=null;
 const installButton=$('installApp');
 const appAlreadyInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-if(appAlreadyInstalled())installButton.hidden=true;
+installButton.hidden=appAlreadyInstalled();
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;if(!appAlreadyInstalled())installButton.hidden=false;});
 window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.hidden=true;});
 installButton.addEventListener('click',async()=>{
