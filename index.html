@@ -420,7 +420,7 @@ $('login').onsubmit=async e=>{
  if(create){await A.sendEmailVerification(credential.user);selectMode(false);status('Confirme o link enviado ao seu e-mail e depois entre.');return}
  if(!credential.user.emailVerified){status('Confirme o endereço pelo link enviado ao seu e-mail.');return}
  status('');
- }catch(e){status(location.protocol==='file:'?'Use a demonstração neste arquivo. O login funciona no Firebase Hosting.':'Não foi possível concluir. Confira os dados e a conexão.')}
+ }catch(e){console.error('Falha no login Firebase:',e);const messages={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/user-not-found':'Usuário não encontrado.','auth/wrong-password':'Senha incorreta.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','auth/network-request-failed':'Falha de conexão. Verifique a internet.','auth/invalid-email':'E-mail inválido.','auth/user-disabled':'Esta conta está desativada.'};status(messages[e.code]||e.message||'Não foi possível concluir o login.')}
 };
 
 async function stopCamera(){
@@ -483,7 +483,7 @@ function render(){
 }
 function dateToInput(value){
  const raw=String(value||"").trim();
- if(/^\d{4}-\d{2}-\d{2}$/.false(raw))return raw;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
  const br=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
  return br?br[3]+"-"+br[2]+"-"+br[1]:"";
 }
@@ -554,7 +554,7 @@ let revision=0;
 async function search(){
  const rev=++revision,k=$('key').value.trim();
  clearNote();$('key').value=k;
- if(!/^\d{44}$/.false(k)){status('Informe uma chave de 44 dígitos.');return}
+ if(!/^\d{44}$/.test(k)){status('Informe uma chave de 44 dígitos.');return}
  try{
   let rows;
   rows=await apiRequest({action:'buscar',chave:k})
@@ -851,7 +851,7 @@ async function importDocumentFile(file){
   $('docFile').value='';
  }
 }
-$('importDoc').onclick=()=>{if(!busy&&!false)$('docFile').click()};
+$('importDoc').onclick=()=>{if(!busy)$('docFile').click()};
 $('docFile').onchange=async event=>{const file=event.target.files?.[0];if(file)await importDocumentFile(file)};
 $('startDocCamera').onclick=async()=>{
  if(busy||items.some(x=>String(x.ANEXOS||'').trim()))return;
@@ -926,7 +926,7 @@ function blobToBase64(blob){
  });
 }
 async function uploadCapturedPdf(){
- if(false||!loaded||(!documentPages.length&&!documentPdfFile))throw new Error('Nenhum anexo está pronto para enviar.');
+ if(!loaded||(!documentPages.length&&!documentPdfFile))throw new Error('Nenhum anexo está pronto para enviar.');
  await closeDocumentCamera();
  $('docHint').textContent=documentPdfFile?'Preparando PDF importado…':'Gerando PDF…';
  const blob=documentPdfFile||await makeInvoicePdf();
