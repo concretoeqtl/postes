@@ -543,7 +543,7 @@ body.in-nota .tabbar{display:none}
 @media(max-width:560px){#invoice .item-controls{justify-content:flex-start;gap:8px}#invoice .received-qty .qty-cap{font-size:9px}#invoice .item-controls .sw-label{min-width:56px;text-align:left;font-size:9.5px}}
 @media(max-width:380px){#invoice .item-controls{justify-content:flex-start;gap:7px}#invoice .item-controls .sw-label{min-width:53px;font-size:9px}}
 /* Movimento horizontal controlado para desacelerar de forma progressiva */
-@media(pointer:coarse),(max-width:760px){.deck{touch-action:pan-y pinch-zoom;scroll-snap-type:none;scroll-behavior:auto}}
+@media(pointer:coarse),(max-width:760px){.deck{touch-action:pan-x pan-y pinch-zoom;scroll-snap-type:x mandatory;scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -1000,14 +1000,9 @@ function deckEnter(){cancelAnimationFrame(touchSettleRaf);if(mobileMotion.matche
  },{passive:true});
  deck.addEventListener("pointerdown",e=>{
   if(e.button>0||e.target.closest("button,input,label,select,textarea,a"))return;
-  const mobile=mobileMotion.matches;
-  if(mobile){
-   cancelAnimationFrame(touchSettleRaf);
-   DK.drag={mobile:true,x:e.clientX,y:e.clientY,scroll0:deck.scrollLeft,on:false,pid:e.pointerId,start:clampI(Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth))),last:[{x:e.clientX,t:performance.now()}]};
-  }else{
-   DK.drag={mobile:false,x:e.clientX,y:e.clientY,p0:DK.p,span:Math.max(1,panels[0].offsetWidth*.66),on:false,pid:e.pointerId,last:[{x:e.clientX,t:performance.now()}],start:DK.idx};
-   cancelAnimationFrame(DK.raf);
-  }
+  if(mobileMotion.matches)return;
+  DK.drag={mobile:false,x:e.clientX,y:e.clientY,p0:DK.p,span:Math.max(1,panels[0].offsetWidth*.66),on:false,pid:e.pointerId,last:[{x:e.clientX,t:performance.now()}],start:DK.idx};
+  cancelAnimationFrame(DK.raf);
  });
  deck.addEventListener("pointermove",e=>{
   const d=DK.drag;if(!d||e.pointerId!==d.pid)return;
@@ -1018,37 +1013,21 @@ function deckEnter(){cancelAnimationFrame(touchSettleRaf);if(mobileMotion.matche
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
    }else return;
   }
-  if(d.mobile){
-   const max=Math.max(0,deck.scrollWidth-deck.clientWidth);
-   deck.scrollLeft=Math.max(0,Math.min(max,d.scroll0-dx));
-   touchDepth();
-  }else{
-   const span=d.span;
-   let p=d.p0-dx/span;if(p<0)p=p*.35;if(p>2)p=2+(p-2)*.35;DK.p=p;
-   cancelAnimationFrame(DK.raf);DK.raf=requestAnimationFrame(deckLayout);
-  }
+  const span=d.span;
+  let p=d.p0-dx/span;if(p<0)p=p*.35;if(p>2)p=2+(p-2)*.35;DK.p=p;
+  cancelAnimationFrame(DK.raf);DK.raf=requestAnimationFrame(deckLayout);
   d.last.push({x:e.clientX,t:performance.now()});if(d.last.length>5)d.last.shift();hideHint();
  });
  const end=e=>{
   const d=DK.drag;if(!d||e.pointerId!==d.pid)return;
   DK.drag=null;deck.classList.remove("dragging");
-  if(!d.on){if(!d.mobile&&DK.p!==DK.idx)deckAnimate();return}
+  if(!d.on){if(DK.p!==DK.idx)deckAnimate();return}
   blockClick=true;setTimeout(()=>blockClick=false,60);
   const a=d.last[0],b=d.last[d.last.length-1],dt=Math.max(1,b.t-a.t);
-  if(d.mobile){
-   const width=Math.max(1,deck.clientWidth),position=deck.scrollLeft/width;
-   const velocity=-((b.x-a.x)/dt)/width;
-   let target=Math.round(position+velocity*170);
-   target=Math.max(d.start-1,Math.min(d.start+1,target));
-   if(target===d.start&&Math.abs(position-d.start)>.17)target=position>d.start?d.start+1:d.start-1;
-   target=clampI(target);
-   animateTouchTo(target,500);
-  }else{
-   const velocity=-((b.x-a.x)/dt)/d.span;
-   let target=Math.round(DK.p+velocity*180);
-   target=Math.max(d.start-1,Math.min(d.start+1,target));
-   DK.idx=clampI(target);DK.v=0;deckAnimate();
-  }
+  const velocity=-((b.x-a.x)/dt)/d.span;
+  let target=Math.round(DK.p+velocity*180);
+  target=Math.max(d.start-1,Math.min(d.start+1,target));
+  DK.idx=clampI(target);DK.v=0;deckAnimate();
  };
  deck.addEventListener("pointerup",end);deck.addEventListener("pointercancel",end);
  deck.addEventListener("click",e=>{if(blockClick){e.stopPropagation();e.preventDefault();return}
@@ -1387,7 +1366,9 @@ function render(){
   </div>`).join("");
  $$(".item",$("items")).forEach((card,index)=>{
   const row=items[index];
-  const [yes,quantity]=card.querySelectorAll("input");
+  const yes=card.querySelector('.sw input[type="checkbox"]');
+  const quantity=card.querySelector('.received-qty input[type="number"]');
+  if(!yes||!quantity)throw new Error("Controles do item não encontrados.");
   const [minus,plus]=card.querySelectorAll(".stepper button");
   const state=card.querySelector(".sw-label");
   row.controls={yes,quantity};
