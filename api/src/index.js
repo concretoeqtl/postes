@@ -362,6 +362,7 @@ async function updateInvoice(env, key, requested, user, receivingData) {
     }
     const currentYear = Number(new Intl.DateTimeFormat("en", { timeZone: "America/Sao_Paulo", year: "numeric" }).format(new Date()));
     if (year < currentYear - 1 || year > currentYear) throw new HttpError(400, "DATA RECEBIMENTO deve estar no ano atual ou no anterior.");
+    receivingFields[0].value = String(day).padStart(2, "0") + "/" + String(month).padStart(2, "0") + "/" + year;
     receivingFields.slice(1).forEach(function(field) {
       if (field.value && !optionLists[field.name].includes(field.value)) {
         throw new HttpError(400, "Valor não permitido para " + field.name + ". Selecione uma opção da aba OPCOES.");
