@@ -1007,7 +1007,6 @@ function animateTouchTo(target,duration=480){
 }
 function deckAnimate(){
  cancelAnimationFrame(DK.raf);
- if(false){DK.p=DK.idx;DK.v=0;deckLayout();return}
  const from=DK.p,to=DK.idx,start=performance.now(),duration=500;
  const settle=now=>{
   const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
