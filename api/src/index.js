@@ -192,10 +192,10 @@ async function readNotesTable(env) {
   return { headers: buildHeaderMap(values[0]), rows: values.slice(1) };
 }
 async function readReceivingOptions(env) {
-  const values = await readValues(env, "'OPCOES'!A:D");
+  const values = await readValues(env, "'OPCOES'!A:Z");
   if (!values.length) throw new HttpError(500, "A aba OPCOES não possui cabeçalhos.");
   const headers = buildHeaderMap(values[0]);
-  const fields = ["CENTRO", "DEPOSITO", "PARCEIRA", "CIDADE"];
+  const fields = ["FORNECEDOR", "CENTRO", "DEPOSITO", "PARCEIRA", "CIDADE"];
   const result = {};
   fields.forEach(function(name) {
     const index = columnIndex(headers, name, false);
