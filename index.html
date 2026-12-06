@@ -795,8 +795,8 @@ function go(v){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&b.dataset.go&&!b.disabled)go(b.dataset.go)});
 function setPending(k){S.pending=k;updateDock(S.view)}
 
-const panels=$("#deck .panel");
-const stepButtons=$("#steps button");
+const panels=$$("#deck .panel");
+const stepButtons=$$("#steps button");
 const DK={p:0,idx:0,v:0,raf:0,drag:null,hinted:false};
 const clampI=i=>Math.max(0,Math.min(2,i));
 function badges(){
