@@ -193,10 +193,10 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
 
 /* AJUSTES PWA E CAMPO DE CHAVE */
 #loginScene{position:relative}
-#installApp{position:fixed;right:18px;bottom:18px;z-index:9999;display:grid;place-items:center;flex:0 0 48px;width:48px;min-width:48px;height:48px;min-height:48px;padding:0;border:1px solid #c6d7e5;border-radius:50%;background:linear-gradient(145deg,#fff,#e8f3fb);color:#1768a8;box-shadow:0 5px 18px #153c5b35}
+#installApp{position:absolute;right:14px;bottom:14px;z-index:5;display:grid;place-items:center;flex:0 0 42px;width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border:1px solid #d8e0e7;border-radius:50%;background:linear-gradient(145deg,#fff,#f1f4f7);color:#8996a3;box-shadow:0 3px 10px #24384a12}
 #installApp .install-glyph{width:21px;height:21px;fill:none;stroke:#8996a3;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .key-hint{display:block;margin:5px 0 0 14px;text-align:left;color:#647d94;font-size:.68rem;font-weight:650;letter-spacing:.035em}
-@media(max-width:600px){#installApp{right:16px;bottom:16px;width:48px;min-width:48px;height:48px;min-height:48px}}
+@media(max-width:600px){#installApp{right:12px;bottom:12px;width:42px;min-width:42px;height:42px;min-height:42px}}
 
 #loginScene[hidden],#work[hidden],#headerHome[hidden],#headerInvoice[hidden],#lookupPanel[hidden],#scanArea[hidden],#result[hidden],#attachment[hidden],#docCamera[hidden],#cornerEditorPanel[hidden],#manual[hidden],#recentPanel[hidden],#save[hidden],#openLatest[hidden],#uploadControls[hidden],#fineAdjustPanel[hidden]{display:none!important}
 
@@ -935,7 +935,7 @@ startAuthSession();
 let deferredInstallPrompt=null;
 const installButton=$('installApp');
 const appAlreadyInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-installButton.hidden=appAlreadyInstalled();
+if(appAlreadyInstalled())installButton.hidden=true;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;if(!appAlreadyInstalled())installButton.hidden=false;});
 window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.hidden=true;});
 installButton.addEventListener('click',async()=>{
