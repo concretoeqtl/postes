@@ -231,8 +231,6 @@ async function searchInvoice(env, key) {
       ANEXOS: String(cellValue(shown, table.headers, "ANEXOS")),
       STATUS: String(cellValue(shown, table.headers, "STATUS", "AGUARDANDO CONFIRMACAO") || "AGUARDANDO CONFIRMACAO"),
       "DATA ENTREGA": String(cellValue(shown, table.headers, "DATA ENTREGA")),
-      CENTRO: String(cellValue(shown, table.headers, "CENTRO")),
-      DEPOSITO: String(cellValue(shown, table.headers, "DEPOSITO")),
       PARCEIRA: String(cellValue(shown, table.headers, "PARCEIRA")),
       CIDADE: String(cellValue(shown, table.headers, "CIDADE"))
     });
@@ -1016,7 +1014,7 @@ export default {
       const user = await authenticateFirebase(env, body.token);
       const id = env.SHEET_GATE.idFromName("recebimento-postes-planilha");
       const gate = env.SHEET_GATE.get(id);
-      let internalBody = { action: body.action, chave: body.chave, itens: body.itens, user: user };
+      let internalBody = { action: body.action, chave: body.chave, itens: body.itens, dadosRecebimento: body.dadosRecebimento, user: user };
       if (body.action === "anexar") {
         const folderResponse = await gate.fetch("https://sheet-gate.internal/oauth/folder");
         if (!folderResponse.ok) throw new HttpError(503, "A pasta ANEXOS ainda não foi vinculada.");
