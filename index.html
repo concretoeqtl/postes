@@ -1,10 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./img/install.png"><link rel="apple-touch-icon" href="./img/install.png">
 <title>Recebimento de Postes</title>
 <style>
 :root{
@@ -411,6 +411,33 @@ body.in-nota .tabbar{display:none}
 @media (max-width:860px){.content{padding:0 14px 40px}.topbar{padding:0 16px}.stage{height:clamp(400px,calc(100dvh - 370px),720px)}.savebar{bottom:12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#reader{width:min(100%,720px)}
+#scanArea header span,.overlay-header span:last-child{width:36px}
+#scanArea footer{text-align:center}
+.document-overlay{align-items:center;gap:12px;padding:0 16px 16px;overflow:auto}
+.document-overlay .overlay-header{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;width:min(100%,720px);padding:16px 0;text-align:center;gap:12px}
+.overlay-header button,.editor-tools button,.editor-confirm button,.capture-controls button,.nudge-controls button,.corner-pick button{display:inline-grid;place-items:center;min-height:36px;min-width:36px;padding:8px;border-radius:10px;background:#262626;color:#fff}
+.editor-tools button.active,.corner-pick button.active{background:#555}
+#docCameraView{width:min(100%,720px);max-height:72dvh;overflow:hidden}
+#docVideo{display:block;width:100%;height:100%;object-fit:contain}
+.editor-frame{position:relative;flex:1;width:min(100%,720px);min-height:230px}
+#editorHost{position:absolute;inset:0;overflow:hidden}
+#editorHost>.scanic-corner-editor{width:100%;height:100%}
+#cropGuide{position:absolute;inset:8%;pointer-events:none;border:1px solid #fff}
+.editor-tools,.nudge-controls,.corner-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.nudge-controls{margin-top:8px}
+.doc-page img{width:100%;height:100%;object-fit:contain}
+.doc-page.pdf-card{display:grid;place-items:center;color:var(--accent)}
+.page-number{position:absolute;bottom:6px;left:8px;background:#fff;color:#333;padding:2px 5px;border-radius:5px}
+.receive-field{position:relative}
+.receive-control{display:flex;align-items:center;gap:5px}
+.receive-arrow{padding:8px;border-radius:8px;background:var(--fill)}
+#contactsList{display:grid;gap:8px}
+#contactsList button{padding:10px;text-align:left;background:var(--fill);border-radius:10px}
+#contactsList button span{margin-right:10px;color:var(--accent)}
+</style>
 </head>
 <body>
 
@@ -448,7 +475,7 @@ body.in-nota .tabbar{display:none}
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
-</defs>
+<symbol id="i-auto" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3m4-4 2.5 2.5L16 9"/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3v14a2 2 0 0 0 2 2h12M3 7h14a2 2 0 0 1 2 2v12"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol></defs>
 </svg>
 
 <!-- ========== LOGIN ========== -->
@@ -456,17 +483,17 @@ body.in-nota .tabbar{display:none}
   <div class="login-card">
     <div class="brand"><div class="mark"><svg class="icon"><use href="#i-pole"/></svg></div><div><b>Recebimento de Postes</b><small>Conferência de notas fiscais</small></div></div>
     <h1 id="loginTitle">Entrar</h1>
-    <p class="sub" id="loginSub">Acesse com seu usuário corporativo.</p>
+    <p class="sub" id="loginSub">Acesse com seu e-mail.</p>
     <div class="seg" role="group" aria-label="Modo">
       <button id="tabIn" aria-pressed="true">Entrar</button><button id="tabUp" aria-pressed="false">Cadastrar</button>
     </div>
     <form id="loginForm" autocomplete="on">
       <label class="field" id="nameField" hidden><span>Nome completo</span><input id="lname" placeholder="Seu nome"></label>
-      <label class="field"><span>E-mail</span><input id="email" type="email" placeholder="nome@empresa.com.br" value="joseir@empresa.com.br" required></label>
-      <label class="field"><span>Senha</span><div class="pw"><input id="pass" type="password" minlength="6" value="123456" required><button type="button" class="icon-btn" id="eye" aria-label="Mostrar senha"><svg class="icon"><use href="#i-eye"/></svg></button></div></label>
+      <label class="field"><span>E-mail</span><input id="email" type="email" placeholder="nome@empresa.com.br" autocomplete="username" required></label>
+      <label class="field"><span>Senha</span><div class="pw"><input id="pass" type="password" minlength="6" autocomplete="current-password" required><button type="button" class="icon-btn" id="eye" aria-label="Mostrar senha"><svg class="icon"><use href="#i-eye"/></svg></button></div></label>
       <button class="btn primary lg" id="loginBtn" type="submit">Entrar</button>
     </form>
-    <p class="foot-note">Protótipo de layout · dados fictícios</p>
+    <button class="btn block" id="installApp" type="button" hidden>Instalar aplicativo</button>
   </div>
 </section>
 
@@ -476,7 +503,7 @@ body.in-nota .tabbar{display:none}
     <div class="topbar" id="topbar">
       <div class="brand sm"><div class="mark"><svg class="icon"><use href="#i-pole"/></svg></div><div><b>Recebimento de Postes</b></div></div>
       <span class="sp"></span>
-      <span class="status-dot"><i></i><span class="hide-s">Sincronizado</span></span>
+      <span class="status-dot"><i></i><span class="hide-s">Conectado</span></span>
       <button class="icon-btn" id="themeBtn" title="Alternar tema" aria-label="Alternar tema"><svg class="icon"><use href="#i-moon"/></svg></button>
       <span class="avatar sm" id="uAvatar" title="Operador">J</span>
       <button class="icon-btn" id="logout2" title="Sair" aria-label="Sair"><svg class="icon"><use href="#i-logout"/></svg></button>
@@ -505,12 +532,12 @@ body.in-nota .tabbar{display:none}
       <section class="vcard" data-view="key" hidden>
         <div class="vhead"><div class="vico"><svg class="icon"><use href="#i-keyboard"/></svg></div><div><h2>Digitar chave de acesso</h2><p>Informe os 44 dígitos da NF-e.</p></div></div>
         <input class="input big" id="key" inputmode="numeric" maxlength="44" placeholder="0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000" aria-label="Chave de acesso" autocomplete="off">
-        <div class="hint"><span id="keyCount">0 / 44</span><button id="demoKey">Usar chave de teste</button></div>
+        <div class="hint"><span id="keyCount">0 / 44</span></div>
         <button class="btn accent lg block" id="find" style="margin-top:14px"><svg class="icon"><use href="#i-search"/></svg>Buscar nota</button>
       </section>
 
       <section class="vcard" data-view="xml" hidden>
-        <div class="vhead"><div class="vico"><svg class="icon"><use href="#i-xml"/></svg></div><div><h2>Importar XML</h2><p>Carrega os itens direto do arquivo da NF-e.</p></div></div>
+        <div class="vhead"><div class="vico"><svg class="icon"><use href="#i-xml"/></svg></div><div><h2>Importar XML</h2><p>Lê a chave de acesso do XML e consulta a nota fiscal.</p></div></div>
         <button class="drop" id="importXml" type="button"><svg class="icon" style="width:34px;height:34px"><use href="#i-upload"/></svg><b>Selecionar arquivo XML</b><small>ou arraste o arquivo para cá</small></button>
         <input type="file" id="xmlFile" accept=".xml,application/xml,text/xml" hidden>
       </section>
@@ -542,12 +569,12 @@ body.in-nota .tabbar{display:none}
               <div class="phead"><h3>Anexos</h3><span class="sp"></span><small id="pgCount">Nenhuma página</small></div>
               <div class="pbody">
                 <div class="attach-actions">
-                  <button class="btn" id="openDocCam"><svg class="icon"><use href="#i-camera"/></svg>Escanear</button>
+                  <button class="btn" id="startDocCamera"><svg class="icon"><use href="#i-camera"/></svg>Escanear</button>
                   <button class="btn" id="importDoc"><svg class="icon"><use href="#i-upload"/></svg>Importar</button>
-                  <button class="btn danger" id="clearPages" hidden><svg class="icon"><use href="#i-trash"/></svg>Limpar</button>
+                  <span id="uploadControls" hidden><button class="btn danger" id="clearPages"><svg class="icon"><use href="#i-trash"/></svg>Limpar</button></span>
                   <input type="file" id="docFile" accept="image/*,application/pdf" hidden>
                 </div>
-                <div class="pages" id="pages"></div>
+                <div class="pages" id="docPages"></div><span class="sr-only" id="attachmentStatus" role="status"></span><p id="docHint" class="sr-only"></p>
               </div>
             </article>
           </div>
@@ -571,6 +598,25 @@ body.in-nota .tabbar{display:none}
       </section>
 
     </main>
+    <div id="scanArea" class="cam" hidden>
+      <header><button id="stop" class="icon-btn" type="button" aria-label="Fechar câmera"><svg class="icon"><use href="#i-back"/></svg></button><b>Escanear nota fiscal</b><span></span></header>
+      <div class="view"><div id="reader"></div></div>
+      <footer>Aponte para o código de barras ou QR Code do DANFE</footer>
+    </div>
+ <div id="docCamera" class="cam document-overlay" hidden><div class="overlay-header"><button id="closeDocCamera" type="button" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><strong>CAPTURAR ANEXO</strong><span></span></div><span id="scannerStatus" class="sr-only"></span><div id="docCameraView"><video id="docVideo" playsinline muted autoplay></video></div><div class="capture-controls"><button id="capturePage" type="button" aria-label="CAPTURAR E AJUSTAR"><svg class="icon"><use href="#i-camera"></use></svg></button></div></div>
+ <div id="cornerEditorPanel" class="cam document-overlay" hidden><div class="overlay-header"><button id="cancelCornerEditor" type="button" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><strong>AJUSTAR ANEXO</strong><span></span></div><div class="editor-frame"><div id="editorHost"></div><div id="cropGuide" hidden></div></div>
+ <div class="editor-tools"><button id="autoCorners" type="button" aria-label="AUTO AJUSTE"><svg class="icon"><use href="#i-auto"></use></svg></button><button id="rotateDoc" type="button" aria-label="GIRAR"><svg class="icon"><use href="#i-rotate"></use></svg></button><button id="toggleCropGuide" type="button" aria-label="RECORTAR"><svg class="icon"><use href="#i-crop"></use></svg></button><button id="toggleFineAdjust" type="button" aria-label="AJUSTE FINO"><svg class="icon"><use href="#i-sliders"></use></svg></button></div>
+ <div id="fineAdjustPanel" hidden><div class="corner-pick"><button data-corner="topLeft" class="active">SUP. ESQ.</button><button data-corner="topRight">SUP. DIR.</button><button data-corner="bottomRight">INF. DIR.</button><button data-corner="bottomLeft">INF. ESQ.</button></div><div class="nudge-controls"><button data-nudge="up">↑</button><button data-nudge="left">←</button><button data-nudge="down">↓</button><button data-nudge="right">→</button><button id="nudgeStep">1 PX</button></div></div>
+ <div class="editor-confirm"><button id="confirmCornerCrop" type="button" aria-label="APLICAR"><svg class="icon"><use href="#i-check"></use></svg></button></div><span id="cornerEditorStatus" class="sr-only"></span></div>
+<div id="notFoundModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="notFoundTitle"><h3 id="notFoundTitle" class="modal-title">NOTA FISCAL NÃO ENCONTRADA</h3><p class="copy">A nota fiscal informada não consta na base de dados.</p><div class="row"><button id="cancelNotFound" type="button" class="btn">CANCELAR</button><button id="startRegularization" type="button" class="btn primary">SOLICITAR REGULARIZAÇÃO</button></div></section></div>
+<div id="regularizationModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="regularizationTitle"><h3 id="regularizationTitle" class="modal-title">SOLICITAR REGULARIZAÇÃO</h3><p class="copy">Informe os dados da nota fiscal para encaminhar ao responsável.</p><form id="regularizationForm"><div class="form-grid">
+<div class="receive-field field full" data-option-field="FORNECEDOR"><label for="regularizationSupplier">FORNECEDOR</label><div class="receive-control"><input id="regularizationSupplier" type="text" autocomplete="off" placeholder="Selecionar fornecedor" required><button type="button" aria-label="OPÇÕES FORNECEDOR" class="receive-arrow">▾</button></div><div class="receive-menu menu" role="listbox" hidden></div></div>
+<label class="receive-field field">NF<input id="regularizationInvoice" type="text" inputmode="numeric" autocomplete="off" placeholder="NÚMERO DA NF" required></label><label class="receive-field field">DATA EMISSÃO<input id="regularizationDate" type="date" required></label>
+<div class="receive-field field" data-option-field="CENTRO"><label for="regularizationCentro">CENTRO</label><div class="receive-control"><input id="regularizationCentro" type="text" autocomplete="off" placeholder="Selecionar" required><button type="button" aria-label="OPÇÕES CENTRO" class="receive-arrow">▾</button></div><div class="receive-menu menu" role="listbox" hidden></div></div>
+<div class="receive-field field" data-option-field="DEPOSITO"><label for="regularizationDeposito">DEPÓSITO</label><div class="receive-control"><input id="regularizationDeposito" type="text" autocomplete="off" placeholder="Selecionar" required><button type="button" aria-label="OPÇÕES DEPÓSITO" class="receive-arrow">▾</button></div><div class="receive-menu menu" role="listbox" hidden></div></div>
+</div><p id="regularizationError" class="err-txt" role="alert"></p><div class="row"><button id="cancelRegularization" type="button" class="btn">CANCELAR</button><button type="submit" class="btn primary">SOLICITAR</button></div></form></section></div>
+<div id="contactsModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="contactsTitle"><h3 id="contactsTitle" class="modal-title">ENVIAR SOLICITAÇÃO</h3><p class="copy">Selecione o responsável para abrir a conversa no WhatsApp.</p><div id="contactsList" class="contact-list"></div><p id="contactsError" class="err-txt" role="alert"></p><div class="row"><button id="cancelContacts" type="button" class="btn">VOLTAR</button></div></section></div>
+
   </div>
 
 </div>
@@ -578,73 +624,121 @@ body.in-nota .tabbar{display:none}
 <div class="toast" id="toast" role="status"></div>
 <div id="layer"></div>
 
-<script>
-(()=>{
-"use strict";
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script type="module">
+import { FIREBASE_CONFIG, APPS_SCRIPT_URL } from "./assets/js/config.js";
 const $=id=>document.getElementById(id);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const ic=n=>`<svg class="icon"><use href="#i-${n}"/></svg>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nf=n=>Number(n).toLocaleString("pt-BR");
 
-/* ---------- Dados de demonstração ---------- */
-const KEYS={a:"35261200000000000000550010000000011000000011",b:"52261200000000000000550010000000421000000421",c:"00000000000000000000000000000000000000000001"};
-const DB={
- [KEYS.a]:{nf:"000123",forn:"Concreart Pré-Moldados Ltda",emissao:"04/12/2026",pedido:"4500128871",items:[
-   {id:1,mat:"PC-11-300",desc:"Poste de concreto circular 11 m / 300 daN",qtd:12},
-   {id:2,mat:"PC-12-600",desc:"Poste de concreto circular 12 m / 600 daN",qtd:8},
-   {id:3,mat:"PD-09-150",desc:"Poste de concreto duplo T 9 m / 150 daN",qtd:20},
-   {id:4,mat:"CR-3M",desc:"Cruzeta de concreto 3 m",qtd:30}]},
- [KEYS.b]:{nf:"000421",forn:"Postes Centro-Oeste S.A.",emissao:"02/12/2026",pedido:"4500127340",items:[
-   {id:1,mat:"PC-14-1000",desc:"Poste de concreto circular 14 m / 1000 daN",qtd:6},
-   {id:2,mat:"PC-11-300",desc:"Poste de concreto circular 11 m / 300 daN",qtd:15}]},
- [KEYS.c]:{nf:"000001",forn:"Fornecedor fictício",emissao:"04/12/2026",pedido:"—",items:[
-   {id:1,mat:"MAT-TESTE-01",desc:"Poste de concreto 11 m",qtd:10},
-   {id:2,mat:"MAT-TESTE-02",desc:"Poste de concreto 12 m",qtd:5},
-   {id:3,mat:"MAT-TESTE-03",desc:"Poste de concreto 14 m",qtd:8}]}
+let auth,A,items=[],loaded='',scanner=null,scanHandled=false,busy=false,receivingOptions={};
+const S={view:null,pending:null};
+const status=text=>{if(text)toast(text,"alert");else $("toast").classList.remove("show")};
+const element=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
+const themeKey="recebimento-postes-theme";
+function applyTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ $("themeBtn").innerHTML=ic(theme==="dark"?"sun":"moon");
+ document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#111113":"#f5f5f7";
+}
+applyTheme(localStorage.getItem(themeKey)==="dark"?"dark":"light");
+$("themeBtn").onclick=()=>{
+ const theme=document.documentElement.dataset.theme==="dark"?"light":"dark";
+ localStorage.setItem(themeKey,theme);
+ applyTheme(theme);
 };
-const OPTIONS={
- CENTRO:["GO01 · Goiânia","GO02 · Anápolis","TO01 · Palmas","MA01 · São Luís"],
- DEPOSITO:["0001 · Principal","0002 · Obras","0003 · Reserva"],
- PARCEIRA:["Alfa Construções","Beta Engenharia","Delta Redes Elétricas","Ômega Serviços"],
- CIDADE:["Goiânia","Anápolis","Aparecida de Goiânia","Palmas","São Luís"],
- FORNECEDOR:["Concreart Pré-Moldados Ltda","Postes Centro-Oeste S.A.","Fornecedor fictício"]
-};
-const CONTACTS=[{nome:"JOSEIR",tel:"62996201030"},{nome:"CLEBER",tel:"62995050717"}];
-
-/* ---------- Estado ---------- */
-const S={user:"Joseir",view:"conferir",key:null,note:null,items:[],recv:{},pages:[],history:[],mode:"in",
- saved:{}};
-try{const h=JSON.parse(localStorage.getItem("pp-proto-hist")||"null");if(h)S.history=h}catch{}
-if(!S.history.length)S.history=[
- {key:KEYS.b,nf:"000421",forn:"Postes Centro-Oeste S.A.",items:2,emissao:"02/12/2026",status:"Recebido",at:Date.now()-86400000},
- {key:KEYS.a,nf:"000123",forn:"Concreart Pré-Moldados Ltda",items:4,emissao:"04/12/2026",status:"Aguardando",at:Date.now()-3600000*3}
-];
-const persist=()=>{try{localStorage.setItem("pp-proto-hist",JSON.stringify(S.history))}catch{}};
-try{const t=localStorage.getItem("pp-proto-theme");if(t)document.documentElement.dataset.theme=t}catch{}
-
-/* ---------- Utilidades ---------- */
 let toastT;
 function toast(msg,icon="check"){const t=$("toast");t.innerHTML=ic(icon)+esc(msg);t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2800)}
-const fmtAgo=ts=>{const m=Math.round((Date.now()-ts)/60000);if(m<1)return"agora";if(m<60)return m+" min";const h=Math.round(m/60);if(h<24)return h+" h";return Math.round(h/24)+" d"};
-const pill=s=>`<span class="pill ${s==="Recebido"?"ok":s==="Parcial"?"warn":s==="Aguardando"?"":"err"}">${s}</span>`;
-
-/* ---------- Login ---------- */
 function setMode(m){S.mode=m;const up=m==="up";$("tabIn").setAttribute("aria-pressed",!up);$("tabUp").setAttribute("aria-pressed",up);
  $("nameField").hidden=!up;$("loginTitle").textContent=up?"Criar conta":"Entrar";$("loginBtn").textContent=up?"Cadastrar":"Entrar";
- $("loginSub").textContent=up?"Solicite seu acesso de operador.":"Acesse com seu usuário corporativo."}
+ $("loginSub").textContent=up?"Confirme seu e-mail para acessar o aplicativo.":"Acesse com seu e-mail."}
 $("tabIn").onclick=()=>setMode("in");$("tabUp").onclick=()=>setMode("up");
 $("eye").onclick=()=>{const p=$("pass");p.type=p.type==="password"?"text":"password"};
-$("loginForm").onsubmit=e=>{e.preventDefault();
- if(S.mode==="up"){toast("Cadastro enviado para aprovação","check");setMode("in");return}
- const n=($("email").value.split("@")[0]||"Operador");S.user=n.charAt(0).toUpperCase()+n.slice(1);
- $("login").hidden=true;$("app").hidden=false;$("uAvatar").textContent=S.user[0];S.view=null;go("scan")};
-function logout(){$("app").hidden=true;$("login").hidden=false;closeLayer()}
-$("logout2").onclick=logout;
-$("themeBtn").onclick=()=>{const d=document.documentElement,n=d.dataset.theme==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("pp-proto-theme",n)}catch{}
- $("themeBtn").innerHTML=ic(n==="dark"?"sun":"moon")};
+async function connect(){
+ if(auth)return;
+ if(!FIREBASE_CONFIG.apiKey||!FIREBASE_CONFIG.projectId)throw Error('firebase-config');
+ const base='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
+ const [sdk,a]=await Promise.all(['app','auth'].map(n=>import(base+n+'.js')));
+ const app=sdk.getApps().length?sdk.getApp():sdk.initializeApp(FIREBASE_CONFIG);
+ A=a;auth=a.getAuth(app);
+ await A.setPersistence(auth,A.browserLocalPersistence);
+}
+async function apiRequest(payload){
+ if(!APPS_SCRIPT_URL)throw Error('A API ainda não foi publicada.');
+ const user=auth&&auth.currentUser;
+ if(!user||!user.emailVerified)throw Error('Entre com um e-mail confirmado.');
+ const token=await user.getIdToken();
+ const response=await fetch(APPS_SCRIPT_URL,{
+  method:'POST',
+  redirect:'follow',
+  headers:{'Content-Type':'text/plain;charset=utf-8'},
+  body:JSON.stringify({...payload,token})
+ });
+ const result=await response.json().catch(()=>({ok:false,error:'A API retornou uma resposta inválida.'}));
+ if(!response.ok||!result.ok){
+  const detail=result.error||'Falha na comunicação com o serviço.';
+  throw Error(detail+' (HTTP '+response.status+')');
+ }
+ return result.data;
+}
 
-/* ---------- Navegação (dock + transições 3D) ---------- */
+async function showUser(user){
+ if(!user?.emailVerified){
+  await stopCamera();
+  clearNote();
+  S.view=null;
+  ["notFoundModal","regularizationModal","contactsModal"].forEach(id=>$(id).hidden=true);
+  $("app").hidden=true;
+  $("login").hidden=false;
+  return;
+ }
+ $("login").hidden=true;
+ $("app").hidden=false;
+ const name=user.displayName||user.email||"Operador";
+ $("uAvatar").textContent=name[0].toUpperCase();
+ $("uAvatar").title=name;
+ go("scan");
+}
+let submitting=false;
+$("loginForm").onsubmit=async event=>{
+ event.preventDefault();
+ if(submitting)return;
+ submitting=true;
+ $("loginBtn").disabled=true;
+ try{
+  await connect();
+  const email=$("email").value.trim(),password=$("pass").value;
+  if(S.mode==="up"){
+   const {user}=await A.createUserWithEmailAndPassword(auth,email,password);
+   try{
+    const displayName=$("lname").value.trim();
+    if(displayName)await A.updateProfile(user,{displayName});
+    await A.sendEmailVerification(user);
+   }finally{
+    await A.signOut(auth);
+   }
+   setMode("in");
+   toast("Confirme o link enviado ao seu e-mail e depois entre.");
+  }else{
+   const {user}=await A.signInWithEmailAndPassword(auth,email,password);
+   if(!user.emailVerified){
+    await A.signOut(auth);
+    status("Confirme o endereço pelo link enviado ao seu e-mail.");
+   }
+  }
+ }catch{
+  status("Não foi possível concluir. Confira os dados e a conexão.");
+ }finally{
+  submitting=false;
+  $("pass").value="";
+  $("loginBtn").disabled=false;
+ }
+};
+$("logout2").onclick=async()=>{
+ try{await A.signOut(auth);status("");}catch{status("Não foi possível sair. Tente novamente.");}
+};
 const ORDER=["key","xml","scan","historico","nota","contatos"];
 const LABEL={key:"Digitar chave",xml:"Importar XML",scan:"Escanear nota",historico:"Histórico",nota:"Nota pendente",contatos:"Contatos"};
 const viewEl=v=>document.querySelector('[data-view="'+v+'"]');
@@ -653,7 +747,7 @@ const P3="perspective(1100px)";
 function updateDock(v){
  $$(".dk").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
  const pb=$("pendBtn");pb.disabled=!S.pending;pb.querySelector(".dot").hidden=!(S.pending&&v!=="nota");
- pb.title=S.pending&&S.note?"NF "+S.note.nf+" pendente de confirmação":"Nota pendente de confirmação"}
+ pb.title=S.pending&&items.length?"NF "+items[0].NF+" pendente de confirmação":"Nota pendente de confirmação"}
 function dockTip(t){const e=$("dockTip");e.textContent=t;e.classList.add("show");clearTimeout(tipT);tipT=setTimeout(()=>e.classList.remove("show"),1200)}
 function prepare(v){
  if(v==="historico")renderHist();if(v==="contatos")renderContacts();
@@ -661,6 +755,8 @@ function prepare(v){
 function go(v){
  if(v==="nota"&&!S.pending){toast("Nenhuma nota pendente","alert");return}
  if(v===S.view)return;
+ if(v!=="scan")stopCamera();
+ if(v!=="nota"&&docStream)closeDocumentCamera();
  if(completePrev)completePrev();
  const prev=S.view,el=viewEl(v);
  const old=$$("[data-view]").find(x=>!x.hidden);
@@ -689,179 +785,21 @@ function go(v){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&b.dataset.go&&!b.disabled)go(b.dataset.go)});
 function setPending(k){S.pending=k;updateDock(S.view)}
 
-/* ---------- Histórico ---------- */
-function renderHist(){const q=$("hSearch").value.trim().toLowerCase();
- const l=S.history.filter(h=>!q||(h.nf+" "+h.forn).toLowerCase().includes(q)).sort((a,b)=>b.at-a.at);
- $("histList").innerHTML=l.length?l.map(h=>`<button class="hrow" data-key="${h.key}"><span class="hi">${ic("file")}</span><span class="hm"><b>NF ${esc(h.nf)}</b><small>${esc(h.forn)} · ${String(h.items).padStart(2,"0")} ${h.items>1?"itens":"item"}</small></span><span class="hr">${pill(h.status)}<small>há ${fmtAgo(h.at)}</small></span></button>`).join(""):`<div class="empty">${ic("file")}<div>Nenhuma nota no histórico.</div></div>`}
-$("hSearch").oninput=renderHist;
-$("clearHist").onclick=()=>{if(!S.history.length)return;confirmSheet("Limpar histórico?","As consultas deste dispositivo serão removidas. Esta ação não altera as notas.","Limpar",()=>{S.history=[];persist();renderHist();toast("Histórico limpo")},true)};
-
-/* ---------- Contatos ---------- */
-function renderContacts(){$("contactsPage").innerHTML=CONTACTS.map(c=>`<div class="contact"><div class="avatar">${c.nome[0]}</div><div><b>${c.nome}</b><small>${fmtTel(c.tel)}</small></div><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}">${ic("whats")}WhatsApp</a></div>`).join("")}
-const fmtTel=t=>t.replace(/(\d{2})(\d{5})(\d{4})/,"($1) $2-$3");
-
-/* ---------- Conferir: busca ---------- */
-$("key").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,44);$("keyCount").textContent=e.target.value.length+" / 44"};
-$("demoKey").onclick=()=>{$("key").value=KEYS.a;$("key").dispatchEvent(new Event("input"))};
-$("find").onclick=()=>search($("key").value.trim());
-$("key").onkeydown=e=>{if(e.key==="Enter")search($("key").value.trim())};
-function search(k){if(!/^\d{44}$/.test(k)){toast("Informe uma chave de 44 dígitos","alert");$("key").focus();return}openKey(k)}
-function openKey(k){const n=DB[k];if(!n){notFound(k);return}
- S.key=k;S.note=n;
- const saved=S.saved[k];
- S.items=n.items.map(i=>({...i,rec:saved?saved[i.id].rec:false,q:saved?saved[i.id].q:i.qtd}));
- S.recv=saved?{...saved._recv}:{data:todayISO(),CENTRO:"",DEPOSITO:"",PARCEIRA:"",CIDADE:""};
- S.pages=saved?[...saved._pages]:[];
- S.pending=k;
- const st=saved?"Recebido":"Aguardando";
- S.history=S.history.filter(h=>h.key!==k);S.history.unshift({key:k,nf:n.nf,forn:n.forn,items:n.items.length,emissao:n.emissao,status:st,at:Date.now()});persist();
- renderInvoice();updateDock(S.view);go("nota")}
-const todayISO=()=>new Date().toISOString().slice(0,10);
-
-/* ---------- Scanner (simulado) ---------- */
-const layer=$("layer");
-function closeLayer(){layer.innerHTML=""}
-$("openScan").onclick=()=>{
- layer.innerHTML=`<div class="cam"><header><button class="icon-btn" id="cx" aria-label="Fechar">${ic("back")}</button><b>Escanear nota fiscal</b><span style="width:36px"></span></header>
- <div class="view"><div class="frame"><b></b><b></b><b></b><b></b><div class="line"></div></div><div class="tip">Aponte para o código de barras ou QR Code do DANFE</div></div>
- <footer><button class="btn" id="simA">Simular leitura · NF 000123</button><button class="btn" id="simB">NF 000421</button><button class="btn" id="simN">Nota inexistente</button></footer></div>`;
- $("cx").onclick=closeLayer;
- const hit=k=>{closeLayer();toast("Código lido com sucesso");openKey(k)};
- $("simA").onclick=()=>hit(KEYS.a);$("simB").onclick=()=>hit(KEYS.b);
- $("simN").onclick=()=>{closeLayer();$("key").value="99999999999999999999999999999999999999999999";openKey("99999999999999999999999999999999999999999999")}};
-
-/* ---------- XML ---------- */
-$("importXml").onclick=()=>$("xmlFile").click();
-(function(){const d=$("importXml");["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
- ["dragleave","drop"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.remove("over")}));
- d.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);$("xmlFile").files=dt.files;$("xmlFile").dispatchEvent(new Event("change"))}})})();
-$("xmlFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
- try{const xml=new DOMParser().parseFromString(await f.text(),"application/xml");
-  if(xml.querySelector("parsererror"))throw 0;
-  const g=(r,t)=>(r.getElementsByTagName(t)[0]||{}).textContent||"";
-  const inf=xml.getElementsByTagName("infNFe")[0];if(!inf)throw 0;
-  const key=(inf.getAttribute("Id")||"").replace(/\D/g,"")||("9".repeat(43)+"1");
-  const dets=[...xml.getElementsByTagName("det")];if(!dets.length)throw 0;
-  const em=g(xml,"dhEmi")||g(xml,"dEmi");const d=em?new Date(em):null;
-  DB[key]={nf:g(xml,"nNF")||"—",forn:g(xml.getElementsByTagName("emit")[0]||xml,"xNome")||"Fornecedor",emissao:d&&!isNaN(d)?d.toLocaleDateString("pt-BR"):"—",pedido:g(xml,"xPed")||"—",
-   items:dets.map((x,i)=>({id:i+1,mat:g(x,"cProd")||"ITEM-"+(i+1),desc:g(x,"xProd")||"",qtd:Math.round(parseFloat(g(x,"qCom"))||1)}))};
-  toast("XML importado · "+DB[key].items.length+" itens");openKey(key)}
- catch{toast("Não foi possível ler este XML","alert")}};
-
-/* ---------- Nota não encontrada → regularização → WhatsApp ---------- */
-function sheet(html){layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
- $("scrim").addEventListener("mousedown",e=>{if(e.target.id==="scrim")closeLayer()})}
-function confirmSheet(t,c,ok,fn,danger){sheet(`<h3>${t}</h3><p class="copy">${c}</p><div class="row"><button class="btn" id="sc">Cancelar</button><button class="btn ${danger?"danger":"primary"}" id="sk">${ok}</button></div>`);
- $("sc").onclick=closeLayer;$("sk").onclick=()=>{closeLayer();fn()}}
-function notFound(k){sheet(`<div class="ic-top">${ic("alert")}</div><h3>Nota fiscal não encontrada</h3><p class="copy">A nota informada não consta na base de dados. Você pode solicitar a regularização ao responsável.</p>
- <div class="row"><button class="btn" id="nc">Cancelar</button><button class="btn primary" id="nr">Solicitar regularização</button></div>`);
- $("nc").onclick=closeLayer;$("nr").onclick=()=>regularize(k)}
-function regularize(k){
- sheet(`<h3>Solicitar regularização</h3><p class="copy">Informe os dados da nota para encaminhar ao responsável.</p>
-  <form id="rf"><div class="form-grid"><div class="full" id="rfF"></div>
-  <label class="field"><span>NF</span><input id="rnf" inputmode="numeric" placeholder="Número da NF" required></label>
-  <label class="field"><span>Data de emissão</span><input id="rdt" type="date" value="${todayISO()}" required></label>
-  <div id="rfC"></div><div id="rfD"></div></div><p class="err-txt" id="rerr" role="alert"></p>
-  <div class="row"><button type="button" class="btn" id="rc">Cancelar</button><button class="btn primary" type="submit">Solicitar</button></div></form>`);
- const mk=(host,label,opt,ph)=>{const w=$(host);w.className=(w.className||"");w.innerHTML=comboHTML(label,opt,ph);initCombo(w.querySelector(".combo"),opt)};
- mk("rfF","Fornecedor","FORNECEDOR","Selecionar fornecedor");mk("rfC","Centro","CENTRO","Selecionar");mk("rfD","Depósito","DEPOSITO","Selecionar");
- $("rc").onclick=closeLayer;
- $("rf").onsubmit=e=>{e.preventDefault();const v=[...$("rf").querySelectorAll(".combo input")].map(i=>i.value.trim());
-  if(v.some(x=>!x)){$("rerr").textContent="Preencha fornecedor, centro e depósito.";return}
-  const body=`Solicitação de regularização de NF\nFornecedor: ${v[0]}\nNF: ${$("rnf").value}\nEmissão: ${$("rdt").value.split("-").reverse().join("/")}\nCentro: ${v[1]}\nDepósito: ${v[2]}\nChave: ${k}`;
-  contactPicker(body)}}
-function contactPicker(text){
- sheet(`<h3>Enviar solicitação</h3><p class="copy">Selecione o responsável para abrir a conversa no WhatsApp.</p>
-  ${CONTACTS.map(c=>`<div class="contact"><div class="avatar">${c.nome[0]}</div><div><b>${c.nome}</b><small>${fmtTel(c.tel)}</small></div><a class="btn accent" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent(text)}">${ic("whats")}Enviar</a></div>`).join("")}
-  <div class="row"><button class="btn" id="cb">Voltar</button></div>`);$("cb").onclick=closeLayer}
-
-/* ---------- Combobox ---------- */
-function comboHTML(label,opt,ph,val=""){return`<div class="field"><span>${label}</span><div class="combo" data-opt="${opt}"><input class="input" autocomplete="off" placeholder="${ph||"Selecionar"}" value="${esc(val)}" aria-label="${label}"><button type="button" class="arrow" aria-label="Opções">${ic("down")}</button><div class="menu" hidden></div></div></div>`}
-function initCombo(c,opt,onPick){const inp=c.querySelector("input"),menu=c.querySelector(".menu"),arr=c.querySelector(".arrow");
- const show=all=>{const q=all?"":inp.value.toLowerCase();const l=OPTIONS[opt].filter(o=>o.toLowerCase().includes(q));
-  menu.innerHTML=l.length?l.map(o=>`<button type="button">${esc(o)}</button>`).join(""):`<p>Nenhuma opção</p>`;menu.hidden=false};
- inp.onfocus=()=>show(true);inp.oninput=()=>{show(false);onPick&&onPick(inp.value)};
- arr.onclick=()=>menu.hidden?(inp.focus(),show(true)):menu.hidden=true;
- menu.onmousedown=e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();inp.value=b.textContent;menu.hidden=true;onPick&&onPick(inp.value)};
- inp.onblur=()=>setTimeout(()=>menu.hidden=true,120)}
-
-/* ---------- Conferência ---------- */
-function renderInvoice(){const n=S.note;
- $("invMeta").innerHTML=[["Nota fiscal",n.nf],["Fornecedor",n.forn],["Emissão",n.emissao],["Pedido",n.pedido]].map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("");
- $("items").innerHTML=S.items.map((x,i)=>`<div class="item" data-i="${i}">
-  <div class="thumb"><svg class="icon"><use href="#i-pole"/></svg><span class="q">${x.qtd}</span></div>
-  <div class="info"><b>${esc(x.mat)}</b><span>${esc(x.desc)}</span></div>
-  <div class="sw"><span class="sw-label ${x.rec?"on":""}">${x.rec?"Recebido":"Receber"}</span><label class="toggle"><input type="checkbox" role="switch" ${x.rec?"checked":""} aria-label="Recebido ${esc(x.mat)}"><i></i></label></div>
-  <div><span class="qty-cap">Qtd recebida</span><div class="stepper ${x.rec?"":"off"}"><button type="button" data-d="-1" aria-label="Diminuir">${ic("minus")}</button><input type="number" min="1" max="${x.qtd}" value="${x.q}" aria-label="Quantidade recebida"><button type="button" data-d="1" aria-label="Aumentar">${ic("plus")}</button></div></div>
- </div>`).join("");
- $$(".item",$("items")).forEach(el=>{const x=S.items[+el.dataset.i],cb=el.querySelector("input[type=checkbox]"),num=el.querySelector("input[type=number]"),st=el.querySelector(".stepper"),lb=el.querySelector(".sw-label");
-  const sync=()=>{lb.textContent=x.rec?"Recebido":"Receber";lb.classList.toggle("on",x.rec);st.classList.toggle("off",!x.rec);num.value=x.q;summary()};
-  cb.onchange=()=>{x.rec=cb.checked;if(x.rec&&!x.q)x.q=x.qtd;sync();$("confirmAll").checked=S.items.every(i=>i.rec)};
-  num.oninput=()=>{x.q=clamp(parseInt(num.value)||0,x);summary()};num.onblur=()=>{x.q=Math.max(1,clamp(parseInt(num.value)||1,x));num.value=x.q;summary()};
-  el.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{x.q=Math.max(1,clamp((+x.q||0)+ +b.dataset.d,x));num.value=x.q;summary()})});
- $("confirmAll").checked=S.items.every(i=>i.rec);
- // formulário
- const f=$("recvForm");f.innerHTML=`<label class="field full"><span>Data do recebimento</span><input type="date" id="rdata" value="${S.recv.data}" max="${todayISO()}"></label>
-  <div>${comboHTML("Centro","CENTRO","Selecionar ou digitar",S.recv.CENTRO)}</div><div>${comboHTML("Depósito","DEPOSITO","Selecionar ou digitar",S.recv.DEPOSITO)}</div>
-  <div>${comboHTML("Parceira","PARCEIRA","Selecionar ou digitar",S.recv.PARCEIRA)}</div><div>${comboHTML("Cidade","CIDADE","Selecionar ou digitar",S.recv.CIDADE)}</div>`;
- $("rdata").onchange=e=>S.recv.data=e.target.value;
- $$(".combo",f).forEach(c=>initCombo(c,c.dataset.opt,v=>{S.recv[c.dataset.opt]=v;badges()}));
- renderPages();summary()}
-const clamp=(v,x)=>Math.min(x.qtd,Math.max(0,v));
-$("confirmAll").onchange=e=>{S.items.forEach(x=>{x.rec=e.target.checked;if(x.rec&&!x.q)x.q=x.qtd});renderInvoice();$("confirmAll").checked=e.target.checked};
-function summary(){const r=S.items.filter(i=>i.rec),tq=S.items.reduce((a,b)=>a+b.qtd,0),rq=r.reduce((a,b)=>a+b.q,0),pct=Math.round(r.length/S.items.length*100);
- $("invProg").innerHTML=`<small><span>Conferência</span><b>${r.length}/${S.items.length} itens</b></small><div class="bar-track"><div class="bar-fill ${pct===100?"done":""}" style="width:${pct}%"></div></div><small style="margin:6px 0 0"><span>${nf(rq)} de ${nf(tq)} un.</span><b>${pct}%</b></small>`;
- $("saveTxt").innerHTML=r.length?`<b>${r.length}</b> ${r.length>1?"itens marcados":"item marcado"} · <b>${nf(rq)}</b> unidades`:"Marque os itens recebidos para confirmar.";
- $("save").disabled=!r.length;badges()}
-$("save").onclick=()=>{
- const miss=["CENTRO","DEPOSITO"].filter(k=>!S.recv[k]);
- if(miss.length){toast("Informe centro e depósito do recebimento","alert");return}
- if(!S.recv.data){toast("Informe a data do recebimento","alert");return}
- const all=S.items.every(i=>i.rec&&i.q===i.qtd);
- const run=()=>{S.saved[S.key]=Object.assign({_recv:{...S.recv},_pages:[...S.pages]},Object.fromEntries(S.items.map(i=>[i.id,{rec:i.rec,q:i.q}])));
-  const st=S.items.every(i=>i.rec)?"Recebido":"Parcial";const h=S.history.find(h=>h.key===S.key);if(h){h.status=st;h.at=Date.now()}persist();
-  toast("Recebimento confirmado · NF "+S.note.nf);S.pending=null;go("scan")};
- if(!S.pages.length)confirmSheet("Confirmar sem anexo?","Nenhum PDF ou foto da nota foi anexado. Deseja confirmar mesmo assim?","Confirmar",run);
- else if(!all)confirmSheet("Recebimento parcial","Há itens não marcados ou com quantidade menor que a da nota. Confirmar assim mesmo?","Confirmar",run);
- else run()};
-
-/* ---------- Anexos ---------- */
-function renderPages(){const p=S.pages;badges();$("pgCount").textContent=p.length?p.length+(p.length>1?" páginas":" página"):"Nenhuma página";$("clearPages").hidden=!p.length;
- $("pages").innerHTML=p.map((x,i)=>`<div class="pg"><i class="m"></i><i></i><i class="s"></i><i class="m"></i><i class="s"></i><span class="stamp"></span><em>${x.name?esc(x.name.slice(0,14)):"Pág. "+(i+1)}</em><button data-rm="${i}" aria-label="Remover página">×</button></div>`).join("")}
-$("pages").onclick=e=>{const b=e.target.closest("[data-rm]");if(b){S.pages.splice(+b.dataset.rm,1);renderPages()}};
-$("clearPages").onclick=()=>{S.pages=[];renderPages()};
-$("importDoc").onclick=()=>$("docFile").click();
-$("docFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f){S.pages.push({name:f.name});renderPages();toast("Anexo adicionado")}};
-$("openDocCam").onclick=()=>{
- layer.innerHTML=`<div class="cam"><header><button class="icon-btn" id="cx" aria-label="Voltar">${ic("back")}</button><b>Capturar anexo</b><span style="width:36px"></span></header>
- <div class="view"><div class="paper-demo"><i class="m"></i><i></i><i class="s"></i><i class="m"></i><i></i><i class="s"></i><i class="m"></i><span class="stamp"></span></div><div class="tip">Posicione o documento dentro da tela</div></div>
- <footer><button class="shutter" id="shot" aria-label="Capturar"><i></i></button></footer></div>`;
- $("cx").onclick=closeLayer;$("shot").onclick=editor};
-function editor(){
- let C=[[.1,.08],[.9,.1],[.92,.92],[.08,.9]],rot=0;
- layer.innerHTML=`<div class="cam"><header><button class="icon-btn" id="cx" aria-label="Voltar">${ic("back")}</button><b>Ajustar anexo</b><span style="width:36px"></span></header>
- <div class="view"><div class="editor" id="ed"><div class="paper-demo" id="pp"><i class="m"></i><i></i><i class="s"></i><i class="m"></i><i></i><i class="s"></i><i class="m"></i><span class="stamp"></span></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="sv"></svg></div></div>
- <div class="tools"><button class="btn" id="auto">${ic("wand")}Auto ajuste</button><button class="btn" id="rot">${ic("rotate")}Girar</button><button class="btn primary" id="ok">${ic("check")}Aplicar</button></div></div>`;
- const sv=$("sv"),ed=$("ed");
- const draw=()=>{sv.innerHTML=`<polygon points="${C.map(p=>p[0]*100+","+p[1]*100).join(" ")}"/>`+C.map((p,i)=>`<circle data-i="${i}" cx="${p[0]*100}" cy="${p[1]*100}" r="3.2" vector-effect="non-scaling-stroke"/>`).join("")};draw();
- let drag=null;sv.onpointerdown=e=>{const c=e.target.closest("circle");if(c){drag=+c.dataset.i;sv.setPointerCapture(e.pointerId)}};
- sv.onpointermove=e=>{if(drag===null)return;const r=ed.getBoundingClientRect();C[drag]=[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))];draw()};
- sv.onpointerup=()=>drag=null;
- $("auto").onclick=()=>{C=[[.1,.1],[.9,.1],[.9,.9],[.1,.9]];draw();toast("Bordas ajustadas","check")};
- $("rot").onclick=()=>{rot=(rot+90)%360;$("pp").style.transform=`rotate(${rot}deg)`};
- $("cx").onclick=closeLayer;
- $("ok").onclick=()=>{closeLayer();S.pages.push({});renderPages();toast("Página adicionada ao anexo")}}
-
-
-/* ---------- Carrossel 3D ---------- */
 const DK={p:0,idx:0,v:0,raf:0,drag:null,hinted:false};
 const clampI=i=>Math.max(0,Math.min(2,i));
 function badges(){
- const r=S.items.filter(i=>i.rec).length,okR=S.recv.CENTRO&&S.recv.DEPOSITO;
- const set=(id,t,ok)=>{const e=$(id);if(!e)return;e.textContent=t;e.classList.toggle("ok",!!ok)};
- set("bd0",r+"/"+S.items.length,r===S.items.length&&r>0);
- set("bd1",okR?"✓":"•",okR);
- set("bd2",String(S.pages.length),S.pages.length>0)}
+ const r=items.filter(item=>item.controls?.yes.checked).length;
+ const ready=$("receiveCentro")?.value&&$("receiveDeposito")?.value;
+ const count=documentPages.length+Number(Boolean(documentPdfFile||items.some(row=>row.ANEXOS)));
+ for(const [id,text,ok] of [
+  ["bd0",r+"/"+items.length,r===items.length&&r>0],
+  ["bd1",ready?"✓":"•",Boolean(ready)],
+  ["bd2",String(count),count>0]
+ ]){
+  $(id).textContent=text;
+  $(id).classList.toggle("ok",ok);
+ }
+}
 function deckLayout(){
  const panels=$$(".panel");const near=Math.round(Math.max(0,Math.min(2,DK.p)));
  panels.forEach((el,i)=>{
@@ -905,19 +843,746 @@ function deckEnter(){DK.idx=0;DK.p=-1.25;DK.v=0;DK.hinted=false;$("swipeHint").s
   const p=e.target.closest(".panel");if(p&&+p.dataset.i!==DK.idx){e.stopPropagation();e.preventDefault();goPanel(+p.dataset.i)}},true);
  $("prevP").onclick=()=>goPanel(DK.idx-1);$("nextP").onclick=()=>goPanel(DK.idx+1);
  $$("#steps button").forEach(b=>b.onclick=()=>goPanel(+b.dataset.step));
- addEventListener("keydown",e=>{if(S.view!=="nota"||layer.innerHTML||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ addEventListener("keydown",e=>{if(S.view!=="nota"||!$("scanArea").hidden||!$("regularizationModal").hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(e.key==="ArrowRight")goPanel(DK.idx+1);if(e.key==="ArrowLeft")goPanel(DK.idx-1)});
  addEventListener("resize",()=>{if(S.view==="nota")deckLayout()});
 })();
 
-/* Esc fecha camadas */
-addEventListener("keydown",e=>{if(e.key==="Escape")closeLayer()});
+function readRecentNotes(){try{return JSON.parse(localStorage.getItem('postes-recentes-v1')||'[]')}catch{return []}}
+const historyKey="postes-recentes-v1";
+function rememberRecentNote(key,rows){
+ const first=rows[0];
+ const list=readRecentNotes().filter(note=>note.key!==key);
+ const received=rows.filter(row=>row.RECEBIDO===true).length;
+ const status=rows.every(row=>row.RECEBIDO===true&&Number(row["QTD RECEBIDA"])>=Number(row["QTD NF"]))
+  ?"Recebido":received?"Parcial":"Aguardando";
+ list.unshift({key,nf:first.NF||"Nota fiscal",supplier:first.FORNECEDOR||"Fornecedor",items:rows.length,status,at:Date.now()});
+ try{localStorage.setItem(historyKey,JSON.stringify(list.slice(0,30)));}catch{}
+}
+function renderHist(){
+ const query=$("hSearch").value.trim().toLocaleLowerCase("pt-BR");
+ const list=readRecentNotes().filter(note=>String(note.nf+" "+note.supplier).toLocaleLowerCase("pt-BR").includes(query));
+ $("clearHist").disabled=!readRecentNotes().length;
+ $("histList").innerHTML=list.length?list.map(note=>`
+  <button class="hrow" data-key="${esc(note.key)}"><span class="hi">${ic("file")}</span>
+  <span class="hm"><b>NF ${esc(note.nf)}</b><small>${esc(note.supplier)} · ${esc(note.items)} itens</small></span>
+  <span class="hr"><span class="pill ${note.status==="Recebido"?"ok":note.status==="Parcial"?"warn":""}">${esc(note.status||"Consultada")}</span></span></button>`).join("")
+  :`<div class="empty">${ic("file")}<div>Nenhuma nota no histórico.</div></div>`;
+}
+$("hSearch").oninput=renderHist;
+$("histList").onclick=event=>{
+ const button=event.target.closest("[data-key]");
+ if(button){setKey(button.dataset.key);search();}
+};
+$("clearHist").onclick=()=>{
+ if(!confirm("Limpar as consultas deste dispositivo?"))return;
+ localStorage.removeItem(historyKey);
+ renderHist();
+ toast("Histórico limpo.");
+};
+async function importInvoiceXml(file){
+ if(!file)return;
+ status('LENDO XML DA NOTA FISCAL…');
+ try{
+  if(!file.name.toLowerCase().endsWith('.xml')&&file.type!=='application/xml'&&file.type!=='text/xml')throw Error('Selecione um arquivo XML de NF-e.');
+  if(file.size>10*1024*1024)throw Error('O arquivo XML ultrapassa o limite de 10 MB.');
+  const source=await file.text();
+  const xml=new DOMParser().parseFromString(source,'application/xml');
+  if(xml.querySelector('parsererror'))throw Error('O arquivo XML está inválido ou corrompido.');
+  const info=xml.getElementsByTagNameNS('*','infNFe')[0]||xml.getElementsByTagName('infNFe')[0];
+  const id=info?.getAttribute('Id')||'';
+  const match=id.match(/^NFe(\d{44})$/);
+  if(!match)throw Error('Não foi possível localizar uma chave de acesso válida na tag infNFe.');
+  setKey(match[1]);
+  status('CHAVE DE ACESSO IDENTIFICADA. CONSULTANDO PLANILHA…');
+  await search();
+ }catch(error){
+  status(error.message||'Não foi possível ler o XML da nota fiscal.');
+ }finally{
+  $('xmlFile').value='';
+ }
+}
 
-/* inicial */
-setMode("in");
-})();
+$("importXml").onclick=()=>$("xmlFile").click();
+$("xmlFile").onchange=event=>importInvoiceXml(event.target.files?.[0]);
+const drop=$("importXml");
+for(const event of ["dragenter","dragover","dragleave","drop"]){
+ drop.addEventListener(event,e=>{e.preventDefault();drop.classList.toggle("over",event==="dragenter"||event==="dragover");});
+}
+drop.addEventListener("drop",event=>importInvoiceXml(event.dataTransfer.files[0]));
+function setKey(key){
+ $("key").value=key;
+ $("keyCount").textContent=key.length+" / 44";
+}
+$("key").oninput=event=>{revision++;setKey(event.target.value.replace(/\D/g,"").slice(0,44));};
+$("key").onkeydown=event=>{if(event.key==="Enter")search();};
+$("find").onclick=search;
+let scanOperation=Promise.resolve();
+let scanRevision=0;
+function stopCamera(){
+ ++scanRevision;
+ $("scanArea").hidden=true;
+ scanOperation=scanOperation.then(async()=>{
+  if(!scanner)return;
+  try{if(scanner.isScanning)await scanner.stop();}catch{}
+  try{scanner.clear();}catch{}
+  scanner=null;
+ });
+ return scanOperation;
+}
+$("stop").onclick=stopCamera;
+function extractKey(raw){const digits=String(raw||'').replace(/\D/g,'');if(digits.length===44)return digits;const match=digits.match(/\d{44}/);return match?match[0]:''}
+$("openScan").onclick=async()=>{
+ if(!$("scanArea").hidden)return;
+ const previous=stopCamera(),rev=scanRevision;
+ $("scanArea").hidden=false;
+ scanHandled=false;
+ scanOperation=previous.then(async()=>{
+  if(rev!==scanRevision)return;
+  try{
+   scanner=new Html5Qrcode("reader",{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.QR_CODE],verbose:false});
+   await scanner.start({facingMode:"environment"},{fps:12,aspectRatio:1.777},decoded=>{
+    if(rev!==scanRevision||scanHandled)return;
+    const key=extractKey(decoded);
+    if(!key){status("O código não contém uma chave de 44 dígitos.");return;}
+    scanHandled=true;
+    setKey(key);
+    stopCamera().then(search);
+   },()=>{});
+  }catch{
+   if(rev===scanRevision){
+    $("scanArea").hidden=true;
+    status("Não foi possível iniciar o leitor. Verifique a permissão da câmera.");
+   }
+  }
+ });
+};
+function clearNote(){
+ revision++;
+ if(docStream)closeDocumentCamera();
+ items=[];
+ loaded="";
+ resetDocumentPages();
+ setPending(null);
+ setKey("");
+ if(S.view==="nota")go("scan");
+}
+let revision=0;
+async function search(){
+ const key=$("key").value.trim();
+ if(!/^\d{44}$/.test(key)){status("Informe uma chave de 44 dígitos.");return;}
+ const rev=++revision;
+ status("Consultando nota fiscal…");
+ try{
+  const rows=await apiRequest({action:"buscar",chave:key});
+  if(rev!==revision)return;
+  const options=await apiRequest({action:"opcoes"}).catch(error=>{if(rows.length)throw error;return {};});
+  if(rev!==revision)return;
+  receivingOptions=options;
+  setKey(key);
+  if(!rows.length){showNotFoundModal();status("");return;}
+  if(docStream)await closeDocumentCamera();
+  if(rev!==revision)return;
+  items=rows;
+  resetDocumentPages();
+  loaded=key;
+  render();
+  rememberRecentNote(key,rows);
+  setPending(key);
+  if(S.view==="nota")deckEnter();else go("nota");
+  status("");
+ }catch(error){if(rev===revision)status(error.message||"Consulta indisponível.");}
+}
+function showNotFoundModal(){$('notFoundModal').hidden=false;$('cancelNotFound').focus();}
+function closeNotFoundToScanner(){$('notFoundModal').hidden=true;$('key').value='';status('');}
+$('cancelNotFound').onclick=closeNotFoundToScanner;
+$('startRegularization').onclick=()=>{
+ $('notFoundModal').hidden=true;const today=todayInputDate(),year=Number(today.slice(0,4)),date=$('regularizationDate');date.min=(year-1)+'-01-01';date.max=year+'-12-31';date.value=today;
+ $('regularizationSupplier').value='';$('regularizationInvoice').value='';$('regularizationCentro').value='';$('regularizationDeposito').value='';$('regularizationError').textContent='';
+ ['FORNECEDOR','CENTRO','DEPOSITO'].forEach(bindRegularizationOptions);$('regularizationModal').hidden=false;$('regularizationSupplier').focus();
+};
+function bindRegularizationOptions(field){
+ const ids={FORNECEDOR:'regularizationSupplier',CENTRO:'regularizationCentro',DEPOSITO:'regularizationDeposito'},input=$(ids[field]),wrap=input.closest('[data-option-field]'),menu=wrap.querySelector('.receive-menu');
+ const draw=()=>{const q=input.value.trim().toLocaleLowerCase('pt-BR'),values=receivingOptions[field]||[];menu.replaceChildren();values.filter(v=>!q||v.toLocaleLowerCase('pt-BR').includes(q)).slice(0,100).forEach(v=>{const b=element('button',v);b.type='button';b.onclick=()=>{input.value=v;menu.hidden=true;};menu.append(b);});if(!menu.childElementCount)menu.append(element('span',values.length?'NENHUMA OPÇÃO ENCONTRADA':'OPÇÕES AINDA NÃO CADASTRADAS'));};
+ input.oninput=()=>{draw();menu.hidden=false;};input.onfocus=()=>{draw();menu.hidden=false;};wrap.querySelector('.receive-arrow').onclick=()=>{if(menu.hidden){draw();menu.hidden=false;input.focus();}else menu.hidden=true;};input.onkeydown=e=>{if(e.key==='Escape')menu.hidden=true;};
+}
+$('regularizationInvoice').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').replace(/^0+/,'');};
+$('cancelRegularization').onclick=()=>{$('regularizationModal').hidden=true;$('notFoundModal').hidden=false;};
+$('cancelContacts').onclick=()=>{$('contactsModal').hidden=true;$('regularizationModal').hidden=false;};
+let pendingRegularization=null;
+$('regularizationForm').onsubmit=async e=>{
+ e.preventDefault();$('regularizationError').textContent='';
+ const d={FORNECEDOR:$('regularizationSupplier').value.trim(),NF:$('regularizationInvoice').value.trim(),EMISSAO:$('regularizationDate').value,CENTRO:$('regularizationCentro').value.trim(),DEPOSITO:$('regularizationDeposito').value.trim(),CHAVE:$('key').value.trim()};
+ if(!/^\d{44}$/.test(d.CHAVE)){$('regularizationError').textContent='CHAVE DE ACESSO INVÁLIDA. VOLTE E CONSULTE NOVAMENTE.';return;}
+ if(!d.FORNECEDOR||!d.NF||!d.EMISSAO||!d.CENTRO||!d.DEPOSITO){$('regularizationError').textContent='PREENCHA TODOS OS CAMPOS.';return;}
+ if(!/^[1-9]\d*$/.test(d.NF)){$('regularizationError').textContent='NF DEVE CONTER SOMENTE NÚMEROS E NÃO PODE COMEÇAR COM ZERO.';return;}
+ if(d.EMISSAO<$('regularizationDate').min||d.EMISSAO>$('regularizationDate').max){$('regularizationError').textContent='DATA FORA DO PERÍODO PERMITIDO.';return;}
+ for(const field of ['FORNECEDOR','CENTRO','DEPOSITO']){const options=receivingOptions[field]||[];if(options.length&&!options.includes(d[field])){$('regularizationError').textContent='SELECIONE UMA OPÇÃO VÁLIDA PARA '+field+'.';return;}}
+ pendingRegularization=d;$('regularizationModal').hidden=true;await loadRegularizationContacts();
+};
+async function loadRegularizationContacts(){
+ $('contactsList').replaceChildren();$('contactsError').textContent='CARREGANDO CONTATOS…';$('contactsModal').hidden=false;
+ try{const contacts=await fetchContacts();$('contactsList').replaceChildren();$('contactsError').textContent='';if(!contacts.length)throw Error('NENHUM RESPONSÁVEL CADASTRADO.');
+  contacts.forEach(c=>{const name=String(c.nome||'').trim().toLocaleUpperCase('pt-BR'),phone=String(c.telefone||'').replace(/\D/g,'');if(!name||!phone)return;const b=element('button','');b.type='button';b.className='contact-option';b.append(element('span','●'),element('strong',name));b.onclick=()=>openRegularizationWhatsApp(name,phone);$('contactsList').append(b);});
+  if(!$('contactsList').childElementCount)throw Error('NENHUM CONTATO VÁLIDO NO JSON.');
+ }catch(err){$('contactsError').textContent=err.message||'ERRO AO CARREGAR CONTATOS.';}
+}
+function openRegularizationWhatsApp(name,phone){
+ if(!pendingRegularization)return;
+ const d=pendingRegularization,date=d.EMISSAO.split('-').reverse().join('/');
+ const requestedAt=new Date().toLocaleString('pt-BR');
+ const line=(label,value)=>label.padEnd(12,' ')+' : '+String(value||'-').toLocaleUpperCase('pt-BR');
+ const receipt=[
+ '==============================',
+ 'SOLICITACAO DE REGULARIZACAO',
+ '==============================',
+ line('FORNECEDOR',d.FORNECEDOR),
+ line('NF',d.NF),
+ line('EMISSAO',date),
+ line('CENTRO',d.CENTRO),
+ line('DEPOSITO',d.DEPOSITO),
+ '------------------------------',
+ 'AGUARDANDO',
+ '==============================',
+ 'SOLICITADO EM: '+requestedAt
+ ].join('\n');
+ const fence=String.fromCharCode(96).repeat(3);
+ const message=fence+'\n'+receipt+'\n'+fence;
+ const url='https://wa.me/'+whatsAppNumber(phone)+'?text='+encodeURIComponent(message);
+ $('contactsModal').hidden=true;
+ window.open(url,'_blank','noopener,noreferrer');
+ status('SOLICITAÇÃO PREPARADA PARA '+name+'. CONFIRME O ENVIO NO WHATSAPP.');
+}
+
+const whatsAppNumber=phone=>phone.length===10||phone.length===11?"55"+phone:phone;
+async function fetchContacts(){
+ const response=await fetch("./json/contatos.json",{cache:"no-store"});
+ if(!response.ok)throw Error("Não foi possível carregar os contatos.");
+ const {responsaveis}=await response.json();
+ return Array.isArray(responsaveis)?responsaveis:[];
+}
+async function renderContacts(){
+ const host=$("contactsPage");
+ host.textContent="Carregando contatos…";
+ try{
+  const contacts=(await fetchContacts()).map(contact=>({
+   name:String(contact.nome||"").trim(),
+   phone:String(contact.telefone||"").replace(/\D/g,"")
+  })).filter(contact=>contact.name&&contact.phone);
+  host.innerHTML=contacts.map(({name,phone})=>`
+   <div class="contact"><div class="avatar">${esc(name[0])}</div><div><b>${esc(name)}</b><small>${esc(phone)}</small></div>
+   <a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/${whatsAppNumber(phone)}">${ic("whats")}WhatsApp</a></div>`).join("");
+  if(!contacts.length)host.textContent="Nenhum responsável cadastrado.";
+ }catch(error){host.textContent=error.message;}
+}
+function comboHTML(label,opt,ph,val="",id=""){return`<div class="field"><span>${label}</span><div class="combo" data-opt="${opt}"><input id="${id}" aria-label="${label}" class="input" autocomplete="off" placeholder="${ph||"Selecionar"}" value="${esc(val)}" aria-label="${label}"><button type="button" class="arrow" aria-label="Opções">${ic("down")}</button><div class="menu" hidden></div></div></div>`}
+function initCombo(c,opt,onPick){const inp=c.querySelector("input"),menu=c.querySelector(".menu"),arr=c.querySelector(".arrow");
+ const show=all=>{const q=all?"":inp.value.toLowerCase();const l=(receivingOptions[opt]||[]).filter(o=>o.toLowerCase().includes(q));
+  menu.innerHTML=l.length?l.map(o=>`<button type="button">${esc(o)}</button>`).join(""):`<p>Nenhuma opção</p>`;menu.hidden=false};
+ inp.onfocus=()=>show(true);inp.oninput=()=>{show(false);onPick&&onPick(inp.value)};
+ arr.onclick=()=>menu.hidden?(inp.focus(),show(true)):menu.hidden=true;
+ menu.onpointerdown=e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();inp.value=b.textContent;menu.hidden=true;onPick&&onPick(inp.value)};
+ inp.onblur=()=>setTimeout(()=>menu.hidden=true,120)}
+
+function dateToInput(value){
+ const raw=String(value||"").trim();
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
+ const br=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ return br?br[3]+"-"+br[2]+"-"+br[1]:"";
+}
+function todayInputDate(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const value={};parts.forEach(part=>value[part.type]=part.value);
+ return value.year+"-"+value.month+"-"+value.day;
+}
+function readReceivingData(){
+ const date=$("receiveDate").value;
+ const data={dataRecebimento:date,CENTRO:$("receiveCentro").value.trim(),DEPOSITO:$("receiveDeposito").value.trim(),PARCEIRA:$("receiveParceira").value.trim(),CIDADE:$("receiveCidade").value.trim()};
+ if(!date){status("Informe a DATA RECEBIMENTO.");goPanel(1);$("receiveDate").focus();return null;}
+ for(const field of ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"]){
+  const value=data[field];
+  if(value&&!(receivingOptions[field]||[]).includes(value)){
+   status("Valor não permitido para "+field+". Selecione uma opção da lista.");
+   const id={CENTRO:"receiveCentro",DEPOSITO:"receiveDeposito",PARCEIRA:"receiveParceira",CIDADE:"receiveCidade"}[field];
+   goPanel(1);$(id).focus();return null;
+  }
+ }
+ return data;
+}
+function receivingDataChanged(data){
+ return items.some(row=>
+  data.dataRecebimento!==dateToInput(row["DATA ENTREGA"])||
+  ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"].some(field=>data[field]!==String(row[field]||"").trim())
+ );
+}
+function render(){
+ const first=items[0];
+ const fields=[
+  ["Nota fiscal",first.NF],["Fornecedor",first.FORNECEDOR],
+  ["Emissão",first.EMISSAO],["Pedido",first.PEDIDO||first.PEDIDO_COMPRA||first.ORDEM_COMPRA]
+ ];
+ $("invMeta").innerHTML=fields.map(([label,val])=>`<div><small>${label}</small><b>${esc(val||"—")}</b></div>`).join("");
+ $("items").innerHTML=items.map(row=>`
+  <div class="item">
+   <div class="thumb">${ic("pole")}<span class="q">${esc(row["QTD NF"]??0)}</span></div>
+   <div class="info"><b>${esc(row.MATERIAL||"—")}</b><span>${esc(row.DESCRICAO||"")}</span></div>
+   <div class="sw"><span class="sw-label"></span><label class="toggle"><input type="checkbox" role="switch" aria-label="Receber ${esc(row.MATERIAL)}"><i></i></label></div>
+   <div><span class="qty-cap">Qtd recebida</span><div class="stepper">
+    <button type="button" aria-label="Diminuir">${ic("minus")}</button>
+    <input type="number" min="1" step="1" inputmode="numeric" aria-label="Quantidade recebida">
+    <button type="button" aria-label="Aumentar">${ic("plus")}</button>
+   </div></div>
+  </div>`).join("");
+ $$(".item",$("items")).forEach((card,index)=>{
+  const row=items[index];
+  const [yes,quantity]=card.querySelectorAll("input");
+  const [minus,plus]=card.querySelectorAll(".stepper button");
+  const state=card.querySelector(".sw-label");
+  row.controls={yes,quantity};
+  row.sync=()=>{
+   quantity.disabled=minus.disabled=plus.disabled=!yes.checked;
+   if(yes.checked&&!quantity.value)quantity.value=row["QTD NF"]||"";
+   state.textContent=yes.checked?"Recebido":"Receber";
+   state.classList.toggle("on",yes.checked);
+   quantity.parentElement.classList.toggle("off",!yes.checked);
+  };
+  yes.checked=row.RECEBIDO===true;
+  quantity.value=Number(row["QTD RECEBIDA"])>0?row["QTD RECEBIDA"]:(row["QTD NF"]||"");
+  yes.onchange=()=>{row.sync();summary();};
+  quantity.oninput=summary;
+  minus.onclick=()=>{quantity.value=Math.max(1,(Number(quantity.value)||0)-1);summary();};
+  plus.onclick=()=>{quantity.value=Math.max(1,(Number(quantity.value)||0)+1);summary();};
+  row.sync();
+ });
+ const date=todayInputDate(),year=Number(date.slice(0,4));
+ const options=[["Centro","CENTRO","receiveCentro"],["Depósito","DEPOSITO","receiveDeposito"],["Parceira","PARCEIRA","receiveParceira"],["Cidade","CIDADE","receiveCidade"]];
+ $("recvForm").innerHTML=`<label class="field full"><span>Data do recebimento</span><input type="date" id="receiveDate" min="${year-1}-01-01" max="${year}-12-31" value="${dateToInput(first["DATA ENTREGA"])||date}"></label>`
+  +options.map(([label,field,id])=>comboHTML(label,field,"Selecionar ou digitar",first[field]||"",id)).join("");
+ $$(".combo",$("recvForm")).forEach(combo=>initCombo(combo,combo.dataset.opt,badges));
+ renderAttachmentPanel();
+ summary();
+}
+$("confirmAll").onchange=event=>{
+ for(const row of items){row.controls.yes.checked=event.target.checked;row.sync();}
+ summary();
+};
+function summary(){
+ const selected=items.filter(row=>row.controls.yes.checked);
+ const quantity=selected.reduce((total,row)=>total+(Number(row.controls.quantity.value)||0),0);
+ const pct=items.length?Math.round(selected.length/items.length*100):0;
+ $("confirmAll").checked=items.length>0&&selected.length===items.length;
+ $("invProg").innerHTML=`<small><span>Conferência</span><b>${selected.length}/${items.length} itens</b></small>
+  <div class="bar-track"><div class="bar-fill ${pct===100?"done":""}" style="width:${pct}%"></div></div>`;
+ $("saveTxt").innerHTML=`<b>${selected.length}</b> itens marcados · <b>${nf(quantity)}</b> unidades`;
+ badges();
+}
+$('save').onclick=async()=>{
+ if(busy||!loaded)return;
+ const changes=[];
+ for(const x of items){
+  const {yes,quantity}=x.controls;
+  const n=yes.checked?Number(quantity.value):0;
+  if(yes.checked&&(!Number.isSafeInteger(n)||n<1)){
+   goPanel(0);quantity.focus();status('Informe a quantidade inteira recebida.');return;
+  }
+  if(yes.checked!==x.RECEBIDO||n!==x['QTD RECEBIDA']){
+   changes.push({x,recebido:yes.checked,qtdRecebida:n});
+  }
+ }
+ const receivingData=readReceivingData();
+ if(!receivingData)return;
+ const hasReceivingChanges=receivingDataChanged(receivingData);
+ if(!changes.length&&!documentPages.length&&!documentPdfFile&&!hasReceivingChanges){status('Nenhuma alteração para salvar.');return}
+ const pending=items.filter(x=>!x.controls.yes.checked);
+ if(changes.length&&pending.length){
+  const listed=pending.slice(0,15).map(x=>
+   '• '+x.MATERIAL+(x.DESCRICAO?' — '+x.DESCRICAO:'')
+  ).join('\n');
+  const extra=pending.length>15?'\n... e mais '+(pending.length-15)+' item(ns).':'';
+  const confirmed=window.confirm(
+   'Os itens abaixo estão marcados como NÃO RECEBIDOS:\n\n'+listed+extra+
+   '\n\nConfirma que esses itens realmente não foram recebidos?'
+  );
+  if(!confirmed){
+   status('Operação cancelada. Nenhuma alteração foi enviada.');
+   return;
+  }
+ }
+ busy=true;$('app').inert=true;
+ try{
+  if( (documentPages.length||documentPdfFile)){
+   status('Enviando anexo…');
+   await uploadCapturedPdf();
+  }
+  if(changes.length||hasReceivingChanges){
+   await apiRequest({
+    action:'atualizar',
+    chave:loaded,
+    dadosRecebimento:hasReceivingChanges?receivingData:undefined,
+    itens:changes.map(c=>({
+     id:c.x.id,
+     rowNumber:c.x.rowNumber,
+     recebido:c.recebido,
+     qtdRecebida:c.qtdRecebida,
+     expectedRecebido:c.x.RECEBIDO,
+     expectedQtdRecebida:c.x['QTD RECEBIDA']
+    }))
+   });
+  }
+  for(const change of changes){
+   change.x.RECEBIDO=change.recebido;
+   change.x["QTD RECEBIDA"]=change.qtdRecebida;
+  }
+  rememberRecentNote(loaded,items);
+  clearNote();
+  toast("Recebimento confirmado.");
+ }catch(e){
+  status(e.message.startsWith('conflict')
+   ?'Outro operador alterou o item. Busque a nota novamente.'
+   :e.message||'Falha ao salvar. Verifique o acesso e tente novamente.');
+ }finally{
+  busy=false;$('app').inert=false;
+ }
+};
+
+let documentPages=[],documentPdfFile=null,scanDocumentModule=null,docStream=null,docCornerEditor=null,docCurrentImage=null,selectedCornerKey='topLeft',nudgeStep=1;
+let docBusy=false;
+
+function resetDocumentPages(){
+ if(docCornerEditor){docCornerEditor.destroy();docCornerEditor=null}
+ $('cornerEditorPanel').hidden=true;
+ $('editorHost').replaceChildren();
+ documentPages=[];documentPdfFile=null;docCurrentImage=null;
+ if($('docFile'))$('docFile').value='';
+ const tray=$('docPages');if(tray)tray.replaceChildren();
+ if($('uploadControls'))$('uploadControls').hidden=true;
+ if($('attachmentStatus'))$('attachmentStatus').textContent='Nenhuma página digitalizada.';
+ if($('docHint'))$('docHint').textContent='A câmera abre dentro do aplicativo. Depois da captura, você poderá conferir e ajustar os quatro cantos.';
+ if($('startDocCamera')){$('startDocCamera').title='ABRIR SCANNER';$('startDocCamera').setAttribute('aria-label','ABRIR SCANNER')}
+ if($('importDoc'))$('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
+}
+function renderAttachmentPanel(){
+ const attached=items.map(x=>String(x.ANEXOS||'').trim()).find(Boolean)||'';const label=$('attachmentStatus');label.textContent='';$('pgCount').textContent=attached?'PDF anexado':'Nenhuma página';const tray=$('docPages');tray.replaceChildren();
+ if(attached){const card=element('a','');card.className='pg doc-page pdf-card';card.href=attached;card.target='_blank';card.rel='noopener';card.title='ABRIR ANEXO';card.innerHTML='<svg class="icon"><use href="#i-file"></use></svg>';card.append(element('strong','PDF'));tray.append(card);$('startDocCamera').disabled=true;$('importDoc').disabled=true;$('uploadControls').hidden=true;return}
+ $('startDocCamera').disabled=false;$('importDoc').disabled=false;renderDocumentPages();
+}
+function renderDocumentPages(){
+ const count=documentPages.length+Number(Boolean(documentPdfFile));
+ $('pgCount').textContent=count?(count+" "+(count===1?"anexo":"páginas")):"Nenhuma página";
+ queueMicrotask(badges);
+ const tray=$('docPages');tray.replaceChildren();
+ if(documentPdfFile){const card=element('div','');card.className='pg doc-page pdf-card';card.innerHTML='<svg class="icon"><use href="#i-file"></use></svg>';const name=element('strong','PDF');name.title=documentPdfFile.name;const remove=element('button','×');remove.type='button';remove.className='remove-attachment';remove.title='REMOVER ANEXO';remove.onclick=()=>{documentPdfFile=null;renderDocumentPages()};card.append(name,remove);tray.append(card);$('uploadControls').hidden=false;$('startDocCamera').disabled=true;$('importDoc').disabled=false;return}
+ documentPages.forEach((canvas,index)=>{const card=element('div','');card.className='pg doc-page';const image=document.createElement('img');image.alt='PÁGINA '+String(index+1).padStart(2,'0');image.src=canvas.toDataURL('image/jpeg',.88);const remove=element('button','×');remove.type='button';remove.className='remove-attachment';remove.title='REMOVER ANEXO';remove.onclick=()=>{documentPages.splice(index,1);renderDocumentPages()};const number=element('span',String(index+1).padStart(2,'0'));number.className='page-number';card.append(image,remove,number);tray.append(card)});
+ $('uploadControls').hidden=documentPages.length===0;$('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());$('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
+}
+async function getScanDocument(){
+ if(scanDocumentModule?.createCornerEditor)return scanDocumentModule;
+ const urls=[
+  'https://cdn.jsdelivr.net/npm/scanic@1.8.0/+esm',
+  'https://esm.sh/scanic@1.8.0',
+  'https://unpkg.com/scanic@1.8.0/dist/scanic.js'
+ ];
+ let lastError;
+ for(const url of urls){
+  try{
+   const module=await import(url);
+   if(typeof module.scanDocument!=='function'||typeof module.extractDocument!=='function'||typeof module.createCornerEditor!=='function'){
+    throw new Error('A biblioteca não disponibilizou a detecção, a correção e o editor manual de cantos.');
+   }
+   scanDocumentModule=module;
+   return module;
+  }catch(error){lastError=error}
+ }
+ throw new Error('Não foi possível carregar o editor do scanner. '+(lastError?.message||'Verifique a conexão e tente novamente.'));
+}
+function enhanceScannedPage(source){
+ const maxDimension=2400,scale=Math.min(1,maxDimension/Math.max(source.width,source.height));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(source.width*scale));
+ canvas.height=Math.max(1,Math.round(source.height*scale));
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(source,0,0,canvas.width,canvas.height);
+ const image=ctx.getImageData(0,0,canvas.width,canvas.height),pixels=image.data;
+ const histogram=new Uint32Array(256);
+ for(let i=0;i<pixels.length;i+=4){
+  const y=Math.min(255,Math.round(.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2]));
+  histogram[y]++;
+ }
+ const total=canvas.width*canvas.height,target=Math.floor(total*.98);
+ let sum=0,p98=255;
+ for(let y=0;y<256;y++){sum+=histogram[y];if(sum>=target){p98=y;break}}
+ // Preserve the original RGB image and soften only extreme highlights.
+ const gamma=p98>=250?1.07:p98>=242?1.035:1;
+ if(gamma!==1){
+  const lut=new Uint8Array(256);
+  for(let v=0;v<256;v++)lut[v]=Math.round(255*Math.pow(v/255,gamma));
+  for(let i=0;i<pixels.length;i+=4){
+   pixels[i]=lut[pixels[i]];
+   pixels[i+1]=lut[pixels[i+1]];
+   pixels[i+2]=lut[pixels[i+2]];
+  }
+  ctx.putImageData(image,0,0);
+ }
+ return canvas;
+}
+async function tuneDocumentCamera(stream){
+ const track=stream.getVideoTracks()[0];
+ if(!track||!track.getCapabilities||!track.applyConstraints)return 'Exposição automática do aparelho.';
+ try{
+  const caps=track.getCapabilities(),advanced={};
+  const exposure=caps.exposureCompensation;
+  if(exposure&&Number.isFinite(exposure.min)&&Number.isFinite(exposure.max)&&exposure.min<0){
+   let target=Math.max(exposure.min,Math.min(exposure.max,-0.7));
+   if(Number.isFinite(exposure.step)&&exposure.step>0)target=Math.round(target/exposure.step)*exposure.step;
+   advanced.exposureCompensation=Math.max(exposure.min,Math.min(exposure.max,target));
+  }
+  if(Array.isArray(caps.exposureMode)&&caps.exposureMode.includes('continuous'))advanced.exposureMode='continuous';
+  if(Array.isArray(caps.focusMode)&&caps.focusMode.includes('continuous'))advanced.focusMode='continuous';
+  if(Array.isArray(caps.whiteBalanceMode)&&caps.whiteBalanceMode.includes('continuous'))advanced.whiteBalanceMode='continuous';
+  if(!Object.keys(advanced).length)return 'Exposição automática do aparelho.';
+  await track.applyConstraints({advanced:[advanced]});
+  return advanced.exposureCompensation!==undefined?'Exposição reduzida para proteger os detalhes claros.':'Foco e exposição automáticos ajustados.';
+ }catch(error){
+  return 'Exposição automática do aparelho.';
+ }
+}
+async function closeDocumentCamera(){
+ const stream=docStream;docStream=null;
+ if(stream)stream.getTracks().forEach(track=>{try{track.stop()}catch{}});
+ const video=$('docVideo');
+ if(video){try{video.pause()}catch{}video.srcObject=null}
+ $('docCamera').hidden=true;
+ $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
+}
+function cancelDocumentCornerEditor(){
+ const editor=docCornerEditor;docCornerEditor=null;docCurrentImage=null;
+ $('cornerEditorPanel').hidden=true;
+ $('editorHost').replaceChildren();
+ if(editor){try{editor.destroy()}catch{}}
+ $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
+ $('docHint').textContent='Ajuste cancelado. Você pode capturar a nota novamente.';
+}
+async function completeDocumentPage(image,corners){
+ if(docBusy)return;
+ docBusy=true;
+ $('cornerEditorStatus').textContent='Corrigindo a perspectiva e preparando a página…';
+ try{
+  const extracted=await scanDocumentModule.extractDocument(image,corners,{output:'canvas'});
+  if(!extracted.success||!extracted.output)throw new Error('Não foi possível corrigir a perspectiva. Ajuste os quatro cantos e tente novamente.');
+  documentPages.push(enhanceScannedPage(extracted.output));
+  const editor=docCornerEditor;docCornerEditor=null;docCurrentImage=null;
+  if(editor){try{editor.destroy()}catch{}}
+  $('cornerEditorPanel').hidden=true;
+  $('editorHost').replaceChildren();
+  renderDocumentPages();
+  $('docHint').textContent='Página digitalizada e corrigida. Você pode adicionar outra página à mesma nota.';
+ }catch(error){
+  $('cornerEditorStatus').textContent=error.message||'Não foi possível aplicar o recorte. Revise os cantos e tente novamente.';
+ }finally{docBusy=false}
+}
+async function openDocumentCornerEditor(image,initialCorners=null){
+ $('cornerEditorPanel').hidden=false;docCurrentImage=image;$('cornerEditorStatus').textContent='DETECTANDO CANTOS…';
+ const module=await getScanDocument();let corners=initialCorners;if(!corners){try{const detected=await module.scanDocument(image,{mode:'detect',minDetectionConfidence:.3,maxProcessingDimension:1600});if(detected.success&&detected.corners)corners=detected.corners}catch(error){}}
+ $('editorHost').replaceChildren();$('cropGuide').hidden=true;$('fineAdjustPanel').hidden=true;$('toggleCropGuide').classList.remove('active');$('toggleFineAdjust').classList.remove('active');
+ docCornerEditor=module.createCornerEditor({container:$('editorHost'),image,...(corners?{corners}:{}),magnifier:{enabled:true,size:112,zoom:2},nudges:{enabled:false},toolbar:{enabled:false},handleHitArea:52,theme:{accent:'#18bf8b',mask:'rgba(29,68,96,.17)',handleSize:23,handleHit:52,surface:'#fff',surfaceColor:'#255579',radius:'14px'},onConfirm:selected=>completeDocumentPage(image,selected),onCancel:cancelDocumentCornerEditor});
+ $('cornerEditorStatus').textContent=corners?'CANTOS DETECTADOS. CONFIRA E AJUSTE.':'POSICIONE OS QUATRO CANTOS MANUALMENTE.';
+}
+async function autoDetectDocumentCorners(){if(!docCurrentImage||!docCornerEditor||docBusy)return;try{const module=await getScanDocument();const found=await module.scanDocument(docCurrentImage,{mode:'detect',minDetectionConfidence:.3,maxProcessingDimension:1800});if(!found.success||!found.corners)throw new Error('NÃO FOI POSSÍVEL DETECTAR. AJUSTE OS PONTOS MANUALMENTE.');docCornerEditor.setCorners(found.corners);$('cornerEditorStatus').textContent='ENQUADRAMENTO AUTOMÁTICO APLICADO.'}catch(error){$('cornerEditorStatus').textContent=error.message||'FALHA NA DETECÇÃO.'}}
+async function rotateCurrentDocument(){if(!docCurrentImage||!docCornerEditor||docBusy)return;const source=docCurrentImage,rotated=document.createElement('canvas');rotated.width=source.height;rotated.height=source.width;const ctx=rotated.getContext('2d');ctx.translate(rotated.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(source,0,0);const previous=docCornerEditor;docCornerEditor=null;docCurrentImage=null;try{previous.destroy()}catch{}await openDocumentCornerEditor(rotated)}
+$('autoCorners').onclick=autoDetectDocumentCorners;$('rotateDoc').onclick=rotateCurrentDocument;
+$('toggleCropGuide').onclick=()=>{$('cropGuide').hidden=!$('cropGuide').hidden;$('toggleCropGuide').classList.toggle('active',!$('cropGuide').hidden)};
+$('toggleFineAdjust').onclick=()=>{$('fineAdjustPanel').hidden=!$('fineAdjustPanel').hidden;$('toggleFineAdjust').classList.toggle('active',!$('fineAdjustPanel').hidden)};
+$('confirmCornerCrop').onclick=()=>{if(docCornerEditor&&!docBusy)docCornerEditor.confirm()};
+$('cancelCornerEditor').onclick=cancelDocumentCornerEditor;
+document.querySelectorAll('[data-corner]').forEach(b=>b.onclick=()=>{selectedCornerKey=b.dataset.corner;document.querySelectorAll('[data-corner]').forEach(v=>v.classList.toggle('active',v===b))});
+document.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{const d={up:[0,-nudgeStep],down:[0,nudgeStep],left:[-nudgeStep,0],right:[nudgeStep,0]}[b.dataset.nudge];if(docCornerEditor)docCornerEditor.nudge(selectedCornerKey,d[0],d[1],nudgeStep)});
+$('nudgeStep').onclick=()=>{nudgeStep=nudgeStep===1?5:1;$('nudgeStep').textContent=nudgeStep+' PX'};
+async function captureDocumentPage(){
+ if(!docStream||docBusy)return;
+ docBusy=true;
+ try{
+  const video=$('docVideo');
+  if(video.readyState<2||!video.videoWidth||!video.videoHeight)throw new Error('A câmera ainda não está pronta. Tente novamente.');
+  const image=document.createElement('canvas');
+  image.width=video.videoWidth;image.height=video.videoHeight;
+  image.getContext('2d',{alpha:false}).drawImage(video,0,0,image.width,image.height);
+  await closeDocumentCamera();
+  await openDocumentCornerEditor(image);
+ }catch(error){
+  $('docHint').textContent=error.message||'Não foi possível capturar a imagem. Tente novamente.';
+  if(docStream)await closeDocumentCamera();
+ }finally{docBusy=false}
+}
+async function imageFileToCanvas(file){
+ if(!file.type.startsWith('image/'))throw new Error('Selecione uma imagem ou um arquivo PDF.');
+ if(file.size>25*1024*1024)throw new Error('A imagem ultrapassa o limite de 25 MB.');
+ let source;
+ if(typeof createImageBitmap==='function')source=await createImageBitmap(file);
+ else source=await new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Não foi possível abrir a imagem.'))};
+  img.src=url;
+ });
+ const scale=Math.min(1,2800/Math.max(source.width,source.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
+ canvas.getContext('2d',{alpha:false}).drawImage(source,0,0,canvas.width,canvas.height);
+ if(typeof source.close==='function')source.close();
+ return canvas;
+}
+async function importDocumentFile(file){
+ if(!file||docBusy||busy)return;
+ $('importDoc').disabled=true;
+ try{
+  if(docStream)await closeDocumentCamera();
+  if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+   if(documentPages.length)throw new Error('Remova as páginas digitalizadas antes de importar um PDF.');
+   if(file.size>10*1024*1024)throw new Error('O PDF ultrapassa o limite de 10 MB.');
+   documentPdfFile=file;
+   $('docHint').textContent='PDF importado. O arquivo original será enviado ao confirmar o recebimento.';
+   renderDocumentPages();return;
+  }
+  if(documentPdfFile)throw new Error('Remova o PDF importado antes de adicionar imagens.');
+  $('docHint').textContent='Carregando imagem para ajuste…';
+  const image=await imageFileToCanvas(file);
+  documentPages.push(image);renderDocumentPages();$('docHint').textContent='IMAGEM ADICIONADA DIRETAMENTE AOS ANEXOS.';
+ }catch(error){
+  $('docHint').textContent=error.message||'Não foi possível importar o anexo.';
+ }finally{
+  $('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
+  $('docFile').value='';
+ }
+}
+$('importDoc').onclick=()=>{if(!busy)$('docFile').click()};
+$('docFile').onchange=async event=>{const file=event.target.files?.[0];if(file)await importDocumentFile(file)};
+$('startDocCamera').onclick=async()=>{
+ if(busy||items.some(x=>String(x.ANEXOS||'').trim()))return;
+ $('startDocCamera').disabled=true;
+ $('docHint').textContent='Solicitando acesso à câmera…';
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('O navegador não liberou a câmera. Abra o aplicativo pelo Chrome em HTTPS.');
+  const stream=await navigator.mediaDevices.getUserMedia({
+   audio:false,
+   video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}
+  });
+  docStream=stream;
+  const video=$('docVideo');video.srcObject=stream;
+  $('docCamera').hidden=false;
+  await video.play();
+  const ratio=video.videoWidth/video.videoHeight;
+  const maxWidth=Math.min(720,$('docCamera').clientWidth-24);
+  const maxHeight=window.innerHeight*.62;
+  $('docCameraView').style.width=Math.min(maxWidth,maxHeight*ratio)+'px';
+  $('docCameraView').style.aspectRatio=video.videoWidth+'/'+video.videoHeight;
+  $('scannerStatus').textContent='Câmera pronta. Ajuste a posição da nota.';
+  const cameraMode=await tuneDocumentCamera(stream);
+  $('docHint').textContent=cameraMode+' Posicione a nota inteira e toque em Capturar e ajustar.';
+ }catch(error){
+  await closeDocumentCamera();
+  $('startDocCamera').disabled=false;
+  $('docHint').textContent=error.message||'Não foi possível abrir a câmera.';
+ }
+};
+$('capturePage').onclick=captureDocumentPage;
+$('closeDocCamera').onclick=closeDocumentCamera;
+$('clearPages').onclick=()=>{resetDocumentPages();renderAttachmentPanel();$('docHint').textContent='Páginas removidas.'};
+
+async function loadPdfLibrary(){
+ if(window.jspdf&&window.jspdf.jsPDF)return window.jspdf.jsPDF;
+ const sources=[
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',
+  'https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js'
+ ];
+ for(const src of sources){
+  try{
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=src;script.async=true;
+    script.onload=resolve;
+    script.onerror=()=>{script.remove();reject(new Error('CDN indisponível: '+src))};
+    document.head.append(script);
+   });
+   if(window.jspdf&&window.jspdf.jsPDF)return window.jspdf.jsPDF;
+  }catch(e){}
+ }
+ throw new Error('Não foi possível carregar o gerador de PDF. Verifique a conexão com a internet e tente novamente.');
+}
+async function makeInvoicePdf(){
+ const JsPDF=await loadPdfLibrary();
+ const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+ for(let i=0;i<documentPages.length;i++){
+  const canvas=documentPages[i],data=canvas.toDataURL('image/jpeg',.80);
+  if(i>0)pdf.addPage();
+  const pageW=210,pageH=297,ratio=Math.min(pageW/canvas.width,pageH/canvas.height);
+  const w=canvas.width*ratio,h=canvas.height*ratio;
+  pdf.addImage(data,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h);
+ }
+ return pdf.output('blob');
+}
+function blobToBase64(blob){
+ return blob.arrayBuffer().then(buffer=>{
+  const bytes=new Uint8Array(buffer);let binary='';
+  for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode.apply(null,bytes.subarray(offset,Math.min(offset+0x8000,bytes.length)));
+  return btoa(binary);
+ });
+}
+async function uploadCapturedPdf(){
+ if(!loaded||(!documentPages.length&&!documentPdfFile))throw new Error('Nenhum anexo está pronto para enviar.');
+ await closeDocumentCamera();
+ $('docHint').textContent=documentPdfFile?'Preparando PDF importado…':'Gerando PDF…';
+ const blob=documentPdfFile||await makeInvoicePdf();
+ if(blob.size>10*1024*1024)throw new Error('O PDF ultrapassou 10 MB. Reduza a quantidade de páginas ou importe imagens menores.');
+ const pdfBase64=await blobToBase64(blob);
+ $('docHint').textContent='Enviando PDF para a pasta ANEXOS…';
+ let result;
+ try{result=await apiRequest({action:'anexar',chave:loaded,pdfBase64:pdfBase64})}
+ catch(error){throw new Error('Falha ao enviar o PDF para ANEXOS: '+(error.message||'erro não identificado'))}
+ items.forEach(x=>x.ANEXOS=result.url);
+ resetDocumentPages();
+ renderAttachmentPanel();
+ $('docHint').textContent='Arquivo '+result.name+' enviado e registrado em '+result.lines+' linha(s) da planilha.';
+ return result;
+}
+
+
+let deferredInstallPrompt=null;
+const installButton=$('installApp');
+const appAlreadyInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+if(appAlreadyInstalled())installButton.hidden=true;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;if(!appAlreadyInstalled())installButton.hidden=false;});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.hidden=true;});
+installButton.addEventListener('click',async()=>{
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  if(choice?.outcome==='accepted')installButton.hidden=true;
+  deferredInstallPrompt=null;
+  return;
+ }
+ status('PARA INSTALAR, ABRA O MENU DO NAVEGADOR E SELECIONE INSTALAR APLICATIVO OU ADICIONAR À TELA INICIAL.');
+});
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
+}
+
+
+addEventListener("pagehide",()=>{stopCamera();if(docStream)closeDocumentCamera();});
+addEventListener("keydown",event=>{
+ if(event.key!=="Escape")return;
+ if(!$("cornerEditorPanel").hidden)cancelDocumentCornerEditor();
+ else if(!$("docCamera").hidden)closeDocumentCamera();
+ else if(!$("scanArea").hidden)stopCamera();
+ else for(const id of ["contactsModal","regularizationModal","notFoundModal"]){
+  if(!$(id).hidden){$(id).hidden=true;break;}
+ }
+});
+try{
+ await connect();
+ A.onAuthStateChanged(auth,user=>{showUser(user).catch(error=>status(error.message));});
+}catch{
+ status("Não foi possível conectar ao serviço de login.");
+}
 </script>
 </body>
 </html>
-
-</body></html>
