@@ -633,21 +633,24 @@ async function loadRegularizationContacts(){
 function openRegularizationWhatsApp(name,phone){
  if(!pendingRegularization)return;
  const d=pendingRegularization,date=d.EMISSAO.split('-').reverse().join('/');
+ const requestedAt=new Date().toLocaleString('pt-BR');
  const line=(label,value)=>label.padEnd(12,' ')+' : '+String(value||'-').toLocaleUpperCase('pt-BR');
  const receipt=[
- '================================',
- '     SOLICITACAO DE REGULARIZACAO',
- '================================',
+ '==============================',
+ 'SOLICITACAO DE REGULARIZACAO',
+ '==============================',
  line('FORNECEDOR',d.FORNECEDOR),
  line('NF',d.NF),
  line('EMISSAO',date),
  line('CENTRO',d.CENTRO),
  line('DEPOSITO',d.DEPOSITO),
- '--------------------------------',
- '       AGUARDANDO REGULARIZACAO',
- '================================'
+ '------------------------------',
+ 'AGUARDANDO',
+ '==============================',
+ 'SOLICITADO EM: '+requestedAt
  ].join('\n');
- const message='*SOLICITAÇÃO DE REGULARIZAÇÃO DE NOTA FISCAL*\n\n```\n'+receipt+'\n```';
+ const fence=String.fromCharCode(96).repeat(3);
+ const message=fence+'\n'+receipt+'\n'+fence;
  const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
  $('contactsModal').hidden=true;
  const win=window.open(url,'_blank','noopener,noreferrer');
