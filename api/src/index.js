@@ -196,12 +196,13 @@ async function searchInvoice(env, key) {
   const keyIndex = columnIndex(table.headers, "CHAVE");
   const idIndex = columnIndex(table.headers, "ID");
   const result = [];
-  table.rows.forEach(function(row) {
+  table.rows.forEach(function(row, index) {
     const shown = Array.isArray(row) ? row : [];
     if (digitsOnly(shown[keyIndex]) !== key) return;
     result.push({
       id: String(shown[idIndex] == null ? "" : shown[idIndex]).trim(),
       ID: String(shown[idIndex] == null ? "" : shown[idIndex]).trim(),
+      rowNumber: index + 2,
       FORNECEDOR: String(cellValue(shown, table.headers, "FORNECEDOR")),
       CNPJ: String(cellValue(shown, table.headers, "CNPJ")),
       NF: String(cellValue(shown, table.headers, "NF")),
@@ -240,11 +241,24 @@ async function updateInvoice(env, key, requested, user) {
   const seenIds = new Set();
   const seenRows = new Set();
 
+  let maxNumericId = 0;
+  table.rows.forEach(function(row) {
+    const raw = String((Array.isArray(row) ? row[idIndex] : "") == null ? "" : row[idIndex]).trim();
+    if (/^\d+$/.test(raw)) {
+      const numeric = Number(raw);
+      if (Number.isSafeInteger(numeric) && numeric > maxNumericId) maxNumericId = numeric;
+    }
+  });
+
   requested.forEach(function(item) {
     const itemId = String(item && item.id != null ? item.id : "").trim();
-    if (!itemId) throw new HttpError(400, "Item sem identificador.");
-    if (seenIds.has(itemId)) throw new HttpError(400, "O mesmo item foi enviado mais de uma vez.");
-    seenIds.add(itemId);
+    const suppliedRowNumber = Number(item && item.rowNumber);
+    const hasRowNumber = Number.isSafeInteger(suppliedRowNumber) && suppliedRowNumber >= 2;
+    if (!itemId && !hasRowNumber) {
+      throw new HttpError(400, "Item sem ID e sem referência de linha. Consulte a nota novamente.");
+    }
+    if (itemId && seenIds.has(itemId)) throw new HttpError(400, "O mesmo ID de item foi enviado mais de uma vez.");
+    if (itemId) seenIds.add(itemId);
 
     const received = item.recebido === true || String(item.recebido).toLowerCase() === "sim";
     const quantity = Number(item.qtdRecebida);
@@ -252,19 +266,33 @@ async function updateInvoice(env, key, requested, user) {
     if (received && quantity < 1) throw new HttpError(400, "Informe a quantidade do item recebido.");
     if (!received && quantity !== 0) throw new HttpError(400, "Para marcar Não recebido, a quantidade deve ser zero.");
 
-    const matches = [];
-    table.rows.forEach(function(row, index) {
+    let matches = [];
+    if (hasRowNumber) {
+      const rowIndex = suppliedRowNumber - 2;
+      const row = table.rows[rowIndex];
       const shown = Array.isArray(row) ? row : [];
+      const rowKey = digitsOnly(shown[keyIndex]);
       const rowId = String(shown[idIndex] == null ? "" : shown[idIndex]).trim();
-      if (rowId === itemId && digitsOnly(shown[keyIndex]) === key) {
-        matches.push({ rowNumber: index + 2, row: shown });
+      if (row && rowKey === key && (!itemId || rowId === itemId)) {
+        matches.push({ rowNumber: suppliedRowNumber, row: shown });
       }
-    });
+    } else {
+      table.rows.forEach(function(row, index) {
+        const shown = Array.isArray(row) ? row : [];
+        const rowId = String(shown[idIndex] == null ? "" : shown[idIndex]).trim();
+        if (rowId === itemId && digitsOnly(shown[keyIndex]) === key) {
+          matches.push({ rowNumber: index + 2, row: shown });
+        }
+      });
+    }
     if (matches.length !== 1) {
-      throw new HttpError(409, matches.length > 1 ? "ID de item duplicado para esta nota." : "Item não encontrado para esta chave.");
+      throw new HttpError(409, matches.length > 1 ? "ID de item duplicado para esta nota." : "Item não encontrado para esta chave. Consulte a nota novamente.");
     }
 
     const found = matches[0];
+    if (seenRows.has(found.rowNumber)) throw new HttpError(400, "A solicitação contém uma linha repetida.");
+    seenRows.add(found.rowNumber);
+
     if (Object.prototype.hasOwnProperty.call(item, "expectedRecebido") &&
         Object.prototype.hasOwnProperty.call(item, "expectedQtdRecebida")) {
       const expectedReceived = item.expectedRecebido === true;
@@ -274,14 +302,20 @@ async function updateInvoice(env, key, requested, user) {
         throw new HttpError(409, "conflict");
       }
     }
-    if (seenRows.has(found.rowNumber)) throw new HttpError(400, "A solicitação contém uma linha repetida.");
-    seenRows.add(found.rowNumber);
+
     const invoiceQuantity = toNumber(found.row[invoiceQuantityIndex]);
     if (quantity > invoiceQuantity) throw new HttpError(400, "Quantidade recebida não pode superar QTD NF.");
 
+    const currentId = String(found.row[idIndex] == null ? "" : found.row[idIndex]).trim();
+    let finalId = currentId;
+    if (!finalId) {
+      maxNumericId += 1;
+      finalId = String(maxNumericId).padStart(6, "0");
+    }
     updates.push({
       rowNumber: found.rowNumber,
-      id: itemId,
+      id: finalId,
+      assignId: !currentId,
       material: String(found.row[materialIndex] || ""),
       previousReceived: normalizeReceived(found.row[receivedIndex]),
       previousQuantity: toNumber(found.row[receivedQuantityIndex]),
@@ -299,11 +333,13 @@ async function updateInvoice(env, key, requested, user) {
   }
 
   updates.forEach(function(item) {
-    [
+    const fields = [
       { column: receivedIndex, value: item.received ? "Sim" : "Não" },
       { column: receivedQuantityIndex, value: item.quantity },
       { column: statusIndex, value: item.received ? "RECEBIDO" : "AGUARDANDO CONFIRMACAO" }
-    ].forEach(function(field) {
+    ];
+    if (item.assignId) fields.push({ column: idIndex, value: item.id });
+    fields.forEach(function(field) {
       requests.push({ updateCells: {
         range: {
           sheetId: dataSheet.sheetId,
@@ -378,10 +414,9 @@ async function updateInvoice(env, key, requested, user) {
   });
 
   return updates.map(function(item) {
-    return { id: item.id, recebido: item.received, qtdRecebida: item.quantity };
+    return { id: item.id, rowNumber: item.rowNumber, recebido: item.received, qtdRecebida: item.quantity };
   });
 }
-
 
 function safeDriveName(value) {
   return String(value || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 150) || "NOTA";
