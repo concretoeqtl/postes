@@ -660,7 +660,7 @@ function resetDocumentPages(){
  if($('attachmentStatus'))$('attachmentStatus').textContent='Nenhuma página digitalizada.';
  if($('docHint'))$('docHint').textContent='A câmera abre dentro do aplicativo. Depois da captura, você poderá conferir e ajustar os quatro cantos.';
  if($('startDocCamera')){$('startDocCamera').title='ABRIR SCANNER';$('startDocCamera').setAttribute('aria-label','ABRIR SCANNER')}
- if($('importDoc'))$('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||false;
+ if($('importDoc'))$('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
 }
 function renderAttachmentPanel(){
  const attached=items.map(x=>String(x.ANEXOS||'').trim()).find(Boolean)||'';const label=$('attachmentStatus');label.textContent='';const tray=$('docPages');tray.replaceChildren();
@@ -671,7 +671,7 @@ function renderDocumentPages(){
  const tray=$('docPages');tray.replaceChildren();
  if(documentPdfFile){const card=element('div','');card.className='doc-page pdf-card';card.innerHTML='<svg class="icon"><use href="#i-file"></use></svg>';const name=element('strong','PDF');name.title=documentPdfFile.name;const remove=element('button','×');remove.type='button';remove.className='remove-attachment';remove.title='REMOVER ANEXO';remove.onclick=()=>{documentPdfFile=null;renderDocumentPages()};card.append(name,remove);tray.append(card);$('uploadControls').hidden=false;$('startDocCamera').disabled=true;$('importDoc').disabled=false;return}
  documentPages.forEach((canvas,index)=>{const card=element('div','');card.className='doc-page';const image=document.createElement('img');image.alt='PÁGINA '+String(index+1).padStart(2,'0');image.src=canvas.toDataURL('image/jpeg',.88);const remove=element('button','×');remove.type='button';remove.className='remove-attachment';remove.title='REMOVER ANEXO';remove.onclick=()=>{documentPages.splice(index,1);renderDocumentPages()};const number=element('span',String(index+1).padStart(2,'0'));number.className='page-number';card.append(image,remove,number);tray.append(card)});
- $('uploadControls').hidden=documentPages.length===0;$('startDocCamera').disabled=false||!!items.some(x=>String(x.ANEXOS||'').trim());$('importDoc').disabled=false||!!items.some(x=>String(x.ANEXOS||'').trim());
+ $('uploadControls').hidden=documentPages.length===0;$('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());$('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
 }
 async function getScanDocument(){
  if(scanDocumentModule?.createCornerEditor)return scanDocumentModule;
@@ -750,14 +750,14 @@ async function closeDocumentCamera(){
  const video=$('docVideo');
  if(video){try{video.pause()}catch{}video.srcObject=null}
  $('docCamera').hidden=true;
- $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||false;
+ $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
 }
 function cancelDocumentCornerEditor(){
  const editor=docCornerEditor;docCornerEditor=null;docCurrentImage=null;
  $('cornerEditorPanel').hidden=true;
  $('editorHost').replaceChildren();
  if(editor){try{editor.destroy()}catch{}}
- $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||false;
+ $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
  $('docHint').textContent='Ajuste cancelado. Você pode capturar a nota novamente.';
 }
 async function completeDocumentPage(image,corners){
@@ -847,14 +847,14 @@ async function importDocumentFile(file){
  }catch(error){
   $('docHint').textContent=error.message||'Não foi possível importar o anexo.';
  }finally{
-  $('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||false;
+  $('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
   $('docFile').value='';
  }
 }
 $('importDoc').onclick=()=>{if(!busy&&!false)$('docFile').click()};
 $('docFile').onchange=async event=>{const file=event.target.files?.[0];if(file)await importDocumentFile(file)};
 $('startDocCamera').onclick=async()=>{
- if(busy||false||items.some(x=>String(x.ANEXOS||'').trim()))return;
+ if(busy||items.some(x=>String(x.ANEXOS||'').trim()))return;
  $('startDocCamera').disabled=true;
  $('docHint').textContent='Solicitando acesso à câmera…';
  try{
