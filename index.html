@@ -49,6 +49,19 @@ article:has(.switch input:checked){border-color:#9bc9c0}.summary{border-radius:1
 @media(max-width:600px){#loginScene{display:block;max-width:430px;margin:14px auto;border-radius:26px}.art{min-height:0;height:clamp(154px,25svh,230px);background-size:auto 270%;background-repeat:no-repeat;background-position:center 21%}#entry{padding:20px}article{grid-template-columns:minmax(0,1fr) 142px}.info{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*,*:before{transition:none!important}}
 
+
+.modal-backdrop{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:16px;background:#071a2dcc;backdrop-filter:blur(5px)}
+.modal-card{width:min(100%,430px);max-height:min(88svh,720px);overflow:auto;padding:21px;border:1px solid #d7e5f0;border-radius:22px;background:#fff;box-shadow:0 22px 70px #061b3540}
+.modal-card.compact{width:min(100%,390px)}.modal-title{margin:0 0 8px;color:#163d61;font-size:1.05rem;font-weight:950;letter-spacing:.04em}
+.modal-copy{margin:0 0 18px;color:#61788e;font-size:.86rem;line-height:1.45}.modal-actions{display:flex;gap:9px;margin-top:18px}
+.modal-actions button{flex:1;min-width:0;min-height:46px;padding:10px 12px;border-radius:13px;font-size:.76rem;font-weight:850}
+.modal-actions .secondary{background:#edf3f8;color:#315574}.modal-actions .primary{background:linear-gradient(110deg,#087b5a,#126b4f);color:#fff}
+.regularization-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}.regularization-grid .full{grid-column:1/-1}
+.regularization-grid .receive-field{font-size:.65rem}.regularization-grid .receive-field input{font-size:.82rem}
+.contact-list{display:grid;gap:8px;margin-top:12px}.contact-option{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 13px;border:1px solid #dce7f0;border-radius:13px;background:#f8fbfe;color:#173d60;text-align:left}
+.contact-option strong{flex:1;font-size:.84rem}.contact-option .contact-icon{color:#16865d;font-size:1.2rem}
+.modal-error{min-height:18px;margin:9px 0 0;color:#b42318;font-size:.75rem;font-weight:700}
+@media(max-width:380px){.modal-card{padding:17px}.regularization-grid{gap:10px 7px}}
 #receivingData{margin:0 12px 18px;padding:15px;border:1px solid #d5e4f0;border-radius:20px;background:linear-gradient(145deg,#fff,#f1f8fe);box-shadow:0 7px 20px #214e7010}
 .receive-head{margin-bottom:13px;color:#214d70;font-size:.78rem;font-weight:950;letter-spacing:.16em}
 .receive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
@@ -318,7 +331,16 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
   </div>
  </section>
  <footer><button id="openLatest" type="button" hidden aria-label="ABRIR ÚLTIMA NOTA"><svg class="icon"><use href="#i-check"></use></svg></button><button id="save" type="button" hidden aria-label="CONFIRMAR RECEBIMENTO"><svg class="icon"><use href="#i-check"></use></svg><span class="sr-only">CONFIRMAR RECEBIMENTO</span></button></footer>
-</div><p role="status" id="msg"></p></main><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</div>
+<div id="notFoundModal" class="modal-backdrop" hidden><section class="modal-card compact" role="dialog" aria-modal="true" aria-labelledby="notFoundTitle"><h2 id="notFoundTitle" class="modal-title">NOTA FISCAL NÃO ENCONTRADA</h2><p class="modal-copy">A nota fiscal informada não consta na base de dados.</p><div class="modal-actions"><button id="cancelNotFound" type="button" class="secondary">CANCELAR</button><button id="startRegularization" type="button" class="primary">SOLICITAR REGULARIZAÇÃO</button></div></section></div>
+<div id="regularizationModal" class="modal-backdrop" hidden><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="regularizationTitle"><h2 id="regularizationTitle" class="modal-title">SOLICITAR REGULARIZAÇÃO</h2><p class="modal-copy">Informe os dados da nota fiscal para encaminhar ao responsável.</p><form id="regularizationForm"><div class="regularization-grid">
+<div class="receive-field full" data-option-field="FORNECEDOR"><label for="regularizationSupplier">FORNECEDOR</label><div class="receive-control"><input id="regularizationSupplier" type="text" autocomplete="off" placeholder="Selecionar fornecedor" required><button type="button" aria-label="OPÇÕES FORNECEDOR" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+<label class="receive-field">NF<input id="regularizationInvoice" type="text" inputmode="numeric" autocomplete="off" placeholder="NÚMERO DA NF" required></label><label class="receive-field">DATA EMISSÃO<input id="regularizationDate" type="date" required></label>
+<div class="receive-field" data-option-field="CENTRO"><label for="regularizationCentro">CENTRO</label><div class="receive-control"><input id="regularizationCentro" type="text" autocomplete="off" placeholder="Selecionar" required><button type="button" aria-label="OPÇÕES CENTRO" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+<div class="receive-field" data-option-field="DEPOSITO"><label for="regularizationDeposito">DEPÓSITO</label><div class="receive-control"><input id="regularizationDeposito" type="text" autocomplete="off" placeholder="Selecionar" required><button type="button" aria-label="OPÇÕES DEPÓSITO" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+</div><p id="regularizationError" class="modal-error" role="alert"></p><div class="modal-actions"><button id="cancelRegularization" type="button" class="secondary">CANCELAR</button><button type="submit" class="primary">SOLICITAR</button></div></form></section></div>
+<div id="contactsModal" class="modal-backdrop" hidden><section class="modal-card compact" role="dialog" aria-modal="true" aria-labelledby="contactsTitle"><h2 id="contactsTitle" class="modal-title">ENVIAR SOLICITAÇÃO</h2><p class="modal-copy">Selecione o responsável para abrir a conversa no WhatsApp.</p><div id="contactsList" class="contact-list"></div><p id="contactsError" class="modal-error" role="alert"></p><div class="modal-actions"><button id="cancelContacts" type="button" class="secondary">VOLTAR</button></div></section></div>
+<p role="status" id="msg"></p></main><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script type="module">
 import { FIREBASE_CONFIG, APPS_SCRIPT_URL } from "./assets/js/config.js";
 const $=id=>document.getElementById(id);
@@ -561,13 +583,58 @@ async function search(){
   else{rows=await apiRequest({action:'buscar',chave:k})}
   if(rev!==revision)return;
   $('key').value=k;
-  if(!rows.length){status('Nota fiscal não encontrada.');return}
+  if(!rows.length){
+    try{receivingOptions=test?{}:await apiRequest({action:'opcoes'});}catch(error){receivingOptions={};}
+    showNotFoundModal();status('NOTA FISCAL NÃO ENCONTRADA.');return;
+   }
   receivingOptions=test?{}:await apiRequest({action:'opcoes'});
   items=rows;loaded=k;render();rememberRecentNote(k,rows);showInvoiceScreen();status('');
  }catch(e){
   $('key').value=k;
   status(e && e.message ? e.message : 'Consulta indisponível. Verifique sua conexão e seu acesso.');
  }
+}
+
+function showNotFoundModal(){$('notFoundModal').hidden=false;$('cancelNotFound').focus();}
+function closeNotFoundToScanner(){$('notFoundModal').hidden=true;$('key').value='';clearNote();$('key').value='';status('');$('scan').focus();}
+$('cancelNotFound').onclick=closeNotFoundToScanner;
+$('startRegularization').onclick=()=>{
+ $('notFoundModal').hidden=true;const today=todayInputDate(),year=Number(today.slice(0,4)),date=$('regularizationDate');date.min=(year-1)+'-01-01';date.max=year+'-12-31';date.value=today;
+ $('regularizationSupplier').value='';$('regularizationInvoice').value='';$('regularizationCentro').value='';$('regularizationDeposito').value='';$('regularizationError').textContent='';
+ ['FORNECEDOR','CENTRO','DEPOSITO'].forEach(bindRegularizationOptions);$('regularizationModal').hidden=false;$('regularizationSupplier').focus();
+};
+function bindRegularizationOptions(field){
+ const ids={FORNECEDOR:'regularizationSupplier',CENTRO:'regularizationCentro',DEPOSITO:'regularizationDeposito'},input=$(ids[field]),wrap=input.closest('[data-option-field]'),menu=wrap.querySelector('.receive-menu');
+ const draw=()=>{const q=input.value.trim().toLocaleLowerCase('pt-BR'),values=receivingOptions[field]||[];menu.replaceChildren();values.filter(v=>!q||v.toLocaleLowerCase('pt-BR').includes(q)).slice(0,100).forEach(v=>{const b=element('button',v);b.type='button';b.onclick=()=>{input.value=v;menu.hidden=true;};menu.append(b);});if(!menu.childElementCount)menu.append(element('span',values.length?'NENHUMA OPÇÃO ENCONTRADA':'OPÇÕES AINDA NÃO CADASTRADAS'));};
+ input.oninput=()=>{draw();menu.hidden=false;};input.onfocus=()=>{draw();menu.hidden=false;};wrap.querySelector('.receive-arrow').onclick=()=>{if(menu.hidden){draw();menu.hidden=false;input.focus();}else menu.hidden=true;};input.onkeydown=e=>{if(e.key==='Escape')menu.hidden=true;};
+}
+$('regularizationInvoice').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').replace(/^0+/,'');};
+$('cancelRegularization').onclick=()=>{$('regularizationModal').hidden=true;$('notFoundModal').hidden=false;};
+$('cancelContacts').onclick=()=>{$('contactsModal').hidden=true;$('regularizationModal').hidden=false;};
+let pendingRegularization=null;
+$('regularizationForm').onsubmit=async e=>{
+ e.preventDefault();$('regularizationError').textContent='';
+ const d={FORNECEDOR:$('regularizationSupplier').value.trim(),NF:$('regularizationInvoice').value.trim(),EMISSAO:$('regularizationDate').value,CENTRO:$('regularizationCentro').value.trim(),DEPOSITO:$('regularizationDeposito').value.trim(),CHAVE:$('key').value.trim()};
+ if(!/^\d{44}$/.test(d.CHAVE)){$('regularizationError').textContent='CHAVE DE ACESSO INVÁLIDA. VOLTE E CONSULTE NOVAMENTE.';return;}
+ if(!d.FORNECEDOR||!d.NF||!d.EMISSAO||!d.CENTRO||!d.DEPOSITO){$('regularizationError').textContent='PREENCHA TODOS OS CAMPOS.';return;}
+ if(!/^[1-9]\d*$/.test(d.NF)){$('regularizationError').textContent='NF DEVE CONTER SOMENTE NÚMEROS E NÃO PODE COMEÇAR COM ZERO.';return;}
+ if(d.EMISSAO<$('regularizationDate').min||d.EMISSAO>$('regularizationDate').max){$('regularizationError').textContent='DATA FORA DO PERÍODO PERMITIDO.';return;}
+ for(const field of ['FORNECEDOR','CENTRO','DEPOSITO']){const options=receivingOptions[field]||[];if(options.length&&!options.includes(d[field])){$('regularizationError').textContent='SELECIONE UMA OPÇÃO VÁLIDA PARA '+field+'.';return;}}
+ pendingRegularization=d;$('regularizationModal').hidden=true;await loadRegularizationContacts();
+};
+async function loadRegularizationContacts(){
+ $('contactsList').replaceChildren();$('contactsError').textContent='CARREGANDO CONTATOS…';$('contactsModal').hidden=false;
+ try{const r=await fetch('./json/contatos.json',{cache:'no-store'});if(!r.ok)throw Error('NÃO FOI POSSÍVEL CARREGAR JSON/CONTATOS.JSON.');
+  const data=await r.json(),contacts=Array.isArray(data.responsaveis)?data.responsaveis:[];$('contactsList').replaceChildren();$('contactsError').textContent='';if(!contacts.length)throw Error('NENHUM RESPONSÁVEL CADASTRADO.');
+  contacts.forEach(c=>{const name=String(c.nome||'').trim().toLocaleUpperCase('pt-BR'),phone=String(c.telefone||'').replace(/\D/g,'');if(!name||!phone)return;const b=element('button','');b.type='button';b.className='contact-option';b.append(element('span','●'),element('strong',name));b.onclick=()=>openRegularizationWhatsApp(name,phone);$('contactsList').append(b);});
+  if(!$('contactsList').childElementCount)throw Error('NENHUM CONTATO VÁLIDO NO JSON.');
+ }catch(err){$('contactsError').textContent=err.message||'ERRO AO CARREGAR CONTATOS.';}
+}
+function openRegularizationWhatsApp(name,phone){
+ if(!pendingRegularization)return;const d=pendingRegularization,date=d.EMISSAO.split('-').reverse().join('/');
+ const message=['*SOLICITAÇÃO DE REGULARIZAÇÃO DE NOTA FISCAL*','',
+ '*FORNECEDOR:* '+d.FORNECEDOR,'*NF:* '+d.NF,'*DATA EMISSÃO:* '+date,'*CENTRO:* '+d.CENTRO,'*DEPÓSITO:* '+d.DEPOSITO,'*CHAVE DE ACESSO:* '+d.CHAVE].join('\n').toLocaleUpperCase('pt-BR');
+ const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);$('contactsModal').hidden=true;const win=window.open(url,'_blank','noopener,noreferrer');if(!win)window.location.href=url;status('SOLICITAÇÃO PREPARADA PARA '+name+'. CONFIRME O ENVIO NO WHATSAPP.');
 }
 $('find').onclick=search;$('key').oninput=()=>{revision++;clearNote();status('')};
 
