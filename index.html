@@ -324,6 +324,34 @@ html[data-theme="dark"] .secondary,html[data-theme="dark"] button.alt{background
 @media(max-width:600px){.dockwrap{padding:10px 8px 14px}.dock{gap:6px;padding:6px 7px}.dock-btn,#scan.dock-btn{width:44px;height:44px;min-height:44px}}
 @media(prefers-reduced-motion:reduce){.dock-btn,button{transition:none!important}}
 
+
+/* ---------- Carrossel 3D das etapas de conferência ---------- */
+.receive-carousel{position:relative;margin:8px auto 18px;padding:6px 0 0;max-width:850px}
+.carousel-deck{height:min(66vh,680px);min-height:430px;position:relative;perspective:1300px;perspective-origin:50% 42%;touch-action:pan-y;overflow:visible}
+.carousel-panel{position:absolute;inset:0 auto 26px 50%;width:min(86%,680px);overflow:auto;overscroll-behavior:contain;transform-origin:center center;background:#fff;border:1px solid #d9e7f4;border-radius:22px;box-shadow:0 28px 55px -30px rgba(7,48,91,.36),0 6px 18px rgba(12,57,102,.08);padding:0;transition:transform .48s cubic-bezier(.2,.85,.25,1),opacity .35s,filter .35s;will-change:transform,opacity}
+.carousel-panel>[hidden]{display:none!important}
+.carousel-panel[data-position="0"]{transform:translateX(-50%) translateZ(0) scale(1);opacity:1;z-index:5;filter:none;pointer-events:auto}
+.carousel-panel[data-position="-1"]{transform:translateX(calc(-50% - 58%)) translateZ(-180px) rotateY(22deg) scale(.86);opacity:.55;z-index:3;filter:saturate(.7);pointer-events:none}
+.carousel-panel[data-position="1"]{transform:translateX(calc(-50% + 58%)) translateZ(-180px) rotateY(-22deg) scale(.86);opacity:.55;z-index:3;filter:saturate(.7);pointer-events:none}
+.carousel-panel[data-position="-2"],.carousel-panel[data-position="2"]{opacity:0;pointer-events:none;z-index:1}
+.carousel-panel>section,.carousel-panel>#result{border:0!important;border-radius:inherit!important;box-shadow:none!important;margin:0!important;min-height:100%;background:transparent!important}
+.carousel-panel[data-position="0"]{overflow-y:auto}
+.carousel-panel:not([data-position="0"])>*{pointer-events:none}
+.carousel-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px auto 0;color:#45617d;font-size:12px;font-weight:700;letter-spacing:.04em}
+.carousel-controls>button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:#fff;border:1px solid #d8e5f1;color:#175b9d;font-size:23px;line-height:1}
+.carousel-controls>button:disabled{opacity:.3}
+.carousel-dots{display:flex;align-items:center;gap:6px}
+.carousel-dots button{width:7px;height:7px;min-height:7px;padding:0;border-radius:99px;background:#c6d7e8;transition:width .25s,background .25s}
+.carousel-dots button[aria-current="step"]{width:22px;background:#0757a6}
+#carouselCaption{min-width:130px;text-align:center}
+html[data-theme="dark"] .carousel-panel{background:#14263a;border-color:#29445f;box-shadow:0 28px 55px -30px rgba(0,0,0,.8),0 6px 18px rgba(0,0,0,.25)}
+html[data-theme="dark"] .carousel-panel>section,html[data-theme="dark"] .carousel-panel>#result{background:transparent!important}
+html[data-theme="dark"] .carousel-controls{color:#a9c4df}
+html[data-theme="dark"] .carousel-controls>button{background:#1a3048;color:#9dcaff;border-color:#29445f}
+html[data-theme="dark"] .carousel-dots button{background:#405a73}
+html[data-theme="dark"] .carousel-dots button[aria-current="step"]{background:#4da3ff}
+@media(max-width:650px){.carousel-deck{height:clamp(420px,65vh,650px);min-height:420px}.carousel-panel{width:90%;inset:0 auto 24px 50%;border-radius:20px}.carousel-panel[data-position="-1"]{transform:translateX(calc(-50% - 67%)) translateZ(-150px) rotateY(17deg) scale(.82);opacity:.34}.carousel-panel[data-position="1"]{transform:translateX(calc(-50% + 67%)) translateZ(-150px) rotateY(-17deg) scale(.82);opacity:.34}.carousel-controls{gap:9px}}
+
 </style>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6m-3-3h6"/></symbol><symbol id="i-enter" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
@@ -357,8 +385,10 @@ html[data-theme="dark"] .secondary,html[data-theme="dark"] button.alt{background
  <div class="home-stats"><div><small>ITENS</small><strong id="homeItemCount">00</strong></div><span class="stats-divider"></span><div><small>QTD</small><strong id="homeQuantityCount">00</strong></div></div><div id="recentPanel" hidden></div>
  <div id="manual" hidden><div class="keyline"><input id="key" aria-label="CHAVE DE ACESSO DE 44 DÍGITOS" inputmode="numeric" placeholder="44 DÍGITOS"><button id="find" type="button" aria-label="BUSCAR"><svg class="icon"><use href="#i-enter"></use></svg></button></div><small class="key-hint">INFORME A CHAVE DE ACESSO COM 44 DÍGITOS.</small></div></section>
  <div class="scan-area" id="scanArea" hidden><button id="stop" type="button" title="VOLTAR" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><div id="reader"><div class="placeholder" id="scanPlaceholder"></div></div></div>
- <div id="result" hidden></div>
- <section id="attachment" hidden><div class="attach-head"><strong>ANEXOS</strong><span id="attachmentStatus" role="status" class="sr-only"></span></div><div class="attach-content-row"><div class="attach-actions">
+ <div class="receive-carousel" id="receiveCarousel" hidden>
+  <div class="carousel-deck" id="carouselDeck">
+   <div class="carousel-panel" data-step="0"><div id="result" hidden></div></div>
+   <div class="carousel-panel" data-step="1"><section id="attachment" hidden><div class="attach-head"><strong>ANEXOS</strong><span id="attachmentStatus" role="status" class="sr-only"></span></div><div class="attach-content-row"><div class="attach-actions">
  <button type="button" id="startDocCamera" title="ABRIR SCANNER" aria-label="ABRIR SCANNER"><svg class="icon"><use href="#i-camera"></use></svg></button><button type="button" id="importDoc" title="IMPORTAR ANEXO" aria-label="IMPORTAR ANEXO"><svg class="icon"><use href="#i-upload"></use></svg></button><input id="docFile" type="file" accept="image/*,application/pdf,.pdf"></div><div id="docPages"></div></div>
  <div id="docHint" class="sr-only"></div><div id="uploadControls" hidden><button type="button" id="clearPages" class="clear-pages" aria-label="LIMPAR ANEXOS"><svg class="icon"><use href="#i-trash"></use></svg></button></div>
  <div id="docCamera" hidden><div class="overlay-header"><button id="closeDocCamera" type="button" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><strong>CAPTURAR ANEXO</strong><span></span></div><span id="scannerStatus" class="sr-only"></span><div id="docCameraView"><video id="docVideo" playsinline muted autoplay></video></div><div class="capture-controls"><button id="capturePage" type="button" aria-label="CAPTURAR E AJUSTAR"><svg class="icon"><use href="#i-camera"></use></svg></button></div></div>
@@ -366,9 +396,8 @@ html[data-theme="dark"] .secondary,html[data-theme="dark"] button.alt{background
  <div class="editor-tools"><button id="autoCorners" type="button" aria-label="AUTO AJUSTE"><svg class="icon"><use href="#i-auto"></use></svg></button><button id="rotateDoc" type="button" aria-label="GIRAR"><svg class="icon"><use href="#i-rotate"></use></svg></button><button id="toggleCropGuide" type="button" aria-label="RECORTAR"><svg class="icon"><use href="#i-crop"></use></svg></button><button id="toggleFineAdjust" type="button" aria-label="AJUSTE FINO"><svg class="icon"><use href="#i-sliders"></use></svg></button></div>
  <div id="fineAdjustPanel" hidden><div class="corner-pick"><button data-corner="topLeft" class="active">SUP. ESQ.</button><button data-corner="topRight">SUP. DIR.</button><button data-corner="bottomRight">INF. DIR.</button><button data-corner="bottomLeft">INF. ESQ.</button></div><div class="nudge-controls"><button data-nudge="up">↑</button><button data-nudge="left">←</button><button data-nudge="down">↓</button><button data-nudge="right">→</button><button id="nudgeStep">1 PX</button></div></div>
  <div class="editor-confirm"><button id="confirmCornerCrop" type="button" aria-label="APLICAR"><svg class="icon"><use href="#i-check"></use></svg></button></div><span id="cornerEditorStatus" class="sr-only"></span></div>
- </section>
- 
- <section id="receivingData" hidden>
+ </section></div>
+   <div class="carousel-panel" data-step="2"><section id="receivingData" hidden>
   <div class="receive-head"><strong>DADOS RECEBIMENTO</strong></div>
   <div class="receive-grid">
    <label class="receive-field">DATA RECEBIMENTO<input id="receiveDate" type="date" required></label>
@@ -377,7 +406,10 @@ html[data-theme="dark"] .secondary,html[data-theme="dark"] button.alt{background
    <div class="receive-field" data-option-field="PARCEIRA"><label for="receiveParceira">PARCEIRA</label><div class="receive-control"><input id="receiveParceira" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES PARCEIRA" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
    <div class="receive-field" data-option-field="CIDADE"><label for="receiveCidade">CIDADE</label><div class="receive-control"><input id="receiveCidade" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES CIDADE" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
   </div>
- </section>
+ </section></div>
+  </div>
+  <div class="carousel-controls"><button type="button" id="carouselPrev" aria-label="ETAPA ANTERIOR">‹</button><div class="carousel-dots"><button type="button" data-step-go="0" aria-label="ITENS"></button><button type="button" data-step-go="1" aria-label="ANEXOS"></button><button type="button" data-step-go="2" aria-label="DADOS DO RECEBIMENTO"></button></div><span id="carouselCaption">ITENS</span><button type="button" id="carouselNext" aria-label="PRÓXIMA ETAPA">›</button></div>
+ </div>
  <footer><button id="openLatest" type="button" hidden aria-label="ABRIR ÚLTIMA NOTA"><svg class="icon"><use href="#i-check"></use></svg></button><button id="save" type="button" hidden aria-label="CONFIRMAR RECEBIMENTO"><svg class="icon"><use href="#i-check"></use></svg><span class="sr-only">CONFIRMAR RECEBIMENTO</span></button></footer>
 </div>
 <div id="notFoundModal" class="modal-backdrop" hidden><section class="modal-card compact" role="dialog" aria-modal="true" aria-labelledby="notFoundTitle"><h2 id="notFoundTitle" class="modal-title">NOTA FISCAL NÃO ENCONTRADA</h2><p class="modal-copy">A nota fiscal informada não consta na base de dados.</p><div class="modal-actions"><button id="cancelNotFound" type="button" class="secondary">CANCELAR</button><button id="startRegularization" type="button" class="primary">SOLICITAR REGULARIZAÇÃO</button></div></section></div>
@@ -401,8 +433,17 @@ applyTheme(localStorage.getItem(themeKey)==='dark'?'dark':'light');
 $('themeToggle').onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';localStorage.setItem(themeKey,next);applyTheme(next)};
 
 function setDockActive(id){['openManual','homeImport','scan','homeHistory'].forEach(key=>$(key).toggleAttribute('aria-current',key===id));}
-function showHomeScreen(){setDockActive('');$('lookupPanel').hidden=false;$('result').hidden=true;$('attachment').hidden=true;$('receivingData').hidden=true;$('save').hidden=true;$('openLatest').hidden=!loaded;$('headerHome').hidden=false;$('headerInvoice').hidden=true;$('manual').open=false;$('manual').hidden=true;$('homeImport').disabled=false}
-function showInvoiceScreen(){$('lookupPanel').hidden=true;$('result').hidden=false;$('attachment').hidden=false;$('receivingData').hidden=false;$('save').hidden=false;$('openLatest').hidden=true;$('headerHome').hidden=true;$('headerInvoice').hidden=false}
+function showHomeScreen(){setDockActive('');$('receiveCarousel').hidden=true;$('lookupPanel').hidden=false;$('result').hidden=true;$('attachment').hidden=true;$('receivingData').hidden=true;$('save').hidden=true;$('openLatest').hidden=!loaded;$('headerHome').hidden=false;$('headerInvoice').hidden=true;$('manual').open=false;$('manual').hidden=true;$('homeImport').disabled=false}
+let receiveStep=0,carouselStartX=0;
+const stepNames=['ITENS','ANEXOS','DADOS DO RECEBIMENTO'];
+function setReceiveStep(step){receiveStep=Math.max(0,Math.min(2,step));document.querySelectorAll('.carousel-panel').forEach(panel=>{const pos=Number(panel.dataset.step)-receiveStep;panel.dataset.position=String(pos);panel.setAttribute('aria-hidden',String(pos!==0))});document.querySelectorAll('[data-step-go]').forEach(dot=>{if(Number(dot.dataset.stepGo)===receiveStep)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current')});$('carouselCaption').textContent=stepNames[receiveStep];$('carouselPrev').disabled=receiveStep===0;$('carouselNext').disabled=receiveStep===2}
+$('carouselPrev').onclick=()=>setReceiveStep(receiveStep-1);
+$('carouselNext').onclick=()=>setReceiveStep(receiveStep+1);
+document.querySelectorAll('[data-step-go]').forEach(dot=>dot.onclick=()=>setReceiveStep(Number(dot.dataset.stepGo)));
+$('carouselDeck').addEventListener('touchstart',e=>{carouselStartX=e.touches[0].clientX},{passive:true});
+$('carouselDeck').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-carouselStartX;if(Math.abs(dx)>55)setReceiveStep(receiveStep+(dx<0?1:-1))},{passive:true});
+setReceiveStep(0);
+function showInvoiceScreen(){$('lookupPanel').hidden=true;$('receiveCarousel').hidden=false;setReceiveStep(0);$('result').hidden=false;$('attachment').hidden=false;$('receivingData').hidden=false;$('save').hidden=false;$('openLatest').hidden=true;$('headerHome').hidden=true;$('headerInvoice').hidden=false}
 function clearNote(){if(docStream)closeDocumentCamera();items=[];loaded='';$('result').replaceChildren();$('result').hidden=true;$('save').hidden=true;$('openLatest').hidden=true;$('attachment').hidden=true;$('manual').open=false;$('manual').hidden=true;$('recentPanel').hidden=true;resetDocumentPages();showHomeScreen()}
 function openWork(){clearNote();$('loginScene').hidden=true;$('work').hidden=false;const user=auth?.currentUser;const name=user?.displayName?.trim()?.split(/\s+/)[0]?.toUpperCase()||user?.email?.trim().split('@')[0]?.toUpperCase()||'USUÁRIO';$('userGreeting').textContent='OLÁ, '+name;$('mode').textContent='RECEBIMENTO DE POSTES';$('key').value=test?testKey:'';showHomeScreen();updateHomeStats([])}
 async function connect(){
