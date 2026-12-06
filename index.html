@@ -35,7 +35,7 @@ button{transition:background .15s,box-shadow .15s}button:active{box-shadow:inset
 #entry h2{font-size:clamp(24px,3vw,33px);line-height:1.1;letter-spacing:-.05em;margin:0 0 18px}
 .tabs{background:#eaf0f7;padding:3px;border-radius:999px;display:flex;margin-bottom:18px}.tabs button{flex:1;background:transparent;color:#506581}.tabs button[aria-pressed=true]{background:white;color:#083d7a;box-shadow:0 2px 8px #2549671a}
 #entry input{margin-top:4px;border-color:#c7d7e8;padding-inline:16px;background:#f8fbff}
-#login button,#scan,#save{background:linear-gradient(110deg,#096ab9,#143c87);color:white}
+#login button,#demo{width:100%}#login button,#scan,#save{background:linear-gradient(110deg,#096ab9,#143c87);color:white}
 #entry>button{margin-top:8px}main:has(#work[hidden]){max-width:980px}body:has(#work[hidden]) header,main:has(#work[hidden])>#heading,main:has(#entry[hidden]) #loginScene{display:none}
 #scan{padding-inline:18px}article{border-radius:19px;grid-template-columns:minmax(0,1fr) 104px 147px;box-shadow:0 2px 8px #204a7010}
 article:has(.switch input:checked){border-color:#9bc9c0}.summary{border-radius:18px;border-top:3px solid #2968a8}
@@ -117,7 +117,7 @@ header{display:none;position:sticky;top:0;z-index:50;width:min(100%,480px);margi
 main{width:min(100%,480px);max-width:480px;min-height:100svh;margin:auto;padding:0 0 10px;overflow:hidden;background:linear-gradient(180deg,#f8fcff,#edf6fd 68%,#e5f1fa);box-shadow:0 0 45px #214c6d0d}#heading{display:none}
 #loginScene{display:flex!important;flex-direction:column;width:100%;height:100svh;min-height:640px;max-height:960px;margin:auto;border:0;border-radius:0;overflow:hidden;background:#06285b}#loginScene .art{position:relative;flex:1;min-height:0;width:100%;background-color:#06295e;background-size:cover;background-position:center 22%;background-repeat:no-repeat}#loginScene .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#031d4b10 50%,#05275e48);pointer-events:none}
 #entry{position:relative;z-index:2;flex:none;width:100%;max-width:none;margin:-3px 0 0;padding:20px 22px max(22px,env(safe-area-inset-bottom));border:0;border-radius:32px 32px 0 0;background:linear-gradient(180deg,#e9f5fd,#f8fcff 60%,#e7f3fc);box-shadow:0 -10px 28px #10487525}#entry h2{display:none}.tabs{display:flex;margin:0 0 15px;padding:4px;border:1px solid #d1dfeb;border-radius:999px;background:#e1edf6}.tabs button{display:grid;place-items:center;flex:1;min-height:48px;padding:7px 12px;border:0;border-radius:999px;background:transparent;color:#44627f}.tabs button[aria-pressed=true]{background:linear-gradient(120deg,#187ac1,#174f91);color:#fff;box-shadow:0 5px 14px #154d8038}
-#login{display:grid;gap:11px}#login label{margin:0}.login-field{display:flex;align-items:center;gap:11px;min-height:53px;padding:0 15px;border:1px solid #d1dfeb;border-radius:999px;background:linear-gradient(180deg,#fff,#f5faff);box-shadow:0 4px 12px #20496a11}.login-field>.icon{width:21px;height:21px;color:#275577}.login-field input{width:100%;height:49px;min-height:49px;margin:0;padding:0;border:0;outline:0;border-radius:0;background:transparent;color:#163d62;font-size:.8rem;font-weight:850}.login-field input::placeholder{color:#617b94;opacity:1}#togglePassword{display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;border:0;background:transparent;color:#536f87}#submitAuth{display:grid;place-items:center;width:104px;height:104px;min-height:104px;margin:18px auto 1px;padding:0;border:4px solid #ddf7ff;border-radius:50%;background:radial-gradient(circle at 34% 25%,#168bd7,#1261a7 58%,#0b3c76);color:#fff;box-shadow:0 0 0 4px #74d7ef,0 0 22px 7px #55c7e877,0 12px 23px #124f8738}
+#login{display:grid;gap:11px}#login label{margin:0}.login-field{display:flex;align-items:center;gap:11px;min-height:53px;padding:0 15px;border:1px solid #d1dfeb;border-radius:999px;background:linear-gradient(180deg,#fff,#f5faff);box-shadow:0 4px 12px #20496a11}.login-field>.icon{width:21px;height:21px;color:#275577}.login-field input{width:100%;height:49px;min-height:49px;margin:0;padding:0;border:0;outline:0;border-radius:0;background:transparent;color:#163d62;font-size:.8rem;font-weight:850}.login-field input::placeholder{color:#617b94;opacity:1}#togglePassword{display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;border:0;background:transparent;color:#536f87}#submitAuth{display:grid;place-items:center;width:104px;height:104px;min-height:104px;margin:18px auto 1px;padding:0;border:4px solid #ddf7ff;border-radius:50%;background:radial-gradient(circle at 34% 25%,#168bd7,#1261a7 58%,#0b3c76);color:#fff;box-shadow:0 0 0 4px #74d7ef,0 0 22px 7px #55c7e877,0 12px 23px #124f8738}.demo-link{display:block;min-height:25px;margin:5px auto 0;padding:4px 10px;border:0;background:transparent;color:#7890a4;font-size:.56rem;font-weight:800;letter-spacing:.12em}
 #work{width:100%;max-width:none;min-height:calc(100svh - 86px);margin:auto;padding:0 0 8px;background:linear-gradient(180deg,#f8fcff,#edf6fd 65%,#e5f1fa)}#lookupPanel{display:flex;flex-direction:column;margin:0;padding:14px 15px;border:0;border-radius:0;background:transparent;box-shadow:none}.scan-stage{display:flex;align-items:center;justify-content:center;padding:29px 0 24px}#scan{display:grid;place-items:center;width:174px;height:174px;min-height:174px;padding:0;border:6px solid #f7fdff;border-radius:50%;background:radial-gradient(circle at 33% 24%,#258fca,#1766a4 58%,#0c3b72);color:#fff;box-shadow:0 0 0 4px #84d6ec,0 0 26px 9px #5bbfdf7d,0 14px 27px #1b568733}#scan .icon{width:62px;height:62px}
 .home-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,350px);margin:7px auto 14px}.home-actions button{display:grid;place-items:center;width:100%;height:76px;min-height:76px;padding:0;border:1px solid #fff;border-radius:21px;background:linear-gradient(145deg,#fff,#e7f2fb);color:#214c70;box-shadow:0 7px 16px #1b527d1a}.home-actions button .icon{width:33px;height:33px}.home-actions button:disabled{opacity:.4}
 .home-stats{display:flex;align-items:center;justify-content:center;gap:21px;width:min(100%,380px);margin:0 auto 10px;padding:10px 17px;border:1px solid #fff;border-radius:20px;background:linear-gradient(110deg,#fff,#eaf5fd);box-shadow:0 7px 17px #1b527d14}.home-stats>div{display:grid;gap:2px;min-width:72px}.home-stats small{color:#6b849a;font-size:.56rem;font-weight:900;letter-spacing:.15em}.home-stats strong{color:#143c64;font-size:1.4rem;font-weight:950}.stats-divider{width:1px;height:37px;background:#cbdde9}
@@ -289,7 +289,7 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
  <div class="tabs"><button id="tabLogin" type="button" aria-pressed="true" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg></button><button id="tabRegister" type="button" aria-pressed="false" aria-label="CADASTRAR"><svg class="icon"><use href="#i-user-plus"></use></svg></button></div>
  <form id="login"><label class="login-field"><svg class="icon"><use href="#i-user"></use></svg><input id="email" type="email" placeholder="USUÁRIO" autocomplete="username" required aria-label="E-MAIL"></label>
  <label class="login-field"><svg class="icon"><use href="#i-lock"></use></svg><input id="pass" type="password" minlength="6" placeholder="SENHA" autocomplete="current-password" required aria-label="SENHA"><button id="togglePassword" type="button" title="MOSTRAR SENHA" aria-label="MOSTRAR SENHA"><svg class="icon"><use href="#i-eye"></use></svg></button></label>
- <button id="submitAuth" type="submit" title="ENTRAR" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg><span class="sr-only">ENTRAR</span></button></form></section><button id="installApp" type="button" hidden aria-label="INSTALAR APLICATIVO" title="INSTALAR APLICATIVO"><svg class="install-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg></button></div>
+ <button id="submitAuth" type="submit" title="ENTRAR" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg><span class="sr-only">ENTRAR</span></button></form><button class="alt demo-link" id="demo" type="button">DEMONSTRAÇÃO</button></section><button id="installApp" type="button" hidden aria-label="INSTALAR APLICATIVO" title="INSTALAR APLICATIVO"><svg class="install-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg></button></div>
 <div id="work" hidden>
  <section id="lookupPanel"><div class="scan-stage"><button id="scan" type="button" title="ESCANEAR NOTA FISCAL" aria-label="ESCANEAR NOTA FISCAL"><svg class="icon"><use href="#i-scan"></use></svg></button></div>
  <div class="home-actions"><button id="openManual" type="button" title="DIGITAR CHAVE" aria-label="DIGITAR CHAVE"><svg class="icon"><use href="#i-keyboard"></use></svg></button><button id="homeImport" type="button" title="IMPORTAR XML DA NOTA FISCAL" aria-label="IMPORTAR XML DA NOTA FISCAL"><svg class="icon"><use href="#i-xml-import"></use></svg></button><button id="homeHistory" type="button" title="HISTÓRICO" aria-label="HISTÓRICO"><svg class="icon"><use href="#i-history"></use></svg></button></div><input id="xmlFile" type="file" accept=".xml,application/xml,text/xml" hidden>
@@ -322,12 +322,13 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
 <script type="module">
 import { FIREBASE_CONFIG, APPS_SCRIPT_URL } from "./assets/js/config.js";
 const $=id=>document.getElementById(id);
-let auth,A,items=[],loaded='',scanner=null,scanRunning=false,scanHandled=false,busy=false,receivingOptions={};
+const testKey='1'.padStart(44,'0');
+let auth,A,test=false,items=[],loaded='',scanner=null,scanRunning=false,scanHandled=false,busy=false,receivingOptions={};
 const status=text=>$('msg').textContent=text;
 function showHomeScreen(){$('lookupPanel').hidden=false;$('result').hidden=true;$('attachment').hidden=true;$('receivingData').hidden=true;$('save').hidden=true;$('openLatest').hidden=!loaded;$('headerHome').hidden=false;$('headerInvoice').hidden=true;$('manual').open=false;$('manual').hidden=true;$('homeImport').disabled=false}
 function showInvoiceScreen(){$('lookupPanel').hidden=true;$('result').hidden=false;$('attachment').hidden=false;$('receivingData').hidden=false;$('save').hidden=false;$('openLatest').hidden=true;$('headerHome').hidden=true;$('headerInvoice').hidden=false}
 function clearNote(){if(docStream)closeDocumentCamera();items=[];loaded='';$('result').replaceChildren();$('result').hidden=true;$('save').hidden=true;$('openLatest').hidden=true;$('attachment').hidden=true;$('manual').open=false;$('manual').hidden=true;$('recentPanel').hidden=true;resetDocumentPages();showHomeScreen()}
-function openWork(){clearNote();$('loginScene').hidden=true;$('work').hidden=false;const user=auth?.currentUser;const name=user?.displayName?.trim()?.split(/\s+/)[0]?.toUpperCase()||user?.email?.trim().split('@')[0]?.toUpperCase()||'USUÁRIO';$('userGreeting').textContent='OLÁ, '+name;$('mode').textContent='RECEBIMENTO DE POSTES';$('key').value='';showHomeScreen();updateHomeStats([])}
+function openWork(){clearNote();$('loginScene').hidden=true;$('work').hidden=false;const user=auth?.currentUser;const name=user?.displayName?.trim()?.split(/\s+/)[0]?.toUpperCase()||user?.email?.trim().split('@')[0]?.toUpperCase()||'USUÁRIO';$('userGreeting').textContent='OLÁ, '+name;$('mode').textContent='RECEBIMENTO DE POSTES';$('key').value=test?testKey:'';showHomeScreen();updateHomeStats([])}
 async function connect(){
  if(auth)return;
  if(!FIREBASE_CONFIG.apiKey||!FIREBASE_CONFIG.projectId)throw Error('firebase-config');
@@ -345,7 +346,7 @@ async function startAuthSession(){
  try{
   await connect();
   A.onAuthStateChanged(auth,user=>{
-   if(user&&user.emailVerified){openWork();status('');}
+   if(user&&user.emailVerified){test=false;openWork();status('');}
    else if(user&&!user.emailVerified){A.signOut(auth).catch(()=>{});showLoginScreen();}
    else showLoginScreen();
   });
@@ -418,9 +419,10 @@ $('login').onsubmit=async e=>{
  const credential=await (create?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword)(auth,mail,pw);
  if(create){await A.sendEmailVerification(credential.user);selectMode(false);status('Confirme o link enviado ao seu e-mail e depois entre.');return}
  if(!credential.user.emailVerified){status('Confirme o endereço pelo link enviado ao seu e-mail.');return}
- status('');
- }catch(e){status(location.protocol==='file:'?'O login funciona no Firebase Hosting.':'Não foi possível concluir. Confira os dados e a conexão.')}
+ test=false;status('');
+ }catch(e){status(location.protocol==='file:'?'Use a demonstração neste arquivo. O login funciona no Firebase Hosting.':'Não foi possível concluir. Confira os dados e a conexão.')}
 };
+const sample=()=>[10,5,8].map((qty,i)=>({id:String(i+1),MATERIAL:'MAT-TESTE-0'+(i+1),DESCRICAO:'Poste de concreto '+[11,12,14][i]+' m','QTD NF':qty,NF:'000001',FORNECEDOR:'Fornecedor fictício',EMISSAO:'04/12/2026',RECEBIDO:false,'QTD RECEBIDA':0}));
 async function stopCamera(){
  if(scanner&&scanRunning){try{await scanner.stop()}catch{}}
  if(scanner){try{await scanner.clear()}catch{}}
@@ -555,11 +557,12 @@ async function search(){
  if(!/^\d{44}$/.test(k)){status('Informe uma chave de 44 dígitos.');return}
  try{
   let rows;
-   rows=await apiRequest({action:'buscar',chave:k})
+  if(test){let saved;try{saved=JSON.parse(sessionStorage.getItem('postes-demo-v1'))}catch{}rows=k===testKey?(saved||sample()):[]}
+  else{rows=await apiRequest({action:'buscar',chave:k})}
   if(rev!==revision)return;
   $('key').value=k;
   if(!rows.length){status('Nota fiscal não encontrada.');return}
-  receivingOptions=false?{}:await apiRequest({action:'opcoes'});
+  receivingOptions=test?{}:await apiRequest({action:'opcoes'});
   items=rows;loaded=k;render();rememberRecentNote(k,rows);showInvoiceScreen();status('');
  }catch(e){
   $('key').value=k;
@@ -567,6 +570,7 @@ async function search(){
  }
 }
 $('find').onclick=search;$('key').oninput=()=>{revision++;clearNote();status('')};
+$('demo').onclick=()=>{test=true;openWork();search()};
 $('save').onclick=async()=>{
  if(busy||!loaded)return;
  const changes=[];
@@ -601,11 +605,11 @@ $('save').onclick=async()=>{
  }
  busy=true;$('work').inert=true;
  try{
-  if(documentPages.length||documentPdfFile){
+  if(!test && (documentPages.length||documentPdfFile)){
    $('docHint').textContent='Enviando o PDF para ANEXOS antes de confirmar o recebimento…';
    await uploadCapturedPdf();
   }
-  if(changes.length||hasReceivingChanges){
+  if(!test&&(changes.length||hasReceivingChanges)){
    await apiRequest({
     action:'atualizar',
     chave:loaded,
@@ -619,10 +623,24 @@ $('save').onclick=async()=>{
      expectedQtdRecebida:c.x['QTD RECEBIDA']
     }))
    });
+  }else if(test){
+   const changedById=new Map(changes.map(c=>[c.x.id,c]));
+   const saved=items.map(({controls,...row})=>{
+    const change=changedById.get(row.id);
+    return {
+     ...row,
+     ...(change?{RECEBIDO:change.recebido,'QTD RECEBIDA':change.qtdRecebida}:{}),
+     ...(hasReceivingChanges?{"DATA ENTREGA":receivingData.dataRecebimento,CENTRO:receivingData.CENTRO,DEPOSITO:receivingData.DEPOSITO,PARCEIRA:receivingData.PARCEIRA,CIDADE:receivingData.CIDADE}:{})
+    };
+   });
+   sessionStorage.setItem('postes-demo-v1',JSON.stringify(saved));
+  }
   clearNote();
   $('key').value='';
   $('manual').open=false;
-  status('Recebimento confirmado. Informe a próxima chave.');
+  status(test
+   ?'Recebimento de teste concluído. Informe a próxima chave.'
+   :'Recebimento confirmado. Informe a próxima chave.');
   $('key').focus();
  }catch(e){
   status(e.message.startsWith('conflict')
@@ -647,18 +665,18 @@ function resetDocumentPages(){
  if($('attachmentStatus'))$('attachmentStatus').textContent='Nenhuma página digitalizada.';
  if($('docHint'))$('docHint').textContent='A câmera abre dentro do aplicativo. Depois da captura, você poderá conferir e ajustar os quatro cantos.';
  if($('startDocCamera')){$('startDocCamera').title='ABRIR SCANNER';$('startDocCamera').setAttribute('aria-label','ABRIR SCANNER')}
- if($('importDoc'))$('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
+ if($('importDoc'))$('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||test;
 }
 function renderAttachmentPanel(){
  const attached=items.map(x=>String(x.ANEXOS||'').trim()).find(Boolean)||'';const label=$('attachmentStatus');label.textContent='';const tray=$('docPages');tray.replaceChildren();
  if(attached){const card=element('a','');card.className='doc-page pdf-card';card.href=attached;card.target='_blank';card.rel='noopener';card.title='ABRIR ANEXO';card.innerHTML='<svg class="icon"><use href="#i-file"></use></svg>';card.append(element('strong','PDF'));tray.append(card);$('startDocCamera').disabled=true;$('importDoc').disabled=true;$('uploadControls').hidden=true;return}
- $('startDocCamera').disabled=false;$('importDoc').disabled=false;renderDocumentPages();
+ $('startDocCamera').disabled=test;$('importDoc').disabled=test;renderDocumentPages();
 }
 function renderDocumentPages(){
  const tray=$('docPages');tray.replaceChildren();
  if(documentPdfFile){const card=element('div','');card.className='doc-page pdf-card';card.innerHTML='<svg class="icon"><use href="#i-file"></use></svg>';const name=element('strong','PDF');name.title=documentPdfFile.name;const remove=element('button','×');remove.type='button';remove.className='remove-attachment';remove.title='REMOVER ANEXO';remove.onclick=()=>{documentPdfFile=null;renderDocumentPages()};card.append(name,remove);tray.append(card);$('uploadControls').hidden=false;$('startDocCamera').disabled=true;$('importDoc').disabled=test;return}
  documentPages.forEach((canvas,index)=>{const card=element('div','');card.className='doc-page';const image=document.createElement('img');image.alt='PÁGINA '+String(index+1).padStart(2,'0');image.src=canvas.toDataURL('image/jpeg',.88);const remove=element('button','×');remove.type='button';remove.className='remove-attachment';remove.title='REMOVER ANEXO';remove.onclick=()=>{documentPages.splice(index,1);renderDocumentPages()};const number=element('span',String(index+1).padStart(2,'0'));number.className='page-number';card.append(image,remove,number);tray.append(card)});
- $('uploadControls').hidden=documentPages.length===0;$('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());$('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
+ $('uploadControls').hidden=documentPages.length===0;$('startDocCamera').disabled=test||!!items.some(x=>String(x.ANEXOS||'').trim());$('importDoc').disabled=test||!!items.some(x=>String(x.ANEXOS||'').trim());
 }
 async function getScanDocument(){
  if(scanDocumentModule?.createCornerEditor)return scanDocumentModule;
@@ -737,14 +755,14 @@ async function closeDocumentCamera(){
  const video=$('docVideo');
  if(video){try{video.pause()}catch{}video.srcObject=null}
  $('docCamera').hidden=true;
- $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
+ $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||test;
 }
 function cancelDocumentCornerEditor(){
  const editor=docCornerEditor;docCornerEditor=null;docCurrentImage=null;
  $('cornerEditorPanel').hidden=true;
  $('editorHost').replaceChildren();
  if(editor){try{editor.destroy()}catch{}}
- $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
+ $('startDocCamera').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||test;
  $('docHint').textContent='Ajuste cancelado. Você pode capturar a nota novamente.';
 }
 async function completeDocumentPage(image,corners){
@@ -834,14 +852,14 @@ async function importDocumentFile(file){
  }catch(error){
   $('docHint').textContent=error.message||'Não foi possível importar o anexo.';
  }finally{
-  $('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim());
+  $('importDoc').disabled=!!items.some(x=>String(x.ANEXOS||'').trim())||test;
   $('docFile').value='';
  }
 }
-$('importDoc').onclick=()=>{if(!busy)$('docFile').click()};
+$('importDoc').onclick=()=>{if(!busy&&!test)$('docFile').click()};
 $('docFile').onchange=async event=>{const file=event.target.files?.[0];if(file)await importDocumentFile(file)};
 $('startDocCamera').onclick=async()=>{
- if(busy||items.some(x=>String(x.ANEXOS||'').trim()))return;
+ if(busy||test||items.some(x=>String(x.ANEXOS||'').trim()))return;
  $('startDocCamera').disabled=true;
  $('docHint').textContent='Solicitando acesso à câmera…';
  try{
@@ -913,7 +931,7 @@ function blobToBase64(blob){
  });
 }
 async function uploadCapturedPdf(){
- if(!loaded||(!documentPages.length&&!documentPdfFile))throw new Error('Nenhum anexo está pronto para enviar.');
+ if(test||!loaded||(!documentPages.length&&!documentPdfFile))throw new Error('Nenhum anexo está pronto para enviar.');
  await closeDocumentCamera();
  $('docHint').textContent=documentPdfFile?'Preparando PDF importado…':'Gerando PDF…';
  const blob=documentPdfFile||await makeInvoicePdf();
@@ -952,5 +970,5 @@ if('serviceWorker' in navigator){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
 }
 
-$('exit').onclick=async()=>{revision++;stopCamera();clearNote();if(auth&&A)await A.signOut(auth);showLoginScreen();status('');};window.addEventListener('pagehide',stopCamera);
+$('exit').onclick=async()=>{revision++;stopCamera();test=false;clearNote();if(auth&&A)await A.signOut(auth);showLoginScreen();status('SESSÃO ENCERRADA.');};window.addEventListener('pagehide',stopCamera);
 </script></html>
