@@ -221,7 +221,7 @@ nav.side small{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:
 .pg i{display:block;height:3px;border-radius:2px;background:#d4d4d8}
 .pg i.s{width:55%}.pg i.m{width:80%}
 .pg em{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-style:normal;font-size:10.5px;color:#86868b;font-weight:600}
-.pg button{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;font-size:12px;line-height:1}
+.pg button{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:12px;line-height:1}
 .pg .stamp{height:18px;width:34px;border:1.5px solid #9ca3af;border-radius:3px;margin-top:6px;background:none}
 .savebar{position:sticky;bottom:16px;margin-top:16px;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 20px;border-radius:18px;background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--line-2);box-shadow:var(--shadow-lg);z-index:15}
 .savebar .txt{flex:1;font-size:13.5px;color:var(--ink-2)}.savebar .txt b{color:var(--ink)}
@@ -419,7 +419,7 @@ body.in-nota .tabbar{display:none}
 @media (pointer:coarse), (max-width:760px){
  .deck{display:grid;grid-auto-flow:column;grid-auto-columns:100%;perspective:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;scrollbar-width:none}
  .deck::-webkit-scrollbar{display:none}
- .deck>.panel{position:relative;inset:auto;width:94%;justify-self:center;margin-bottom:28px;min-height:0;scroll-snap-align:center;scroll-snap-stop:always;transform:none!important;opacity:1!important;will-change:auto}
+ .deck .slide-slot>.panel{position:relative;inset:auto;width:94%;justify-self:center;margin-bottom:28px;min-height:0;transform:none;opacity:1!important;will-change:auto}
  .deck .pbody{overflow-x:hidden;overflow-y:auto;overscroll-behavior-x:auto;overscroll-behavior-y:contain}
  .deck .panel .phead,.deck .panel .pbody{pointer-events:auto}
 }
@@ -432,7 +432,7 @@ body.in-nota .tabbar{display:none}
 .document-overlay{align-items:center;gap:12px;padding:0 16px 16px;overflow:auto}
 .document-overlay .overlay-header{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;width:min(100%,720px);padding:16px 0;text-align:center;gap:12px}
 .overlay-header button,.editor-tools button,.editor-confirm button,.capture-controls button,.nudge-controls button,.corner-pick button{display:inline-grid;place-items:center;min-height:36px;min-width:36px;padding:8px;border-radius:10px;background:#262626;color:#fff}
-.editor-tools button.active,.corner-pick button.active{background:#555}
+.editor-tools button.active,.corner-pick button.active{background:var(--accent);outline:2px solid var(--accent-ink)}
 #docCameraView{width:min(100%,720px);max-height:72dvh;overflow:hidden}
 #docVideo{display:block;width:100%;height:100%;object-fit:contain}
 .editor-frame{position:relative;flex:1;width:min(100%,720px);min-height:230px}
@@ -450,6 +450,28 @@ body.in-nota .tabbar{display:none}
 #contactsList{display:grid;gap:8px}
 #contactsList button{padding:10px;text-align:left;background:var(--fill);border-radius:10px}
 #contactsList button span{margin-right:10px;color:var(--accent)}
+
+.slide-slot{display:contents}
+.dockwrap.is-away{visibility:hidden;opacity:0;pointer-events:none}
+.dockwrap{transition:opacity .12s ease}
+.dk[aria-current=page],.dk.pend[aria-current=page],.btn.primary,.cam .btn.primary,
+.seg button[aria-pressed=true],.steps button[aria-selected=true],
+[data-theme="dark"] .seg button[aria-pressed=true],[data-theme="dark"] .steps button[aria-selected=true],
+.overlay-header button,.editor-tools button,.editor-confirm button,.capture-controls button,.nudge-controls button,.corner-pick button{
+ background:var(--accent);color:var(--accent-ink)
+}
+@media (pointer:coarse), (max-width:760px){
+ .slide-slot{display:flex;justify-content:center;min-width:0;scroll-snap-align:center;scroll-snap-stop:always}
+ .deck .slide-slot>.panel{transform:perspective(850px) rotateY(var(--card-angle,0deg)) scale(var(--card-scale,1))!important;transform-origin:center;will-change:transform}
+ .stage{height:auto;min-height:0}
+ .deck{height:auto;align-items:stretch}
+ .deck .panel{min-height:clamp(350px,52dvh,600px);margin-bottom:14px}
+ .deck .pbody{overflow:visible;overscroll-behavior:auto}
+ .deck .slide-slot:not(:has(.panel.on)){contain:size}
+}
+@media (prefers-reduced-motion:reduce){
+ .deck .slide-slot>.panel{transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -523,9 +545,9 @@ body.in-nota .tabbar{display:none}
     </div>
     <div class="dockwrap">
       <nav class="dock" aria-label="Menu principal">
+        <button class="dk" data-go="scan" title="Escanear nota fiscal" aria-label="Escanear nota fiscal"><svg class="icon"><use href="#i-scan"/></svg></button>
         <button class="dk" data-go="key" title="Digitar chave" aria-label="Digitar chave"><svg class="icon"><use href="#i-keyboard"/></svg></button>
         <button class="dk" data-go="xml" title="Importar XML" aria-label="Importar XML"><svg class="icon"><use href="#i-xml"/></svg></button>
-        <button class="dk scan" data-go="scan" title="Escanear nota fiscal" aria-label="Escanear nota fiscal"><svg class="icon"><use href="#i-scan"/></svg></button>
         <button class="dk" data-go="historico" title="Histórico" aria-label="Histórico"><svg class="icon"><use href="#i-history"/></svg></button>
         <button class="dk pend" id="pendBtn" data-go="nota" title="Nota pendente de confirmação" aria-label="Nota pendente de confirmação" disabled><svg class="icon"><use href="#i-file"/></svg><i class="dot" hidden></i></button>
         <button class="dk" data-go="contatos" title="Contatos" aria-label="Contatos"><svg class="icon"><use href="#i-users"/></svg></button>
@@ -569,16 +591,16 @@ body.in-nota .tabbar{display:none}
         </div>
         <div class="stage" id="stage">
           <div class="deck" id="deck">
-            <article class="panel" data-i="0" aria-label="Itens da nota">
+            <div class="slide-slot"><article class="panel" data-i="0" aria-label="Itens da nota">
               <div class="phead"><h3>Itens da nota</h3><span class="sp"></span>
                 <label class="check-all"><span>Confirmar todos</span><span class="toggle"><input type="checkbox" id="confirmAll"><i></i></span></label></div>
               <div class="pbody" id="items"></div>
-            </article>
-            <article class="panel" data-i="1" aria-label="Dados do recebimento">
+            </article></div>
+            <div class="slide-slot"><article class="panel" data-i="1" aria-label="Dados do recebimento">
               <div class="phead"><h3>Dados do recebimento</h3></div>
               <div class="pbody recv"><div class="form-grid" id="recvForm"></div></div>
-            </article>
-            <article class="panel" data-i="2" aria-label="Anexos">
+            </article></div>
+            <div class="slide-slot"><article class="panel" data-i="2" aria-label="Anexos">
               <div class="phead"><h3>Anexos</h3><span class="sp"></span><small id="pgCount">Nenhuma página</small></div>
               <div class="pbody">
                 <div class="attach-actions">
@@ -589,7 +611,7 @@ body.in-nota .tabbar{display:none}
                 </div>
                 <div class="pages" id="docPages"></div><span class="sr-only" id="attachmentStatus" role="status"></span><p id="docHint" class="sr-only"></p>
               </div>
-            </article>
+            </article></div>
           </div>
           <button class="arrow-nav l" id="prevP" aria-label="Painel anterior"><svg class="icon"><use href="#i-back"/></svg></button>
           <button class="arrow-nav r" id="nextP" aria-label="Próximo painel"><svg class="icon"><use href="#i-chev"/></svg></button>
@@ -752,7 +774,7 @@ $("loginForm").onsubmit=async event=>{
 $("logout2").onclick=async()=>{
  try{await A.signOut(auth);status("");}catch{status("Não foi possível sair. Tente novamente.");}
 };
-const ORDER=["key","xml","scan","historico","nota","contatos"];
+const ORDER=["scan","key","xml","historico","nota","contatos"];
 const LABEL={key:"Digitar chave",xml:"Importar XML",scan:"Escanear nota",historico:"Histórico",nota:"Nota pendente",contatos:"Contatos"};
 const viewEl=v=>document.querySelector('[data-view="'+v+'"]');
 let completePrev=null,tipT;
@@ -782,7 +804,7 @@ function go(v){
  let done=false,oa=null;
  const swap=()=>{
   $$("[data-view]").forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.hidden=x!==el});
-  prepare(v);window.scrollTo(0,0);
+  prepare(v);window.scrollTo(0,0);updateDockVisibility();
   if(v==="nota")deckEnter();
   if(dir&&!reduce&&mobileMotion.matches){
    el.animate([{transform:`translateX(${dir*12}px)`,opacity:.8},{transform:"translateX(0)",opacity:1}],{duration:140,easing:"ease-out"});
@@ -800,6 +822,14 @@ function go(v){
   completePrev=finish;oa.finished.then(finish).catch(()=>{});
  }else finish()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&b.dataset.go&&!b.disabled)go(b.dataset.go)});
+const dockWrap=document.querySelector(".dockwrap");
+function updateDockVisibility(){
+ const inner=document.querySelector(".panel.on .pbody");
+ const away=window.scrollY>1||(S.view==="nota"&&inner?.scrollTop>1);
+ dockWrap.classList.toggle("is-away",Boolean(away));
+ dockWrap.inert=Boolean(away);
+}
+document.addEventListener("scroll",updateDockVisibility,{capture:true,passive:true});
 function setPending(k){S.pending=k;updateDock(S.view)}
 
 const panels=$$("#deck .panel");
@@ -820,7 +850,7 @@ function badges(){
  }
 }
 function deckLayout(){
- if(mobileMotion.matches){selectTouchPanel(DK.idx);return;}
+ if(mobileMotion.matches){selectTouchPanel(DK.idx);touchDepth();return;}
  const near=Math.round(Math.max(0,Math.min(2,DK.p)));
  panels.forEach((el,i)=>{
   const d=i-DK.p,a=Math.abs(d);
@@ -848,6 +878,16 @@ function deckAnimate(){cancelAnimationFrame(DK.raf);
  const step=()=>{const diff=DK.idx-DK.p;DK.v+=diff*.11;DK.v*=.76;DK.p+=DK.v;
   if(Math.abs(diff)<.0008&&Math.abs(DK.v)<.0008){DK.p=DK.idx;DK.v=0;deckLayout();return}
   deckLayout();DK.raf=requestAnimationFrame(step)};step()}
+function touchDepth(){
+ const deck=$("deck");
+ if(!mobileMotion.matches||!deck.clientWidth||reducedMotion.matches)return;
+ const position=deck.scrollLeft/deck.clientWidth;
+ panels.forEach((panel,index)=>{
+  const distance=Math.max(-1,Math.min(1,index-position));
+  panel.style.setProperty("--card-angle",(-distance*29)+"deg");
+  panel.style.setProperty("--card-scale",1-Math.abs(distance)*.07);
+ });
+}
 function selectTouchPanel(index){
  DK.idx=DK.p=index;
  panels.forEach((panel,i)=>panel.classList.toggle("on",i===index));
@@ -869,6 +909,7 @@ function deckEnter(){if(mobileMotion.matches)$("deck").scrollLeft=0;DK.idx=0;can
  const deck=$("deck");let blockClick=false;
  deck.addEventListener("scroll",()=>{
   if(!mobileMotion.matches||!deck.clientWidth)return;
+  touchDepth();
   const index=clampI(Math.round(deck.scrollLeft/deck.clientWidth));
   if(index!==DK.idx){selectTouchPanel(index);hideHint();}
  },{passive:true});
