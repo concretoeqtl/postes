@@ -62,6 +62,19 @@ article:has(.switch input:checked){border-color:#9bc9c0}.summary{border-radius:1
 .receive-menu button{display:block;width:100%;min-height:38px;padding:8px 10px;border-radius:8px;background:transparent;color:#173d60;text-align:left;font-size:.76rem;font-weight:650}
 .receive-menu button:active,.receive-menu button:focus{background:#eaf4fc}
 @media(max-width:360px){.receive-grid{gap:10px 7px}.receive-field{font-size:.56rem}.receive-field input{font-size:.7rem}}
+#receivingData{margin:0 12px 18px;padding:15px;border:1px solid #d5e4f0;border-radius:20px;background:linear-gradient(145deg,#fff,#f1f8fe);box-shadow:0 7px 20px #214e7010}
+.receive-head{margin-bottom:13px;color:#214d70;font-size:.78rem;font-weight:950;letter-spacing:.16em}
+.receive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.receive-field{position:relative;display:block;min-width:0;color:#59748b;font-size:.62rem;font-weight:900;letter-spacing:.08em}
+.receive-field>input,.receive-control{margin-top:6px}
+.receive-field input{width:100%;min-width:0;height:43px;min-height:43px;padding:0 11px;border:1px solid #d0dfeb;border-radius:12px;background:#fff;color:#173d60;font-size:.78rem;font-weight:750;letter-spacing:0}
+.receive-control{display:flex;align-items:center;gap:4px;height:43px;padding:0 5px 0 10px;border:1px solid #d0dfeb;border-radius:12px;background:#fff}
+.receive-control input{height:39px;min-height:39px;padding:0;border:0;border-radius:0;background:transparent;outline:0}
+.receive-arrow{display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:9px;background:#eaf3fb;color:#245b83;font-size:18px}
+.receive-menu{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;max-height:220px;overflow:auto;padding:5px;border:1px solid #cbdce9;border-radius:12px;background:#fff;box-shadow:0 10px 25px #173d6025}
+.receive-menu button{display:block;width:100%;min-height:38px;padding:8px 10px;border-radius:8px;background:transparent;color:#173d60;text-align:left;font-size:.76rem;font-weight:650}
+.receive-menu button:active,.receive-menu button:focus{background:#eaf4fc}
+@media(max-width:360px){.receive-grid{gap:10px 7px}.receive-field{font-size:.56rem}.receive-field input{font-size:.7rem}}
 #attachment{margin:14px 0 18px;padding:14px;border:1px solid #cad8e5;border-radius:18px;background:#f8fbff}
 .attach-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .attach-head strong{display:block;color:#173e66}.attach-head small{display:block;color:#60758a;margin-top:3px}
@@ -275,7 +288,7 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
  <div class="tabs"><button id="tabLogin" type="button" aria-pressed="true" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg></button><button id="tabRegister" type="button" aria-pressed="false" aria-label="CADASTRAR"><svg class="icon"><use href="#i-user-plus"></use></svg></button></div>
  <form id="login"><label class="login-field"><svg class="icon"><use href="#i-user"></use></svg><input id="email" type="email" placeholder="USUÁRIO" autocomplete="username" required aria-label="E-MAIL"></label>
  <label class="login-field"><svg class="icon"><use href="#i-lock"></use></svg><input id="pass" type="password" minlength="6" placeholder="SENHA" autocomplete="current-password" required aria-label="SENHA"><button id="togglePassword" type="button" title="MOSTRAR SENHA" aria-label="MOSTRAR SENHA"><svg class="icon"><use href="#i-eye"></use></svg></button></label>
- <button id="submitAuth" type="submit" title="ENTRAR" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg><span class="sr-only">ENTRAR</span></button></form><button class="alt demo-link" id="demo" type="button">DEMONSTRAÇÃO</button></section><button id="installApp" type="button" aria-label="INSTALAR APLICATIVO" title="INSTALAR APLICATIVO"><svg class="install-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg></button></div>
+ <button id="submitAuth" type="submit" title="ENTRAR" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg><span class="sr-only">ENTRAR</span></button></form><button class="alt demo-link" id="demo" type="button">DEMONSTRAÇÃO</button></section><button id="installApp" type="button" hidden aria-label="INSTALAR APLICATIVO" title="INSTALAR APLICATIVO"><svg class="install-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg></button></div>
 <div id="work" hidden>
  <section id="lookupPanel"><div class="scan-stage"><button id="scan" type="button" title="ESCANEAR NOTA FISCAL" aria-label="ESCANEAR NOTA FISCAL"><svg class="icon"><use href="#i-scan"></use></svg></button></div>
  <div class="home-actions"><button id="openManual" type="button" title="DIGITAR CHAVE" aria-label="DIGITAR CHAVE"><svg class="icon"><use href="#i-keyboard"></use></svg></button><button id="homeImport" type="button" title="IMPORTAR ANEXO" aria-label="IMPORTAR ANEXO" disabled><svg class="icon"><use href="#i-upload"></use></svg></button><button id="homeHistory" type="button" title="HISTÓRICO" aria-label="HISTÓRICO"><svg class="icon"><use href="#i-history"></use></svg></button></div>
@@ -302,16 +315,26 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
    <div class="receive-field" data-option-field="CIDADE"><label for="receiveCidade">CIDADE</label><div class="receive-control"><input id="receiveCidade" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES CIDADE" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
   </div>
  </section>
+ <section id="receivingData" hidden>
+  <div class="receive-head"><strong>DADOS RECEBIMENTO</strong></div>
+  <div class="receive-grid">
+   <label class="receive-field">DATA RECEBIMENTO<input id="receiveDate" type="date" required></label>
+   <div class="receive-field" data-option-field="CENTRO"><label for="receiveCentro">CENTRO</label><div class="receive-control"><input id="receiveCentro" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES CENTRO" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+   <div class="receive-field" data-option-field="DEPOSITO"><label for="receiveDeposito">DEPOSITO</label><div class="receive-control"><input id="receiveDeposito" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES DEPOSITO" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+   <div class="receive-field" data-option-field="PARCEIRA"><label for="receiveParceira">PARCEIRA</label><div class="receive-control"><input id="receiveParceira" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES PARCEIRA" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+   <div class="receive-field" data-option-field="CIDADE"><label for="receiveCidade">CIDADE</label><div class="receive-control"><input id="receiveCidade" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES CIDADE" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+  </div>
+ </section>
  <footer><button id="openLatest" type="button" hidden aria-label="ABRIR ÚLTIMA NOTA"><svg class="icon"><use href="#i-check"></use></svg></button><button id="save" type="button" hidden aria-label="CONFIRMAR RECEBIMENTO"><svg class="icon"><use href="#i-check"></use></svg><span class="sr-only">CONFIRMAR RECEBIMENTO</span></button></footer>
 </div><p role="status" id="msg"></p></main><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script type="module">
 import { FIREBASE_CONFIG, APPS_SCRIPT_URL } from "./assets/js/config.js";
 const $=id=>document.getElementById(id);
 const testKey='1'.padStart(44,'0');
-let auth,A,test=false,items=[],loaded='',scanner=null,scanRunning=false,scanHandled=false,busy=false;
+let auth,A,test=false,items=[],loaded='',scanner=null,scanRunning=false,scanHandled=false,busy=false,receivingOptions={};
 const status=text=>$('msg').textContent=text;
-function showHomeScreen(){$('lookupPanel').hidden=false;$('result').hidden=true;$('attachment').hidden=true;$('save').hidden=true;$('openLatest').hidden=!loaded;$('headerHome').hidden=false;$('headerInvoice').hidden=true;$('manual').open=false;$('manual').hidden=true;$('homeImport').disabled=!loaded}
-function showInvoiceScreen(){$('lookupPanel').hidden=true;$('result').hidden=false;$('attachment').hidden=false;$('save').hidden=false;$('openLatest').hidden=true;$('headerHome').hidden=true;$('headerInvoice').hidden=false}
+function showHomeScreen(){$('lookupPanel').hidden=false;$('result').hidden=true;$('attachment').hidden=true;$('receivingData').hidden=true;$('save').hidden=true;$('openLatest').hidden=!loaded;$('headerHome').hidden=false;$('headerInvoice').hidden=true;$('manual').open=false;$('manual').hidden=true;$('homeImport').disabled=!loaded}
+function showInvoiceScreen(){$('lookupPanel').hidden=true;$('result').hidden=false;$('attachment').hidden=false;$('receivingData').hidden=false;$('save').hidden=false;$('openLatest').hidden=true;$('headerHome').hidden=true;$('headerInvoice').hidden=false}
 function clearNote(){if(docStream)closeDocumentCamera();items=[];loaded='';$('result').replaceChildren();$('result').hidden=true;$('save').hidden=true;$('openLatest').hidden=true;$('attachment').hidden=true;$('manual').open=false;$('manual').hidden=true;$('recentPanel').hidden=true;resetDocumentPages();showHomeScreen()}
 function openWork(){clearNote();$('loginScene').hidden=true;$('work').hidden=false;const name=auth?.currentUser?.displayName?.trim()?.split(/\s+/)[0]?.toUpperCase()||$('email').value.trim().split(/[ @]/)[0]?.toUpperCase()||'USUÁRIO';$('userGreeting').textContent='OLÁ, '+name;$('mode').textContent='RECEBIMENTO DE POSTES';$('key').value=test?testKey:'';showHomeScreen();updateHomeStats([])}
 async function connect(){
@@ -425,8 +448,66 @@ function render(){
   yes.onchange=()=>{quantity.disabled=minus.disabled=plus.disabled=!yes.checked;if(yes.checked&&!quantity.value)quantity.value=String(x['QTD NF']||'');state.textContent=yes.checked?'RECEBIDO':'RECEBER';state.classList.toggle('pending',!yes.checked);const all=$('confirmAll');if(all)all.checked=items.every(item=>item.controls.yes.checked)};
   card.append(thumb,info,received,field);out.append(card);x.controls={yes,quantity,state,minus,plus};
  }
- all.checked=items.every(x=>x.RECEBIDO===true);$('save').hidden=false;$('attachment').hidden=false;renderAttachmentPanel();
+ all.checked=items.every(x=>x.RECEBIDO===true);$('save').hidden=false;$('attachment').hidden=false;renderAttachmentPanel();renderReceivingData();
 }
+function dateToInput(value){
+ const raw=String(value||"").trim();
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
+ const br=raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+ return br?br[3]+"-"+br[2]+"-"+br[1]:"";
+}
+function todayInputDate(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const value={};parts.forEach(part=>value[part.type]=part.value);
+ return value.year+"-"+value.month+"-"+value.day;
+}
+function renderReceivingData(){
+ const today=todayInputDate(),year=Number(today.slice(0,4)),date=$("receiveDate");
+ date.min=(year-1)+"-01-01";date.max=year+"-12-31";
+ date.value=dateToInput(items[0]["DATA ENTREGA"])||today;
+ const ids={CENTRO:"receiveCentro",DEPOSITO:"receiveDeposito",PARCEIRA:"receiveParceira",CIDADE:"receiveCidade"};
+ Object.entries(ids).forEach(([field,id])=>{
+  const input=$(id),wrap=input.closest("[data-option-field]"),menu=wrap.querySelector(".receive-menu");
+  input.value=String(items[0][field]||"");
+  const draw=()=>{
+   const query=input.value.trim().toLocaleLowerCase("pt-BR"),values=receivingOptions[field]||[];
+   menu.replaceChildren();
+   values.filter(value=>!query||value.toLocaleLowerCase("pt-BR").includes(query)).slice(0,100).forEach(value=>{
+    const option=element("button",value);option.type="button";option.setAttribute("role","option");
+    option.onclick=()=>{input.value=value;menu.hidden=true;input.setCustomValidity("");};
+    menu.append(option);
+   });
+   if(!menu.childElementCount)menu.append(element("span","NENHUMA OPÇÃO ENCONTRADA"));
+  };
+  input.oninput=()=>{draw();menu.hidden=false;};
+  input.onfocus=()=>{draw();};
+  wrap.querySelector(".receive-arrow").onclick=()=>{if(menu.hidden){draw();menu.hidden=false;input.focus()}else menu.hidden=true};
+  input.onkeydown=event=>{if(event.key==="Escape")menu.hidden=true;};
+  draw();menu.hidden=true;
+ });
+}
+function readReceivingData(){
+ const date=$("receiveDate").value;
+ const data={dataRecebimento:date,CENTRO:$("receiveCentro").value.trim(),DEPOSITO:$("receiveDeposito").value.trim(),PARCEIRA:$("receiveParceira").value.trim(),CIDADE:$("receiveCidade").value.trim()};
+ if(!date){status("Informe a DATA RECEBIMENTO.");$("receiveDate").focus();return null;}
+ for(const field of ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"]){
+  const value=data[field];
+  if(value&&!(receivingOptions[field]||[]).includes(value)){
+   status("Valor não permitido para "+field+". Selecione uma opção da lista.");
+   const id={CENTRO:"receiveCentro",DEPOSITO:"receiveDeposito",PARCEIRA:"receiveParceira",CIDADE:"receiveCidade"}[field];
+   $(id).focus();return null;
+  }
+ }
+ return data;
+}
+function receivingDataChanged(data){
+ const first=items[0]||{};
+ return data.dataRecebimento!==dateToInput(first["DATA ENTREGA"])||
+  ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"].some(field=>data[field]!==String(first[field]||"").trim());
+}
+document.addEventListener("click",event=>{
+ if(!event.target.closest(".receive-field"))document.querySelectorAll(".receive-menu").forEach(menu=>menu.hidden=true);
+});
 function readRecentNotes(){try{return JSON.parse(sessionStorage.getItem('postes-recentes-v1')||'[]')}catch{return []}}
 function updateHomeStats(rows){$('homeItemCount').textContent=String(rows.length||0).padStart(2,'0');$('homeQuantityCount').textContent=String(rows.reduce((n,row)=>n+(Number(row['QTD NF'])||0),0)).padStart(2,'0')}
 function rememberRecentNote(key,rows){const first=rows[0]||{},list=readRecentNotes().filter(r=>r.key!==key);list.unshift({key,nf:first.NF||'NOTA FISCAL',supplier:first.FORNECEDOR||'FORNECEDOR',items:rows.length});try{sessionStorage.setItem('postes-recentes-v1',JSON.stringify(list.slice(0,6)))}catch{}updateHomeStats(rows);$('homeImport').disabled=false}
@@ -443,6 +524,7 @@ async function search(){
   if(rev!==revision)return;
   $('key').value=k;
   if(!rows.length){status('Nota fiscal não encontrada.');return}
+  receivingOptions=test?{}:await apiRequest({action:'opcoes'});
   items=rows;loaded=k;render();rememberRecentNote(k,rows);showInvoiceScreen();status('');
  }catch(e){
   $('key').value=k;
@@ -464,7 +546,10 @@ $('save').onclick=async()=>{
    changes.push({x,recebido:yes.checked,qtdRecebida:n});
   }
  }
- if(!changes.length&&!documentPages.length&&!documentPdfFile){status('Nenhuma alteração para salvar.');return}
+ const receivingData=readReceivingData();
+ if(!receivingData)return;
+ const hasReceivingChanges=receivingDataChanged(receivingData);
+ if(!changes.length&&!documentPages.length&&!documentPdfFile&&!hasReceivingChanges){status('Nenhuma alteração para salvar.');return}
  const pending=items.filter(x=>!x.controls.yes.checked);
  if(changes.length&&pending.length){
   const listed=pending.slice(0,15).map(x=>
@@ -486,10 +571,11 @@ $('save').onclick=async()=>{
    $('docHint').textContent='Enviando o PDF para ANEXOS antes de confirmar o recebimento…';
    await uploadCapturedPdf();
   }
-  if(!test&&changes.length){
+  if(!test&&(changes.length||hasReceivingChanges)){
    await apiRequest({
     action:'atualizar',
     chave:loaded,
+    dadosRecebimento:hasReceivingChanges?receivingData:undefined,
     itens:changes.map(c=>({
      id:c.x.id,
      rowNumber:c.x.rowNumber,
@@ -503,11 +589,11 @@ $('save').onclick=async()=>{
    const changedById=new Map(changes.map(c=>[c.x.id,c]));
    const saved=items.map(({controls,...row})=>{
     const change=changedById.get(row.id);
-    return change?{
+    return {
      ...row,
-     RECEBIDO:change.recebido,
-     'QTD RECEBIDA':change.qtdRecebida
-    }:row;
+     ...(change?{RECEBIDO:change.recebido,'QTD RECEBIDA':change.qtdRecebida}:{}),
+     ...(hasReceivingChanges?{"DATA ENTREGA":receivingData.dataRecebimento,CENTRO:receivingData.CENTRO,DEPOSITO:receivingData.DEPOSITO,PARCEIRA:receivingData.PARCEIRA,CIDADE:receivingData.CIDADE}:{})
+    };
    });
    sessionStorage.setItem('postes-demo-v1',JSON.stringify(saved));
   }
@@ -829,7 +915,7 @@ let deferredInstallPrompt=null;
 const installButton=$('installApp');
 const appAlreadyInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 if(appAlreadyInstalled())installButton.hidden=true;
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;});
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;if(!appAlreadyInstalled())installButton.hidden=false;});
 window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.hidden=true;});
 installButton.addEventListener('click',async()=>{
  if(deferredInstallPrompt){
