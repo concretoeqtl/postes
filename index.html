@@ -469,6 +469,7 @@ $('save').onclick=async()=>{
     chave:loaded,
     itens:changes.map(c=>({
      id:c.x.id,
+     rowNumber:c.x.rowNumber,
      recebido:c.recebido,
      qtdRecebida:c.qtdRecebida,
      expectedRecebido:c.x.RECEBIDO,
