@@ -1553,7 +1553,7 @@ function validateFinalization(data){
 }
 function showCompletionIssues(validation){
  completionTarget=validation.target;
- completionFocusId=validation.focusId;
+ completionFocusId=validation.target===1?validation.focusId:"";
  const list=$("completionIssues");
  list.replaceChildren();
  validation.issues.forEach(message=>list.append(element("li",message)));
