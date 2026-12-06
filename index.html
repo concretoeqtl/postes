@@ -970,5 +970,5 @@ if('serviceWorker' in navigator){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
 }
 
-$('exit').onclick=async()=>{revision++;stopCamera();test=false;clearNote();if(auth&&A)await A.signOut(auth);showLoginScreen();status('SESSÃO ENCERRADA.');};window.addEventListener('pagehide',stopCamera);
+$('exit').onclick=async()=>{revision++;stopCamera();test=false;clearNote();if(auth&&A)await A.signOut(auth);showLoginScreen();status('');};window.addEventListener('pagehide',stopCamera);
 </script></html>
