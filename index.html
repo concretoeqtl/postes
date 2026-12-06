@@ -567,6 +567,18 @@ body.document-overlay-open #invoice .savebar{display:none!important;visibility:h
 .completion-issues li::marker{color:var(--err)}
 .completion-sheet .row{justify-content:stretch}
 .completion-sheet .row .btn{width:100%}
+/* Identidade azul dos ícones das telas principais */
+.vico.blue-badge{background:var(--accent);color:#fff}
+/* Ações do painel de anexos somente com ícones */
+.attach-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.attach-actions .attach-icon{width:48px;height:48px;min-width:48px;min-height:48px;flex:0 0 48px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:var(--fill);color:var(--ink-2);border:1px solid var(--line);box-shadow:0 2px 7px rgba(0,0,0,.06)}
+.attach-actions .attach-icon .icon{width:21px;height:21px;stroke-width:1.9}
+.attach-actions .attach-icon.danger{color:var(--err)}
+.attach-actions .attach-icon:active{transform:scale(.95)}
+/* WhatsApp compacto, preservando a identificação pelo ícone */
+.contact .contact-whatsapp{margin-left:auto;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:#25D366;color:#fff;box-shadow:0 3px 9px rgba(37,211,102,.2)}
+.contact .contact-whatsapp .icon{width:21px;height:21px;stroke-width:1.9}
+.contact .contact-whatsapp:hover{background:#20bd5b;filter:none}
 </style>
 </head>
 <body>
@@ -660,14 +672,14 @@ body.document-overlay-open #invoice .savebar{display:none!important;visibility:h
       </section>
 
       <section class="vcard" data-view="key" hidden>
-        <div class="vhead"><div class="vico"><svg class="icon"><use href="#i-keyboard"/></svg></div><div><h2>Digitar chave de acesso</h2><p>Informe os 44 dígitos da NF-e.</p></div></div>
+        <div class="vhead"><div class="vico blue-badge"><svg class="icon"><use href="#i-keyboard"/></svg></div><div><h2>Digitar chave de acesso</h2><p>Informe os 44 dígitos da NF-e.</p></div></div>
         <input class="input big" id="key" inputmode="numeric" maxlength="44" placeholder="0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000" aria-label="Chave de acesso" autocomplete="off">
         <div class="hint"><span id="keyCount">0 / 44</span></div>
         <button class="btn accent lg block" id="find" style="margin-top:14px"><svg class="icon"><use href="#i-search"/></svg>Buscar nota</button>
       </section>
 
       <section class="vcard" data-view="xml" hidden>
-        <div class="vhead"><div class="vico"><svg class="icon"><use href="#i-xml"/></svg></div><div><h2>Importar XML</h2><p>Lê a chave de acesso do XML e consulta a nota fiscal.</p></div></div>
+        <div class="vhead"><div class="vico blue-badge"><svg class="icon"><use href="#i-xml"/></svg></div><div><h2>Importar XML</h2><p>Lê a chave de acesso do XML e consulta a nota fiscal.</p></div></div>
         <button class="drop" id="importXml" type="button"><svg class="icon" style="width:34px;height:34px"><use href="#i-upload"/></svg><b>Selecionar arquivo XML</b><small>ou arraste o arquivo para cá</small></button>
         <input type="file" id="xmlFile" accept=".xml,application/xml,text/xml" hidden>
       </section>
@@ -698,9 +710,9 @@ body.document-overlay-open #invoice .savebar{display:none!important;visibility:h
               <div class="phead"><h3>Anexos</h3><span class="sp"></span><small id="pgCount">Nenhuma página</small></div>
               <div class="pbody">
                 <div class="attach-actions">
-                  <button class="btn" id="startDocCamera"><svg class="icon"><use href="#i-camera"/></svg>Escanear</button>
-                  <button class="btn" id="importDoc"><svg class="icon"><use href="#i-upload"/></svg>Importar</button>
-                  <span id="uploadControls" hidden><button class="btn danger" id="clearPages"><svg class="icon"><use href="#i-trash"/></svg>Limpar</button></span>
+                  <button class="btn icon-btn attach-icon" id="startDocCamera" type="button" aria-label="ESCANEAR ANEXO" title="ESCANEAR ANEXO"><svg class="icon"><use href="#i-camera"/></svg></button>
+                  <button class="btn icon-btn attach-icon" id="importDoc" type="button" aria-label="IMPORTAR ANEXO" title="IMPORTAR ANEXO"><svg class="icon"><use href="#i-upload"/></svg></button>
+                  <span id="uploadControls" hidden><button class="btn icon-btn attach-icon danger" id="clearPages" type="button" aria-label="LIMPAR ANEXOS" title="LIMPAR ANEXOS"><svg class="icon"><use href="#i-trash"/></svg></button></span>
                   <input type="file" id="docFile" accept="image/*,application/pdf" hidden>
                 </div>
                 <div class="pages" id="docPages"></div><span class="sr-only" id="attachmentStatus" role="status"></span><p id="docHint" class="sr-only"></p>
@@ -716,13 +728,13 @@ body.document-overlay-open #invoice .savebar{display:none!important;visibility:h
 
       <!-- HISTÓRICO -->
       <section class="vcard" data-view="historico" hidden>
-        <div class="vhead"><div class="vico"><svg class="icon"><use href="#i-history"/></svg></div><div><h2>Histórico</h2><p>Notas consultadas neste dispositivo.</p></div></div>
+        <div class="vhead"><div class="vico blue-badge"><svg class="icon"><use href="#i-history"/></svg></div><div><h2>Histórico</h2><p>Histórico temporário de consultas</p></div></div>
         <div class="hbar"><div class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="hSearch" placeholder="Buscar nota ou fornecedor" aria-label="Buscar"></div><button class="icon-btn danger-i" id="clearHist" title="Limpar histórico" aria-label="Limpar histórico"><svg class="icon"><use href="#i-trash"/></svg></button></div>
         <div id="histList"></div>
       </section>
 
       <section class="vcard" data-view="contatos" hidden>
-        <div class="vhead"><div class="vico"><svg class="icon"><use href="#i-users"/></svg></div><div><h2>Contatos</h2><p>Responsáveis para regularização de notas.</p></div></div>
+        <div class="vhead"><div class="vico blue-badge"><svg class="icon"><use href="#i-users"/></svg></div><div><h2>Contatos</h2><p>Responsáveis para regularização de notas.</p></div></div>
         <div id="contactsPage"></div>
       </section>
 
@@ -1331,7 +1343,7 @@ async function renderContacts(){
   })).filter(contact=>contact.name&&contact.phone);
   host.innerHTML=contacts.map(({name,phone})=>`
    <div class="contact"><div class="avatar">${esc(name[0])}</div><div><b>${esc(name)}</b><small>${esc(phone)}</small></div>
-   <a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/${whatsAppNumber(phone)}">${ic("whats")}WhatsApp</a></div>`).join("");
+   <a class="btn icon-btn contact-whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/${whatsAppNumber(phone)}" aria-label="ABRIR WHATSAPP DE ${esc(name)}" title="WhatsApp"><svg class="icon"><use href="#i-whats"/></svg></a></div>`).join("");
   if(!contacts.length)host.textContent="Nenhum responsável cadastrado.";
  }catch(error){host.textContent=error.message;}
 }
