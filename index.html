@@ -289,7 +289,7 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
  <div class="tabs"><button id="tabLogin" type="button" aria-pressed="true" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg></button><button id="tabRegister" type="button" aria-pressed="false" aria-label="CADASTRAR"><svg class="icon"><use href="#i-user-plus"></use></svg></button></div>
  <form id="login"><label class="login-field"><svg class="icon"><use href="#i-user"></use></svg><input id="email" type="email" placeholder="USUÁRIO" autocomplete="username" required aria-label="E-MAIL"></label>
  <label class="login-field"><svg class="icon"><use href="#i-lock"></use></svg><input id="pass" type="password" minlength="6" placeholder="SENHA" autocomplete="current-password" required aria-label="SENHA"><button id="togglePassword" type="button" title="MOSTRAR SENHA" aria-label="MOSTRAR SENHA"><svg class="icon"><use href="#i-eye"></use></svg></button></label>
- <button id="submitAuth" type="submit" title="ENTRAR" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg><span class="sr-only">ENTRAR</span></button></form><button class="alt demo-link" id="demo" type="button">DEMONSTRAÇÃO</button></section><button id="installApp" type="button" hidden aria-label="INSTALAR APLICATIVO" title="INSTALAR APLICATIVO"><svg class="install-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg></button></div>
+ <button id="submitAuth" type="submit" title="ENTRAR" aria-label="ENTRAR"><svg class="icon"><use href="#i-enter"></use></svg><span class="sr-only">ENTRAR</span></button></form></section><button id="installApp" type="button" hidden aria-label="INSTALAR APLICATIVO" title="INSTALAR APLICATIVO"><svg class="install-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg></button></div>
 <div id="work" hidden>
  <section id="lookupPanel"><div class="scan-stage"><button id="scan" type="button" title="ESCANEAR NOTA FISCAL" aria-label="ESCANEAR NOTA FISCAL"><svg class="icon"><use href="#i-scan"></use></svg></button></div>
  <div class="home-actions"><button id="openManual" type="button" title="DIGITAR CHAVE" aria-label="DIGITAR CHAVE"><svg class="icon"><use href="#i-keyboard"></use></svg></button><button id="homeImport" type="button" title="IMPORTAR XML DA NOTA FISCAL" aria-label="IMPORTAR XML DA NOTA FISCAL"><svg class="icon"><use href="#i-xml-import"></use></svg></button><button id="homeHistory" type="button" title="HISTÓRICO" aria-label="HISTÓRICO"><svg class="icon"><use href="#i-history"></use></svg></button></div><input id="xmlFile" type="file" accept=".xml,application/xml,text/xml" hidden>
@@ -570,7 +570,7 @@ async function search(){
  }
 }
 $('find').onclick=search;$('key').oninput=()=>{revision++;clearNote();status('')};
-$('demo').onclick=()=>{test=true;openWork();search()};
+
 $('save').onclick=async()=>{
  if(busy||!loaded)return;
  const changes=[];
