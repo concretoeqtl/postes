@@ -49,6 +49,19 @@ article:has(.switch input:checked){border-color:#9bc9c0}.summary{border-radius:1
 @media(max-width:600px){#loginScene{display:block;max-width:430px;margin:14px auto;border-radius:26px}.art{min-height:0;height:clamp(154px,25svh,230px);background-size:auto 270%;background-repeat:no-repeat;background-position:center 21%}#entry{padding:20px}article{grid-template-columns:minmax(0,1fr) 142px}.info{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*,*:before{transition:none!important}}
 
+#receivingData{margin:0 12px 18px;padding:15px;border:1px solid #d5e4f0;border-radius:20px;background:linear-gradient(145deg,#fff,#f1f8fe);box-shadow:0 7px 20px #214e7010}
+.receive-head{margin-bottom:13px;color:#214d70;font-size:.78rem;font-weight:950;letter-spacing:.16em}
+.receive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.receive-field{position:relative;display:block;min-width:0;color:#59748b;font-size:.62rem;font-weight:900;letter-spacing:.08em}
+.receive-field>input,.receive-control{margin-top:6px}
+.receive-field input{width:100%;min-width:0;height:43px;min-height:43px;padding:0 11px;border:1px solid #d0dfeb;border-radius:12px;background:#fff;color:#173d60;font-size:.78rem;font-weight:750;letter-spacing:0}
+.receive-control{display:flex;align-items:center;gap:4px;height:43px;padding:0 5px 0 10px;border:1px solid #d0dfeb;border-radius:12px;background:#fff}
+.receive-control input{height:39px;min-height:39px;padding:0;border:0;border-radius:0;background:transparent;outline:0}
+.receive-arrow{display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:9px;background:#eaf3fb;color:#245b83;font-size:18px}
+.receive-menu{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;max-height:220px;overflow:auto;padding:5px;border:1px solid #cbdce9;border-radius:12px;background:#fff;box-shadow:0 10px 25px #173d6025}
+.receive-menu button{display:block;width:100%;min-height:38px;padding:8px 10px;border-radius:8px;background:transparent;color:#173d60;text-align:left;font-size:.76rem;font-weight:650}
+.receive-menu button:active,.receive-menu button:focus{background:#eaf4fc}
+@media(max-width:360px){.receive-grid{gap:10px 7px}.receive-field{font-size:.56rem}.receive-field input{font-size:.7rem}}
 #attachment{margin:14px 0 18px;padding:14px;border:1px solid #cad8e5;border-radius:18px;background:#f8fbff}
 .attach-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .attach-head strong{display:block;color:#173e66}.attach-head small{display:block;color:#60758a;margin-top:3px}
@@ -278,6 +291,16 @@ header{border-radius:0 0 28% 28%/0 0 8% 8%}
  <div class="editor-tools"><button id="autoCorners" type="button" aria-label="AUTO AJUSTE"><svg class="icon"><use href="#i-auto"></use></svg></button><button id="rotateDoc" type="button" aria-label="GIRAR"><svg class="icon"><use href="#i-rotate"></use></svg></button><button id="toggleCropGuide" type="button" aria-label="RECORTAR"><svg class="icon"><use href="#i-crop"></use></svg></button><button id="toggleFineAdjust" type="button" aria-label="AJUSTE FINO"><svg class="icon"><use href="#i-sliders"></use></svg></button></div>
  <div id="fineAdjustPanel" hidden><div class="corner-pick"><button data-corner="topLeft" class="active">SUP. ESQ.</button><button data-corner="topRight">SUP. DIR.</button><button data-corner="bottomRight">INF. DIR.</button><button data-corner="bottomLeft">INF. ESQ.</button></div><div class="nudge-controls"><button data-nudge="up">↑</button><button data-nudge="left">←</button><button data-nudge="down">↓</button><button data-nudge="right">→</button><button id="nudgeStep">1 PX</button></div></div>
  <div class="editor-confirm"><button id="confirmCornerCrop" type="button" aria-label="APLICAR"><svg class="icon"><use href="#i-check"></use></svg></button></div><span id="cornerEditorStatus" class="sr-only"></span></div>
+ </section>
+ <section id="receivingData" hidden>
+  <div class="receive-head"><strong>DADOS RECEBIMENTO</strong></div>
+  <div class="receive-grid">
+   <label class="receive-field">DATA RECEBIMENTO<input id="receiveDate" type="date" required></label>
+   <div class="receive-field" data-option-field="CENTRO"><label for="receiveCentro">CENTRO</label><div class="receive-control"><input id="receiveCentro" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES CENTRO" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+   <div class="receive-field" data-option-field="DEPOSITO"><label for="receiveDeposito">DEPOSITO</label><div class="receive-control"><input id="receiveDeposito" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES DEPOSITO" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+   <div class="receive-field" data-option-field="PARCEIRA"><label for="receiveParceira">PARCEIRA</label><div class="receive-control"><input id="receiveParceira" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES PARCEIRA" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+   <div class="receive-field" data-option-field="CIDADE"><label for="receiveCidade">CIDADE</label><div class="receive-control"><input id="receiveCidade" type="text" autocomplete="off" placeholder="Selecionar ou digitar"><button type="button" aria-label="OPÇÕES CIDADE" class="receive-arrow">▾</button></div><div class="receive-menu" role="listbox" hidden></div></div>
+  </div>
  </section>
  <footer><button id="openLatest" type="button" hidden aria-label="ABRIR ÚLTIMA NOTA"><svg class="icon"><use href="#i-check"></use></svg></button><button id="save" type="button" hidden aria-label="CONFIRMAR RECEBIMENTO"><svg class="icon"><use href="#i-check"></use></svg><span class="sr-only">CONFIRMAR RECEBIMENTO</span></button></footer>
 </div><p role="status" id="msg"></p></main><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
