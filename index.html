@@ -701,6 +701,10 @@ input,select,textarea,button{ text-transform:uppercase }
 #docCamera .capture-circle{color:#17213F!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #docCamera .capture-circle .icon{width:56px;height:56px;stroke:none}
 #docCamera .capture-circle:active{transform:scale(.94)}
+/* ÍCONE ILUSTRADO BRANCO — CONFIRMAÇÃO DO RECEBIMENTO */
+#invoice .savebar .btn{background:#0b5cad!important;color:#fff!important}
+#invoice .savebar .btn .icon{width:36px;height:36px;stroke:none;overflow:visible}
+#invoice .savebar .btn:active{transform:scale(.94)}
 </style>
 </head>
 <body>
@@ -719,6 +723,7 @@ input,select,textarea,button{ text-transform:uppercase }
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-confirm" viewBox="0 0 64 64"><path d="M19 13h-4a5 5 0 0 0-5 5v34a5 5 0 0 0 5 5h34a5 5 0 0 0 5-5V18a5 5 0 0 0-5-5h-4" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 13a9 9 0 0 1 18 0v5H23z" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="m19 36 9 9 18-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 36 3 3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/></symbol>
 <symbol id="i-check" viewBox="0 0 64 64"><path d="M12 34l13 13L54 16" fill="none" stroke="var(--ill-stroke,#17213F)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 36l5 5" fill="none" stroke="var(--ill-fill,#9DA2AE)" stroke-width="4" stroke-linecap="round"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -847,7 +852,7 @@ input,select,textarea,button{ text-transform:uppercase }
           <button class="arrow-nav r" id="nextP" aria-label="Próximo painel"><svg class="icon"><use href="#i-chev"/></svg></button>
         </div>
         <p class="swipe-hint" id="swipeHint"><svg class="icon"><use href="#i-back"/></svg>Deslize para o lado<svg class="icon"><use href="#i-chev"/></svg></p>
-        <div class="savebar"><div class="txt" id="saveTxt" hidden></div><button class="btn primary" id="save" type="button" aria-label="CONFIRMAR RECEBIMENTO" title="CONFIRMAR RECEBIMENTO"><svg class="icon"><use href="#i-check"/></svg></button></div>
+        <div class="savebar"><div class="txt" id="saveTxt" hidden></div><button class="btn primary" id="save" type="button" aria-label="CONFIRMAR RECEBIMENTO" title="CONFIRMAR RECEBIMENTO"><svg class="icon"><use href="#i-confirm"/></svg></button></div>
       </section>
 
       <!-- HISTÓRICO -->
