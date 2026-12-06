@@ -631,10 +631,28 @@ async function loadRegularizationContacts(){
  }catch(err){$('contactsError').textContent=err.message||'ERRO AO CARREGAR CONTATOS.';}
 }
 function openRegularizationWhatsApp(name,phone){
- if(!pendingRegularization)return;const d=pendingRegularization,date=d.EMISSAO.split('-').reverse().join('/');
- const message=['*SOLICITAÇÃO DE REGULARIZAÇÃO DE NOTA FISCAL*','',
- '*FORNECEDOR:* '+d.FORNECEDOR,'*NF:* '+d.NF,'*DATA EMISSÃO:* '+date,'*CENTRO:* '+d.CENTRO,'*DEPÓSITO:* '+d.DEPOSITO,'*CHAVE DE ACESSO:* '+d.CHAVE].join('\n').toLocaleUpperCase('pt-BR');
- const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);$('contactsModal').hidden=true;const win=window.open(url,'_blank','noopener,noreferrer');if(!win)window.location.href=url;status('SOLICITAÇÃO PREPARADA PARA '+name+'. CONFIRME O ENVIO NO WHATSAPP.');
+ if(!pendingRegularization)return;
+ const d=pendingRegularization,date=d.EMISSAO.split('-').reverse().join('/');
+ const line=(label,value)=>label.padEnd(12,' ')+' : '+String(value||'-').toLocaleUpperCase('pt-BR');
+ const receipt=[
+ '================================',
+ '     SOLICITACAO DE REGULARIZACAO',
+ '================================',
+ line('FORNECEDOR',d.FORNECEDOR),
+ line('NF',d.NF),
+ line('EMISSAO',date),
+ line('CENTRO',d.CENTRO),
+ line('DEPOSITO',d.DEPOSITO),
+ '--------------------------------',
+ '       AGUARDANDO REGULARIZACAO',
+ '================================'
+ ].join('\\n');
+ const message='*SOLICITAÇÃO DE REGULARIZAÇÃO DE NOTA FISCAL*\\n\\n```\\n'+receipt+'\\n```';
+ const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+ $('contactsModal').hidden=true;
+ const win=window.open(url,'_blank','noopener,noreferrer');
+ if(!win)window.location.href=url;
+ status('SOLICITAÇÃO PREPARADA PARA '+name+'. CONFIRME O ENVIO NO WHATSAPP.');
 }
 $('find').onclick=search;$('key').oninput=()=>{revision++;clearNote();status('')};
 
