@@ -416,6 +416,13 @@ body.in-nota .tabbar{display:none}
  .panel::after,.panel::before,.deck::after{display:none}
  .panel,[data-theme="dark"] .panel{box-shadow:0 4px 12px rgba(0,0,0,.14)}
 }
+@media (pointer:coarse), (max-width:760px){
+ .deck{display:grid;grid-auto-flow:column;grid-auto-columns:100%;perspective:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;scrollbar-width:none}
+ .deck::-webkit-scrollbar{display:none}
+ .deck>.panel{position:relative;inset:auto;width:94%;justify-self:center;margin-bottom:28px;min-height:0;scroll-snap-align:center;scroll-snap-stop:always;transform:none!important;opacity:1!important;will-change:auto}
+ .deck .pbody{overflow-x:hidden;overflow-y:auto;overscroll-behavior-x:auto;overscroll-behavior-y:contain}
+ .deck .panel .phead,.deck .panel .pbody{pointer-events:auto}
+}
 </style>
 <style>
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -530,7 +537,7 @@ body.in-nota .tabbar{display:none}
 
       <!-- CONFERIR: busca -->
       <section class="vcard" data-view="scan" hidden>
-        <div class="vhead"><div class="vico"><svg class="icon"><use href="#i-scan"/></svg></div><div><h2>Escanear nota fiscal</h2><p>Aponte para o código de barras ou QR Code do DANFE.</p></div></div>
+        <div class="vhead"><div class="vico"><svg class="icon"><use href="#i-scan"/></svg></div><div><h2>Escanear nota fiscal</h2><p>Alinhe o código de barras do DANFE na horizontal.</p></div></div>
         <div class="viewfinder"><div class="frame"><b></b><b></b><b></b><b></b><div class="line"></div></div></div>
         <button class="btn primary lg block" id="openScan"><svg class="icon"><use href="#i-camera"/></svg>Abrir câmera</button>
       </section>
@@ -607,7 +614,7 @@ body.in-nota .tabbar{display:none}
     <div id="scanArea" class="cam" hidden>
       <header><button id="stop" class="icon-btn" type="button" aria-label="Fechar câmera"><svg class="icon"><use href="#i-back"/></svg></button><b>Escanear nota fiscal</b><span></span></header>
       <div class="view"><div id="reader"></div></div>
-      <footer>Aponte para o código de barras ou QR Code do DANFE</footer>
+      <footer>Alinhe o código de barras do DANFE na horizontal</footer>
     </div>
  <div id="docCamera" class="cam document-overlay" hidden><div class="overlay-header"><button id="closeDocCamera" type="button" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><strong>CAPTURAR ANEXO</strong><span></span></div><span id="scannerStatus" class="sr-only"></span><div id="docCameraView"><video id="docVideo" playsinline muted autoplay></video></div><div class="capture-controls"><button id="capturePage" type="button" aria-label="CAPTURAR E AJUSTAR"><svg class="icon"><use href="#i-camera"></use></svg></button></div></div>
  <div id="cornerEditorPanel" class="cam document-overlay" hidden><div class="overlay-header"><button id="cancelCornerEditor" type="button" aria-label="VOLTAR"><svg class="icon"><use href="#i-back"></use></svg></button><strong>AJUSTAR ANEXO</strong><span></span></div><div class="editor-frame"><div id="editorHost"></div><div id="cropGuide" hidden></div></div>
@@ -813,6 +820,7 @@ function badges(){
  }
 }
 function deckLayout(){
+ if(mobileMotion.matches){selectTouchPanel(DK.idx);return;}
  const near=Math.round(Math.max(0,Math.min(2,DK.p)));
  panels.forEach((el,i)=>{
   const d=i-DK.p,a=Math.abs(d);
@@ -840,12 +848,31 @@ function deckAnimate(){cancelAnimationFrame(DK.raf);
  const step=()=>{const diff=DK.idx-DK.p;DK.v+=diff*.11;DK.v*=.76;DK.p+=DK.v;
   if(Math.abs(diff)<.0008&&Math.abs(DK.v)<.0008){DK.p=DK.idx;DK.v=0;deckLayout();return}
   deckLayout();DK.raf=requestAnimationFrame(step)};step()}
-function goPanel(i){DK.idx=clampI(i);deckAnimate();hideHint()}
+function selectTouchPanel(index){
+ DK.idx=DK.p=index;
+ panels.forEach((panel,i)=>panel.classList.toggle("on",i===index));
+ stepButtons.forEach((button,i)=>button.setAttribute("aria-selected",i===index));
+ $("prevP").disabled=index===0;
+ $("nextP").disabled=index===panels.length-1;
+}
+function goPanel(i){
+ const target=clampI(i);
+ if(mobileMotion.matches){
+  const deck=$("deck");
+  deck.scrollTo({left:target*deck.clientWidth,behavior:reducedMotion.matches?"auto":"smooth"});
+ }else{DK.idx=target;deckAnimate();}
+ hideHint();
+}
 function hideHint(){if(DK.hinted)return;DK.hinted=true;const h=$("swipeHint");if(h)h.style.opacity=.0}
-function deckEnter(){DK.idx=0;cancelAnimationFrame(DK.raf);DK.p=mobileMotion.matches||reducedMotion.matches?0:-1.25;DK.v=0;DK.hinted=false;$("swipeHint").style.opacity=1;deckLayout();if(DK.p!==0)deckAnimate()}
+function deckEnter(){if(mobileMotion.matches)$("deck").scrollLeft=0;DK.idx=0;cancelAnimationFrame(DK.raf);DK.p=mobileMotion.matches||reducedMotion.matches?0:-1.25;DK.v=0;DK.hinted=false;$("swipeHint").style.opacity=1;deckLayout();if(DK.p!==0)deckAnimate()}
 (function(){
  const deck=$("deck");let blockClick=false;
- deck.addEventListener("pointerdown",e=>{if(e.button>0)return;
+ deck.addEventListener("scroll",()=>{
+  if(!mobileMotion.matches||!deck.clientWidth)return;
+  const index=clampI(Math.round(deck.scrollLeft/deck.clientWidth));
+  if(index!==DK.idx){selectTouchPanel(index);hideHint();}
+ },{passive:true});
+ deck.addEventListener("pointerdown",e=>{if(mobileMotion.matches||e.button>0)return;
   DK.drag={x:e.clientX,y:e.clientY,p0:DK.p,span:Math.max(1,panels[0].offsetWidth*.66),on:false,pid:e.pointerId,last:[{x:e.clientX,t:performance.now()}],start:DK.idx};cancelAnimationFrame(DK.raf)});
  deck.addEventListener("pointermove",e=>{const d=DK.drag;if(!d||e.pointerId!==d.pid)return;
   const dx=e.clientX-d.x,dy=e.clientY-d.y;
@@ -863,7 +890,7 @@ function deckEnter(){DK.idx=0;cancelAnimationFrame(DK.raf);DK.p=mobileMotion.mat
  deck.addEventListener("pointerup",end);deck.addEventListener("pointercancel",end);
  // clique num painel lateral o traz para frente; cliques após arrastar são ignorados
  deck.addEventListener("click",e=>{if(blockClick){e.stopPropagation();e.preventDefault();return}
-  const p=e.target.closest(".panel");if(p&&+p.dataset.i!==DK.idx){e.stopPropagation();e.preventDefault();goPanel(+p.dataset.i)}},true);
+  const p=e.target.closest(".panel");if(!mobileMotion.matches&&p&&+p.dataset.i!==DK.idx){e.stopPropagation();e.preventDefault();goPanel(+p.dataset.i)}},true);
  $("prevP").onclick=()=>goPanel(DK.idx-1);$("nextP").onclick=()=>goPanel(DK.idx+1);
  $$("#steps button").forEach(b=>b.onclick=()=>goPanel(+b.dataset.step));
  addEventListener("keydown",e=>{if(S.view!=="nota"||!$("scanArea").hidden||!$("regularizationModal").hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
@@ -973,10 +1000,13 @@ $("openScan").onclick=()=>{
  $("reader").append(host);
  $("scanArea").hidden=false;
  try{
-  const reader=new Html5Qrcode(host.id,{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.QR_CODE],verbose:false});
+  const reader=new Html5Qrcode(host.id,{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128],verbose:false});
   const session={reader,host,started:null};
   activeScan=session;
-  session.started=reader.start({facingMode:"environment"},{fps:8,videoConstraints:{facingMode:{ideal:"environment"},width:{ideal:960},height:{ideal:540}}},decoded=>{
+  session.started=reader.start({facingMode:"environment"},{fps:12,aspectRatio:1.777,qrbox:(width,height)=>({
+   width:Math.max(220,Math.floor(width*.92)),
+   height:Math.min(170,Math.floor(height*.72))
+  })},decoded=>{
    if(activeScan!==session)return;
    const key=extractKey(decoded);
    if(!key)return;
