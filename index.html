@@ -526,6 +526,24 @@ body.in-nota .tabbar{display:none}
 #invoice .savebar .txt{display:none}
 #invoice .savebar .btn{width:68px;height:68px;min-width:68px;flex:0 0 68px;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 32%,transparent);pointer-events:auto}
 #invoice .savebar .btn .icon{width:30px;height:30px;stroke-width:2.2}
+/* Linha única de quantidade e confirmação, conforme layout aprovado */
+#invoice .item-controls{grid-column:1/-1;grid-row:2;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;max-width:100%;padding:5px 0;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#invoice .item-controls::-webkit-scrollbar{display:none}
+#invoice .received-qty{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex:0 0 auto;min-width:0}
+#invoice .received-qty .qty-cap{display:block;margin:0;font-size:9.5px;letter-spacing:.02em;white-space:nowrap}
+#invoice .received-qty .stepper{display:inline-flex;flex:0 0 auto}
+#invoice .received-qty .stepper button{width:29px;height:36px}
+#invoice .received-qty .stepper input{width:40px;height:36px;font-size:14px}
+#invoice .controls-divider{display:block;flex:0 0 1px;width:1px;height:26px;margin:0 1px;background:var(--line-2)}
+#invoice .item-controls .sw{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex:0 0 auto;min-width:0;padding:0}
+#invoice .item-controls .sw-label{min-width:58px;text-align:right;font-size:10px;font-weight:700;letter-spacing:.015em;white-space:nowrap}
+#invoice .item-controls .toggle{width:46px;height:28px;flex:0 0 46px}
+#invoice .item-controls .toggle i::after{width:24px;height:24px}
+#invoice .item-controls .toggle input:checked+i::after{transform:translateX(18px)}
+@media(max-width:560px){#invoice .item-controls{justify-content:flex-start;gap:8px}#invoice .received-qty .qty-cap{font-size:9px}#invoice .item-controls .sw-label{min-width:56px;text-align:left;font-size:9.5px}}
+@media(max-width:380px){#invoice .item-controls{justify-content:flex-start;gap:7px}#invoice .item-controls .sw-label{min-width:53px;font-size:9px}}
+/* Movimento horizontal controlado para desacelerar de forma progressiva */
+@media(pointer:coarse),(max-width:760px){.deck{touch-action:pan-y pinch-zoom;scroll-snap-type:none;scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -916,21 +934,36 @@ function deckLayout(){
  });
  stepButtons.forEach((b,i)=>b.setAttribute("aria-selected",i===near));
  $("prevP").disabled=near===0;$("nextP").disabled=near===2}
-function deckAnimate(){cancelAnimationFrame(DK.raf);
- if(reducedMotion.matches){DK.p=DK.idx;DK.v=0;deckLayout();return}
- if(mobileMotion.matches){
-  const from=DK.p,start=performance.now();
-  const settle=now=>{
-   const progress=Math.min(1,(now-start)/160);
-   DK.p=DK.idx+(from-DK.idx)*(1-progress)**3;
-   deckLayout();
-   if(progress<1)DK.raf=requestAnimationFrame(settle);
-  };
-  DK.raf=requestAnimationFrame(settle);return;
+let touchSettleRaf=0;
+function animateTouchTo(target,duration=480){
+ const deck=$("deck");
+ cancelAnimationFrame(touchSettleRaf);
+ const from=deck.scrollLeft,to=target*deck.clientWidth;
+ if(reducedMotion.matches||Math.abs(to-from)<1){
+  deck.scrollLeft=to;touchDepth();selectTouchPanel(target);return;
  }
- const step=()=>{const diff=DK.idx-DK.p;DK.v+=diff*.11;DK.v*=.76;DK.p+=DK.v;
-  if(Math.abs(diff)<.0008&&Math.abs(DK.v)<.0008){DK.p=DK.idx;DK.v=0;deckLayout();return}
-  deckLayout();DK.raf=requestAnimationFrame(step)};step()}
+ const start=performance.now();
+ const settle=now=>{
+  const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
+  deck.scrollLeft=from+(to-from)*ease;
+  touchDepth();
+  if(t<1)touchSettleRaf=requestAnimationFrame(settle);
+  else{deck.scrollLeft=to;touchDepth();selectTouchPanel(target)}
+ };
+ touchSettleRaf=requestAnimationFrame(settle);
+}
+function deckAnimate(){
+ cancelAnimationFrame(DK.raf);
+ if(reducedMotion.matches){DK.p=DK.idx;DK.v=0;deckLayout();return}
+ const from=DK.p,to=DK.idx,start=performance.now(),duration=500;
+ const settle=now=>{
+  const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
+  DK.p=from+(to-from)*ease;DK.v=0;deckLayout();
+  if(t<1)DK.raf=requestAnimationFrame(settle);
+  else{DK.p=to;DK.v=0;deckLayout()}
+ };
+ DK.raf=requestAnimationFrame(settle);
+}
 function touchDepth(){
  const deck=$("deck");
  if(!mobileMotion.matches||!deck.clientWidth||reducedMotion.matches)return;
@@ -951,13 +984,12 @@ function selectTouchPanel(index){
 function goPanel(i){
  const target=clampI(i);
  if(mobileMotion.matches){
-  const deck=$("deck");
-  deck.scrollTo({left:target*deck.clientWidth,behavior:reducedMotion.matches?"auto":"smooth"});
+  animateTouchTo(target);
  }else{DK.idx=target;deckAnimate();}
  hideHint();
 }
 function hideHint(){if(DK.hinted)return;DK.hinted=true;const h=$("swipeHint");if(h)h.style.opacity=.0}
-function deckEnter(){if(mobileMotion.matches)$("deck").scrollLeft=0;DK.idx=0;cancelAnimationFrame(DK.raf);DK.p=mobileMotion.matches||reducedMotion.matches?0:-1.25;DK.v=0;DK.hinted=false;$("swipeHint").style.opacity=1;deckLayout();if(DK.p!==0)deckAnimate()}
+function deckEnter(){cancelAnimationFrame(touchSettleRaf);if(mobileMotion.matches)$("deck").scrollLeft=0;DK.idx=0;cancelAnimationFrame(DK.raf);DK.p=mobileMotion.matches||reducedMotion.matches?0:-1.25;DK.v=0;DK.hinted=false;$("swipeHint").style.opacity=1;deckLayout();if(DK.p!==0)deckAnimate()}
 (function(){
  const deck=$("deck");let blockClick=false;
  deck.addEventListener("scroll",()=>{
@@ -966,23 +998,59 @@ function deckEnter(){if(mobileMotion.matches)$("deck").scrollLeft=0;DK.idx=0;can
   const index=clampI(Math.round(deck.scrollLeft/deck.clientWidth));
   if(index!==DK.idx){selectTouchPanel(index);hideHint();}
  },{passive:true});
- deck.addEventListener("pointerdown",e=>{if(mobileMotion.matches||e.button>0)return;
-  DK.drag={x:e.clientX,y:e.clientY,p0:DK.p,span:Math.max(1,panels[0].offsetWidth*.66),on:false,pid:e.pointerId,last:[{x:e.clientX,t:performance.now()}],start:DK.idx};cancelAnimationFrame(DK.raf)});
- deck.addEventListener("pointermove",e=>{const d=DK.drag;if(!d||e.pointerId!==d.pid)return;
+ deck.addEventListener("pointerdown",e=>{
+  if(e.button>0||e.target.closest("button,input,label,select,textarea,a"))return;
+  const mobile=mobileMotion.matches;
+  if(mobile){
+   cancelAnimationFrame(touchSettleRaf);
+   DK.drag={mobile:true,x:e.clientX,y:e.clientY,scroll0:deck.scrollLeft,on:false,pid:e.pointerId,start:clampI(Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth))),last:[{x:e.clientX,t:performance.now()}]};
+  }else{
+   DK.drag={mobile:false,x:e.clientX,y:e.clientY,p0:DK.p,span:Math.max(1,panels[0].offsetWidth*.66),on:false,pid:e.pointerId,last:[{x:e.clientX,t:performance.now()}],start:DK.idx};
+   cancelAnimationFrame(DK.raf);
+  }
+ });
+ deck.addEventListener("pointermove",e=>{
+  const d=DK.drag;if(!d||e.pointerId!==d.pid)return;
   const dx=e.clientX-d.x,dy=e.clientY-d.y;
-  if(!d.on){if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.2){d.on=true;deck.setPointerCapture(e.pointerId);deck.classList.add("dragging");if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
-   else return}
-  const sp=d.span;
-  let p=d.p0-dx/sp;if(p<0)p=p*.35;if(p>2)p=2+(p-2)*.35;DK.p=p;
-  d.last.push({x:e.clientX,t:performance.now()});if(d.last.length>5)d.last.shift();cancelAnimationFrame(DK.raf);DK.raf=requestAnimationFrame(deckLayout);hideHint()});
- const end=e=>{const d=DK.drag;if(!d||e.pointerId!==d.pid)return;DK.drag=null;deck.classList.remove("dragging");
-  if(!d.on){if(DK.p!==DK.idx)deckAnimate();return}blockClick=true;setTimeout(()=>blockClick=false,60);
-  const a=d.last[0],b=d.last[d.last.length-1],dt=Math.max(1,b.t-a.t),sp=d.span;
-  const vel=-((b.x-a.x)/dt)/sp;           // painéis por ms
-  let t=Math.round(DK.p+vel*220);t=Math.max(d.start-1,Math.min(d.start+1,t));
-  DK.idx=clampI(t);DK.v=0;deckAnimate()};
+  if(!d.on){
+   if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.2){
+    d.on=true;deck.setPointerCapture(e.pointerId);deck.classList.add("dragging");
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+   }else return;
+  }
+  if(d.mobile){
+   const max=Math.max(0,deck.scrollWidth-deck.clientWidth);
+   deck.scrollLeft=Math.max(0,Math.min(max,d.scroll0-dx));
+   touchDepth();
+  }else{
+   const span=d.span;
+   let p=d.p0-dx/span;if(p<0)p=p*.35;if(p>2)p=2+(p-2)*.35;DK.p=p;
+   cancelAnimationFrame(DK.raf);DK.raf=requestAnimationFrame(deckLayout);
+  }
+  d.last.push({x:e.clientX,t:performance.now()});if(d.last.length>5)d.last.shift();hideHint();
+ });
+ const end=e=>{
+  const d=DK.drag;if(!d||e.pointerId!==d.pid)return;
+  DK.drag=null;deck.classList.remove("dragging");
+  if(!d.on){if(!d.mobile&&DK.p!==DK.idx)deckAnimate();return}
+  blockClick=true;setTimeout(()=>blockClick=false,60);
+  const a=d.last[0],b=d.last[d.last.length-1],dt=Math.max(1,b.t-a.t);
+  if(d.mobile){
+   const width=Math.max(1,deck.clientWidth),position=deck.scrollLeft/width;
+   const velocity=-((b.x-a.x)/dt)/width;
+   let target=Math.round(position+velocity*170);
+   target=Math.max(d.start-1,Math.min(d.start+1,target));
+   if(target===d.start&&Math.abs(position-d.start)>.17)target=position>d.start?d.start+1:d.start-1;
+   target=clampI(target);
+   animateTouchTo(target,500);
+  }else{
+   const velocity=-((b.x-a.x)/dt)/d.span;
+   let target=Math.round(DK.p+velocity*180);
+   target=Math.max(d.start-1,Math.min(d.start+1,target));
+   DK.idx=clampI(target);DK.v=0;deckAnimate();
+  }
+ };
  deck.addEventListener("pointerup",end);deck.addEventListener("pointercancel",end);
- // clique num painel lateral o traz para frente; cliques após arrastar são ignorados
  deck.addEventListener("click",e=>{if(blockClick){e.stopPropagation();e.preventDefault();return}
   const p=e.target.closest(".panel");if(!mobileMotion.matches&&p&&+p.dataset.i!==DK.idx){e.stopPropagation();e.preventDefault();goPanel(+p.dataset.i)}},true);
  $("prevP").onclick=()=>goPanel(DK.idx-1);$("nextP").onclick=()=>goPanel(DK.idx+1);
@@ -1308,12 +1376,13 @@ function render(){
    <div class="thumb"><img src="./img/postes.png" alt="Poste de concreto"><span class="q">${esc(row["QTD NF"]??0)}</span></div>
    <div class="info"><b>${esc(row.MATERIAL||"—")}</b><span>${esc(row.DESCRICAO||"—")}</span></div>
    <div class="item-controls">
-    <div class="sw"><span class="sw-label"></span><label class="toggle"><input type="checkbox" role="switch" aria-label="Receber ${esc(row.MATERIAL)}"><i></i></label></div>
-    <div class="received-qty"><span class="qty-cap">Qtd. recebida</span><div class="stepper">
+    <div class="received-qty"><span class="qty-cap">QTD. RECEBIDA</span><div class="stepper">
      <button type="button" aria-label="Diminuir">${ic("minus")}</button>
      <input type="number" min="1" step="1" inputmode="numeric" aria-label="Quantidade recebida">
      <button type="button" aria-label="Aumentar">${ic("plus")}</button>
     </div></div>
+    <span class="controls-divider" aria-hidden="true"></span>
+    <div class="sw"><span class="sw-label"></span><label class="toggle"><input type="checkbox" role="switch" aria-label="Receber ${esc(row.MATERIAL)}"><i></i></label></div>
    </div>
   </div>`).join("");
  $$(".item",$("items")).forEach((card,index)=>{
@@ -1325,7 +1394,7 @@ function render(){
   row.sync=()=>{
    quantity.disabled=minus.disabled=plus.disabled=!yes.checked;
    if(yes.checked&&!quantity.value)quantity.value=row["QTD NF"]||"";
-   state.textContent=yes.checked?"Recebido":"Receber";
+   state.textContent=yes.checked?"RECEBIDO":"RECEBER";
    state.classList.toggle("on",yes.checked);
    quantity.parentElement.classList.toggle("off",!yes.checked);
   };
