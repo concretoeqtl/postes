@@ -765,6 +765,37 @@ input,select,textarea,button{ text-transform:uppercase }
 .status-readonly #invoice .toggle input:disabled+i{opacity:1}
 .status-readonly #invoice .stepper.off{opacity:1}
 @media(max-width:560px){.status-grid{gap:9px}.status-field{padding:13px 11px}.status-field strong{font-size:14px}}
+/* CARD ITENS — POSTE, DESCRIÇÃO E SWITCH NA MESMA LINHA */
+#invoice .item{grid-template-columns:56px minmax(0,1fr) 42px;grid-template-rows:auto;gap:0 14px;align-items:center}
+#invoice .item .thumb{grid-column:1;grid-row:1}
+#invoice .item .info{grid-column:2;grid-row:1;min-width:0}
+#invoice .item-controls{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:center;width:42px;min-width:42px;margin:0;padding:0;gap:0}
+#invoice .item-controls .sw{display:flex;align-items:center;justify-content:center;gap:0;width:42px;min-width:42px}
+#invoice .item-controls .toggle{width:42px;height:25px;flex:0 0 42px}
+#invoice .item-controls .toggle i::after{width:21px;height:21px}
+#invoice .item-controls .toggle input:checked+i::after{transform:translateX(17px)}
+#invoice .thumb .q{right:-7px;bottom:-5px;top:auto;min-width:38px;width:38px;height:38px;padding:0 5px;font-size:18px;line-height:1;border-width:2px}
+@media(max-width:560px){
+ #invoice .item{grid-template-columns:50px minmax(0,1fr) 39px;grid-template-rows:auto;gap:0 10px;padding:12px 14px}
+ #invoice .thumb{width:50px;height:50px;grid-column:1;grid-row:1}
+ #invoice .thumb img{width:49px;height:49px}
+ #invoice .item .info{grid-column:2;grid-row:1;min-width:0}
+ #invoice .item-controls{grid-column:3;grid-row:1;width:39px;min-width:39px;justify-content:center}
+ #invoice .item-controls .sw{width:39px;min-width:39px;justify-content:center}
+ #invoice .item-controls .toggle{width:39px;height:24px;flex-basis:39px}
+ #invoice .item-controls .toggle i::after{width:20px;height:20px}
+ #invoice .item-controls .toggle input:checked+i::after{transform:translateX(15px)}
+ #invoice .thumb .q{right:-7px;bottom:-5px;min-width:38px;width:38px;height:38px;font-size:18px}
+}
+@media(max-width:360px){
+ #invoice .item{grid-template-columns:46px minmax(0,1fr) 36px;gap:0 8px;padding-left:10px;padding-right:10px}
+ #invoice .thumb{width:46px;height:46px}
+ #invoice .thumb img{width:45px;height:45px}
+ #invoice .item-controls,#invoice .item-controls .sw{width:36px;min-width:36px}
+ #invoice .item-controls .toggle{width:36px;height:23px;flex-basis:36px}
+ #invoice .item-controls .toggle i::after{width:19px;height:19px}
+ #invoice .item-controls .toggle input:checked+i::after{transform:translateX(13px)}
+}
 /* CARROSSEL CONTÍNUO — NAVEGAÇÃO FORA DOS CARDS */
 .stage{display:flex;flex-direction:column;gap:8px}
 .stage>.deck{flex:1 1 auto;min-height:0;height:auto}
@@ -1449,7 +1480,7 @@ function rememberRecentNote(key,rows){
  const first=rows[0];
  const list=readRecentNotes().filter(note=>note.key!==key);
  const received=rows.filter(row=>row.RECEBIDO===true).length;
- const status=rows.every(row=>row.RECEBIDO===true&&Number(row["QTD RECEBIDA"])>=Number(row["QTD NF"]))
+ const status=rows.every(row=>row.RECEBIDO===true)
   ?"Recebido":received?"Parcial":"Aguardando";
  list.unshift({key,nf:first.NF||"Nota fiscal",supplier:first.FORNECEDOR||"Fornecedor",items:rows.length,status,at:Date.now()});
  try{localStorage.setItem(historyKey,JSON.stringify(list.slice(0,30)));}catch{}
@@ -1794,38 +1825,16 @@ function render(){
   <div class="item">
    <div class="thumb"><img src="./img/postes.png" alt="Poste de concreto"><span class="q">${esc(row["QTD NF"]??0)}</span></div>
    <div class="info"><b>${esc(row.MATERIAL||"—")}</b><span>${esc(row.DESCRICAO||"—")}</span></div>
-   <div class="item-controls">
-    <div class="received-qty"><span class="qty-cap">QTD. RECEBIDA</span><div class="stepper">
-     <button type="button" aria-label="Diminuir">${ic("minus")}</button>
-     <input type="number" min="1" step="1" inputmode="numeric" aria-label="Quantidade recebida">
-     <button type="button" aria-label="Aumentar">${ic("plus")}</button>
-    </div></div>
-    <span class="controls-divider" aria-hidden="true"></span>
-    <div class="sw"><span class="sw-label"></span><label class="toggle"><input type="checkbox" role="switch" aria-label="Receber ${esc(row.MATERIAL)}"><i></i></label></div>
-   </div>
+   <div class="item-controls"><div class="sw"><label class="toggle"><input type="checkbox" role="switch" aria-label="Receber ${esc(row.MATERIAL)}"><i></i></label></div></div>
   </div>`).join("");
  $$(".item",$("items")).forEach((card,index)=>{
   const row=items[index];
   const yes=card.querySelector('.sw input[type="checkbox"]');
-  const quantity=card.querySelector('.received-qty input[type="number"]');
-  if(!yes||!quantity)throw new Error("Controles do item não encontrados.");
-  const [minus,plus]=card.querySelectorAll(".stepper button");
-  const state=card.querySelector(".sw-label");
-  row.controls={yes,quantity};
-  row.sync=()=>{
-   yes.disabled=readOnlyNote;
-   quantity.disabled=minus.disabled=plus.disabled=readOnlyNote||!yes.checked;
-   if(yes.checked&&!quantity.value)quantity.value=row["QTD NF"]||"";
-   state.textContent=yes.checked?"RECEBIDO":"RECEBER";
-   state.classList.toggle("on",yes.checked);
-   quantity.parentElement.classList.toggle("off",!yes.checked);
-  };
+  if(!yes)throw new Error("Switch de confirmação não encontrado.");
+  row.controls={yes};
+  row.sync=()=>{yes.disabled=readOnlyNote;};
   yes.checked=readOnlyNote?true:row.RECEBIDO===true;
-  quantity.value=Number(row["QTD RECEBIDA"])>0?row["QTD RECEBIDA"]:(row["QTD NF"]||"");
   yes.onchange=()=>{row.sync();summary();};
-  quantity.oninput=summary;
-  minus.onclick=()=>{quantity.value=Math.max(1,(Number(quantity.value)||0)-1);summary();};
-  plus.onclick=()=>{quantity.value=Math.max(1,(Number(quantity.value)||0)+1);summary();};
   row.sync();
  });
  const date=todayInputDate(),year=Number(date.slice(0,4));
@@ -1848,9 +1857,8 @@ $("confirmAll").onchange=event=>{
 };
 function summary(){
  const selected=items.filter(row=>row.controls.yes.checked);
- const quantity=selected.reduce((total,row)=>total+(Number(row.controls.quantity.value)||0),0);
  $("confirmAll").checked=items.length>0&&selected.length===items.length;
- $("saveTxt").innerHTML=`<b>${selected.length}</b> itens marcados · <b>${nf(quantity)}</b> unidades`;
+ $("saveTxt").innerHTML=`<b>${selected.length}</b> ITENS MARCADOS`;
  badges();
 }
 $('save').onclick=async()=>{
@@ -1869,14 +1877,8 @@ $('save').onclick=async()=>{
  if(validation.issues.length){showCompletionIssues(validation);return;}
  const changes=[];
  for(const x of items){
-  const {yes,quantity}=x.controls;
-  const n=yes.checked?Number(quantity.value):0;
-  if(yes.checked&&(!Number.isSafeInteger(n)||n<1)){
-   goPanel(0);quantity.focus();status('Informe a quantidade inteira recebida.');return;
-  }
-  if(yes.checked!==x.RECEBIDO||n!==x['QTD RECEBIDA']){
-   changes.push({x,recebido:yes.checked,qtdRecebida:n});
-  }
+  const recebido=x.controls.yes.checked;
+  if(recebido!==x.RECEBIDO)changes.push({x,recebido});
  }
  const hasReceivingChanges=receivingDataChanged(receivingData);
  if(!changes.length&&!documentPages.length&&!documentPdfFile&&!hasReceivingChanges){status('Nenhuma alteração para salvar.');return}
@@ -1895,15 +1897,12 @@ $('save').onclick=async()=>{
      id:c.x.id,
      rowNumber:c.x.rowNumber,
      recebido:c.recebido,
-     qtdRecebida:c.qtdRecebida,
-     expectedRecebido:c.x.RECEBIDO,
-     expectedQtdRecebida:c.x['QTD RECEBIDA']
+     expectedRecebido:c.x.RECEBIDO
     }))
    });
   }
   for(const change of changes){
    change.x.RECEBIDO=change.recebido;
-   change.x["QTD RECEBIDA"]=change.qtdRecebida;
   }
   rememberRecentNote(loaded,items);
   clearNote();
@@ -1937,13 +1936,6 @@ function validateFinalization(data){
   issues.push("Confirme todos os itens em ITENS DA NOTA. Pendentes: "+pending.length+detail+".");
   target=0;
  }
- const invalidQuantity=items.filter(row=>row.controls?.yes?.checked&&(!Number.isSafeInteger(Number(row.controls.quantity.value))||Number(row.controls.quantity.value)<1));
- if(invalidQuantity.length){
-  issues.push("Informe uma QTD. RECEBIDA inteira e maior que zero para todos os itens confirmados.");
-  if(!pending.length)target=0;
-  const first=invalidQuantity[0];
-  focusId=first.controls?.quantity?.id||"";
- }
  const required=[
   ["DATA RECEBIMENTO",data.dataRecebimento,"receiveDate"],
   ["CENTRO",data.CENTRO,"receiveCentro"],
@@ -1954,22 +1946,22 @@ function validateFinalization(data){
  const missing=required.filter(([,value])=>!String(value||"").trim());
  if(missing.length){
   issues.push("Preencha os campos obrigatórios de DADOS DO RECEBIMENTO: "+missing.map(([label])=>label).join(", ")+".");
-  if(!pending.length&&!invalidQuantity.length)target=1;
+  if(!pending.length)target=1;
   if(!focusId)focusId=missing[0][2];
  }
  const invalid=required.filter(([label,value])=>label!=="DATA RECEBIMENTO"&&String(value||"").trim()&&!(receivingOptions[{CENTRO:"CENTRO", "DEPÓSITO":"DEPOSITO", PARCEIRA:"PARCEIRA", CIDADE:"CIDADE"}[label]]||[]).includes(value));
  if(invalid.length){
   issues.push("Selecione valores válidos nas listas de: "+invalid.map(([label])=>label).join(", ")+".");
-  if(!pending.length&&!invalidQuantity.length)target=1;
+  if(!pending.length)target=1;
   if(!focusId)focusId=invalid[0][0]==="CENTRO"?"receiveCentro":invalid[0][0]==="DEPÓSITO"?"receiveDeposito":invalid[0][0]==="PARCEIRA"?"receiveParceira":"receiveCidade";
  }
  const hasAttachment=documentPages.length>0||Boolean(documentPdfFile)||items.some(row=>String(row.ANEXOS||"").trim());
  if(!hasAttachment){
   issues.push("Adicione ao menos um anexo em ANEXOS.");
-  if(!pending.length&&!invalidQuantity.length&&!missing.length&&!invalid.length)target=2;
+  if(!pending.length&&!missing.length&&!invalid.length)target=2;
  }
- if(target===0&&pending.length===0&&!invalidQuantity.length&&missing.length)target=1;
- if(target===0&&pending.length===0&&!invalidQuantity.length&&!missing.length&&!invalid.length&&!hasAttachment)target=2;
+ if(target===0&&pending.length===0&&missing.length)target=1;
+ if(target===0&&pending.length===0&&!missing.length&&!invalid.length&&!hasAttachment)target=2;
  return {issues,target,focusId};
 }
 function showCompletionIssues(validation){
