@@ -814,6 +814,21 @@ input,select,textarea,button{ text-transform:uppercase }
  .stage>.deck .panel{transform:none!important;transition:none!important}
 }
 
+
+/* PERMITE ROLAGEM VERTICAL INICIADA SOBRE O PRÓPRIO CARD */
+@media(pointer:coarse),(max-width:760px){
+ .stage>.deck{touch-action:pan-y pinch-zoom!important;overscroll-behavior-y:auto!important}
+ .stage>.deck .slide-slot,
+ .stage>.deck .slide-slot>.panel,
+ .stage>.deck .slide-slot>.panel .phead,
+ .stage>.deck .slide-slot>.panel .pbody{touch-action:pan-y pinch-zoom!important}
+ .stage>.deck .slide-slot>.panel .pbody{
+  overscroll-behavior-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+ }
+ .stage>.deck .slide-slot>.panel.on .phead,
+ .stage>.deck .slide-slot>.panel.on .pbody{pointer-events:auto!important}
+}
 /* CARROSSEL MOBILE — SEM SNAP NATIVO; ARRASTE E DESEMPENHO CONTROLADOS PELO MESMO LOOP */
 @media(pointer:coarse),(max-width:760px){
  .stage>.deck{scroll-snap-type:none!important;scroll-behavior:auto!important;scroll-padding:0!important;touch-action:pan-y pinch-zoom!important;-webkit-overflow-scrolling:auto!important;overscroll-behavior-x:contain}
