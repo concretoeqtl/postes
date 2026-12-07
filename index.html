@@ -590,6 +590,14 @@ input,select,textarea,button{ text-transform:uppercase }
 .contact .contact-whatsapp{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
 .contact .contact-whatsapp .icon{stroke:var(--accent);stroke-width:1.9}
 .contact .contact-whatsapp:hover{background:var(--accent-soft);color:var(--accent);filter:none}
+/* Ajuste fino dos seletores de confirmação dos itens */
+#invoice .phead{padding-right:14px}
+#invoice .phead .check-all{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px}
+#invoice .phead .check-all .toggle{width:39px;height:24px}
+#invoice .phead .check-all .toggle i::after{width:20px;height:20px}
+#invoice .phead .check-all .toggle input:checked+i::after{transform:translateX(15px)}
+#invoice .item-controls .sw{width:100%;justify-content:flex-end}
+#invoice .item-controls .sw-label{flex:0 0 49px;min-width:49px}
 /* Marca GoPOSTES preserva a grafia oficial apesar do uppercase global */
 #login .brand b,.topbar .brand b{ text-transform:none!important }
 /* Tela de acesso GoPOSTES */
@@ -834,7 +842,7 @@ input,select,textarea,button{ text-transform:uppercase }
         <div class="stage" id="stage">
           <div class="deck" id="deck">
             <div class="slide-slot"><article class="panel" data-i="0" aria-label="Itens da nota">
-              <div class="phead"><h3>Itens da nota</h3><span class="sp"></span>
+              <div class="phead"><h3>ITENS</h3><span class="sp"></span>
                 <label class="check-all"><span>Confirmar todos</span><span class="toggle"><input type="checkbox" id="confirmAll"><i></i></span></label></div>
               <div class="pbody" id="items"></div>
             </article></div>
