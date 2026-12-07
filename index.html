@@ -590,6 +590,38 @@ input,select,textarea,button{ text-transform:uppercase }
 .contact .contact-whatsapp{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
 .contact .contact-whatsapp .icon{stroke:var(--accent);stroke-width:1.9}
 .contact .contact-whatsapp:hover{background:var(--accent-soft);color:var(--accent);filter:none}
+/* Corrige a disposição mobile: quantidade, divisor e switch na mesma linha */
+@media(max-width:560px){
+ #invoice .item-controls{
+  display:flex!important;flex-wrap:nowrap;align-items:center;justify-content:space-between;
+  gap:7px;width:100%;min-width:0;
+ }
+ #invoice .item-controls .received-qty{
+  display:flex;flex:1 1 auto;min-width:0;justify-content:flex-start;gap:5px;
+ }
+ #invoice .item-controls .received-qty .qty-cap{font-size:8px;white-space:nowrap}
+ #invoice .item-controls .received-qty .stepper{flex:0 0 auto}
+ #invoice .item-controls .received-qty .stepper button{width:22px;height:31px}
+ #invoice .item-controls .received-qty .stepper input{width:29px;height:31px}
+ #invoice .item-controls .controls-divider{display:block;flex:0 0 1px;height:27px;background:var(--line-2)}
+ #invoice .item-controls .sw{
+  display:flex!important;flex:0 0 auto;width:auto!important;min-width:0;
+  align-items:center;justify-content:flex-end;gap:5px;
+ }
+ #invoice .item-controls .sw-label{display:block;flex:0 0 auto;min-width:44px;text-align:right;font-size:9px;white-space:nowrap}
+ #invoice .item-controls .toggle{display:block;position:relative;flex:0 0 39px;width:39px;height:24px}
+ #invoice .item-controls .toggle input{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:2}
+ #invoice .item-controls .toggle i{display:block;position:absolute;inset:0}
+ #invoice .item-controls .toggle i::after{width:20px;height:20px}
+ #invoice .item-controls .toggle input:checked+i::after{transform:translateX(15px)}
+}
+@media(max-width:380px){
+ #invoice .item-controls{gap:5px}
+ #invoice .item-controls .received-qty .qty-cap{font-size:7.5px}
+ #invoice .item-controls .sw-label{min-width:40px;font-size:8px}
+ #invoice .item-controls .toggle{flex-basis:36px;width:36px}
+ #invoice .item-controls .toggle input:checked+i::after{transform:translateX(12px)}
+}
 /* Ajuste fino dos seletores de confirmação dos itens */
 #invoice .phead{padding-right:14px}
 #invoice .phead .check-all{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px}
