@@ -235,7 +235,8 @@ async function searchInvoice(env, key) {
       "DOC. ATENDIMENTO": String(cellValue(shown, table.headers, "DOC. ATENDIMENTO")),
       "DATA ENTREGA": String(cellValue(shown, table.headers, "DATA ENTREGA")),
       PARCEIRA: String(cellValue(shown, table.headers, "PARCEIRA")),
-      CIDADE: String(cellValue(shown, table.headers, "CIDADE"))
+      CIDADE: String(cellValue(shown, table.headers, "CIDADE")),
+      OBS: String(cellValue(shown, table.headers, "OBS"))
     });
   });
   return result;
@@ -358,6 +359,9 @@ async function updateInvoice(env, key, requested, user, receivingData) {
     const receivingIndexes = receivingFields.map(function(field) {
       return columnIndex(table.headers, field.name);
     });
+    const observationIndex = columnIndex(table.headers, "OBS");
+    const observationValue = String(receivingData.observacao == null ? "" : receivingData.observacao);
+    if (observationValue.length > 200) throw new HttpError(400, "OBSERVAÇÕES deve ter no máximo 200 caracteres.");
     table.rows.forEach(function(row, index) {
       const shown = Array.isArray(row) ? row : [];
       if (digitsOnly(shown[keyIndex]) !== key) return;
@@ -365,7 +369,7 @@ async function updateInvoice(env, key, requested, user, receivingData) {
         rowNumber: index + 2,
         fields: receivingFields.map(function(field, fieldIndex) {
           return { column: receivingIndexes[fieldIndex], value: field.value };
-        })
+        }).concat([{ column: observationIndex, value: observationValue }])
       });
     });
     if (!receivingUpdates.length) throw new HttpError(404, "Nenhuma linha encontrada para gravar os dados do recebimento.");
