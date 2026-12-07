@@ -230,6 +230,10 @@ async function searchInvoice(env, key) {
       "QTD RECEBIDA": toNumber(cellValue(shown, table.headers, "QTD RECEBIDA")),
       ANEXOS: String(cellValue(shown, table.headers, "ANEXOS")),
       STATUS: String(cellValue(shown, table.headers, "STATUS", "AGUARDANDO CONFIRMACAO") || "AGUARDANDO CONFIRMACAO"),
+      MIGO: String(cellValue(shown, table.headers, "MIGO")),
+      MIRO: String(cellValue(shown, table.headers, "MIRO")),
+      "PEDIDO SAP TRANSF.": String(cellValue(shown, table.headers, "PEDIDO SAP TRANSF.")),
+      "DOC. ATENDIMENTO": String(cellValue(shown, table.headers, "DOC. ATENDIMENTO")),
       "DATA ENTREGA": String(cellValue(shown, table.headers, "DATA ENTREGA")),
       PARCEIRA: String(cellValue(shown, table.headers, "PARCEIRA")),
       CIDADE: String(cellValue(shown, table.headers, "CIDADE"))
