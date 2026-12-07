@@ -904,7 +904,7 @@ input,select,textarea,button{ text-transform:uppercase }
 #invoice .items-note textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 #invoice .items-note small{display:block;margin-top:5px;text-align:right;color:var(--ink-3);font-size:11px;font-variant-numeric:tabular-nums}
 #invoice .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-content:start}
-#invoice .form-grid .date-field{grid-column:1}
+#invoice .form-grid .date-field{grid-column:1/-1;width:58%}
 #invoice .form-grid .field{min-width:0}
 #invoice .form-grid .receive-select{width:100%;min-width:0;appearance:auto;padding-right:9px}
 #invoice .pbody.recv{padding-bottom:16px!important}
@@ -920,7 +920,7 @@ input,select,textarea,button{ text-transform:uppercase }
  #invoice .deck .panel[data-i="2"] .pbody{overflow:hidden}
  #invoice .deck .panel[data-i="2"] .pages{max-height:190px;overflow-y:auto;touch-action:pan-y}
  #invoice .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
- #invoice .form-grid .date-field{grid-column:1}
+ #invoice .form-grid .date-field{grid-column:1/-1;width:64%}
 }
 </style>
 </head>
@@ -1664,7 +1664,7 @@ async function search(){
   if(rev!==revision)return;
   readOnlyNote=isInvoiceReceived(rows);
   items=rows;
-  optionsTask=readOnlyNote?Promise.resolve(true):loadOptions(rows);
+  optionsTask=loadOptions(rows);
   resetDocumentPages();
   loaded=key;
   render();
@@ -1855,10 +1855,10 @@ function readReceivingData(){
  };
 }
 function receivingDataChanged(data){
- const first=items[0]||{};
- return data.dataRecebimento!==dateToInput(first["DATA ENTREGA"])||
-  ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"].some(field=>data[field]!==String(first[field]||"").trim())||
-  data.observacao!==String(first.OBS||"");
+ return items.some(row=>
+  data.dataRecebimento!==dateToInput(row["DATA ENTREGA"])||
+  ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"].some(field=>data[field]!==String(row[field]||"").trim())
+ )||data.observacao!==String((items[0]||{}).OBS||"");
 }
 function renderStatusFields(){
  const fields=[["MIGO","MIGO"],["MIRO","MIRO"],["PEDIDO SAP TRANSF.","PEDIDO SAP TRANSF."],["DOC. ATENDIMENTO","DOC. ATENDIMENTO"]];
@@ -1881,7 +1881,7 @@ function render(){
    <div class="item-controls"><div class="sw"><label class="toggle"><input type="checkbox" role="switch" aria-label="Receber ${esc(row.MATERIAL)}"><i></i></label></div></div>
   </div>`).join("")+`
   <div class="items-note">
-   <label for="itemsObservation">OBSERVAÇÃO</label>
+   <label for="itemsObservation">OBSERVAÇÕES</label>
    <textarea id="itemsObservation" maxlength="200" rows="2" placeholder="DIGITE UMA OBSERVAÇÃO (ATÉ 200 CARACTERES)">${esc(first.OBS||"")}</textarea>
    <small><span id="itemsObservationCount">0</span>/200</small>
   </div>`;
