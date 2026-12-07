@@ -891,7 +891,7 @@ input,select,textarea,button{ text-transform:uppercase }
 <style>
 /* CARDS COM ALTURA DEFINIDA PELO CONTEÚDO OU PELOS ELEMENTOS */
 @media (min-width:761px){
- #invoice .panel{top:50%;bottom:auto;translate:0 -50%}
+ #invoice .panel{top:auto;bottom:34px}
  #invoice .panel[data-i="0"]{height:fit-content;max-height:calc(100% - 34px)}
  #invoice .panel[data-i="0"] .pbody{flex:0 1 auto;min-height:0}
  #invoice .panel[data-i="1"]{height:350px}
@@ -912,7 +912,6 @@ input,select,textarea,button{ text-transform:uppercase }
 #invoice .panel[data-i="2"] .pages{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;max-height:190px;overflow-y:auto;overflow-x:hidden}
 #invoice .panel[data-i="2"] .pg{min-width:0}
 @media (pointer:coarse),(max-width:760px){
- #invoice .deck .panel{translate:none}
  #invoice .deck .panel[data-i="0"]{height:auto;min-height:0;max-height:none}
  #invoice .deck .panel[data-i="0"] .pbody{flex:0 1 auto;min-height:0;overflow:visible}
  #invoice .deck .panel[data-i="1"]{height:350px;min-height:350px;max-height:350px}
