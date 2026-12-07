@@ -767,6 +767,9 @@ input,select,textarea,button{ text-transform:uppercase }
 
 /* CARROSSEL CONTÍNUO — NAVEGAÇÃO FORA DOS CARDS */
 .stage{display:flex;flex-direction:column;gap:8px}
+.stage>.deck{flex:1 1 auto;min-height:0;height:auto}
+.deck .slide-slot.loop-clone{contain:none!important}
+.deck .slide-slot.loop-clone .panel{--card-angle:0deg;--card-z:0px;--card-scale:1}
 .deck-nav{position:relative;z-index:220;display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:0 5%;min-height:36px;flex:0 0 auto}
 .arrow-nav{position:relative;inset:auto;top:auto;left:auto;right:auto;transform:none;width:36px;height:36px;min-width:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 3px 10px rgba(0,0,0,.08);display:grid;place-items:center;color:var(--ink-2);transition:background .16s,transform .16s,box-shadow .16s}
 .arrow-nav .icon{width:19px;height:19px;stroke-width:2}
