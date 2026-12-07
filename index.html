@@ -590,6 +590,8 @@ input,select,textarea,button{ text-transform:uppercase }
 .contact .contact-whatsapp{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
 .contact .contact-whatsapp .icon{stroke:var(--accent);stroke-width:1.9}
 .contact .contact-whatsapp:hover{background:var(--accent-soft);color:var(--accent);filter:none}
+/* Marca GoPOSTES preserva a grafia oficial apesar do uppercase global */
+#login .brand b,.topbar .brand b{ text-transform:none!important }
 /* Tela de acesso GoPOSTES */
 #login{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-end;justify-content:center;padding:18px 16px calc(22px + env(safe-area-inset-bottom));background-color:#111;background-image:linear-gradient(180deg,rgba(4,12,22,.03) 0%,rgba(4,12,22,.10) 48%,rgba(4,12,22,.48) 100%),url("./img/fundo_mobile.png");background-position:center top;background-size:cover;background-repeat:no-repeat;overflow-y:auto}
 #login .login-card{flex:0 0 auto;width:min(100%,420px);margin:auto auto 0;padding:22px 22px 18px;border-radius:24px;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.7)}
