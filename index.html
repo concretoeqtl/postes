@@ -770,7 +770,7 @@ input,select,textarea,button{ text-transform:uppercase }
 .stage>.deck{flex:1 1 auto;min-height:0;height:auto}
 .deck .slide-slot.loop-clone{contain:none!important}
 .deck .slide-slot.loop-clone .panel{--card-angle:0deg;--card-z:0px;--card-scale:1}
-.deck-nav{position:relative;z-index:220;display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:0 5%;min-height:36px;flex:0 0 auto}
+.deck-nav{position:relative;z-index:220;display:flex;align-items:center;justify-content:space-between;gap:9px;width:94%;margin:0 auto;padding:0;min-height:36px;flex:0 0 auto;box-sizing:border-box}
 .arrow-nav{position:relative;inset:auto;top:auto;left:auto;right:auto;transform:none;width:36px;height:36px;min-width:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 3px 10px rgba(0,0,0,.08);display:grid;place-items:center;color:var(--ink-2);transition:background .16s,transform .16s,box-shadow .16s}
 .arrow-nav .icon{width:19px;height:19px;stroke-width:2}
 .arrow-nav:hover{background:var(--accent-soft);box-shadow:0 4px 12px rgba(0,0,0,.10)}
@@ -779,7 +779,7 @@ input,select,textarea,button{ text-transform:uppercase }
 .deck-nav .arrow-nav{display:grid}
 @media(pointer:coarse),(max-width:760px){
  .stage{height:auto;min-height:0;gap:6px}
- .deck-nav{padding:0 4%;min-height:34px;margin-bottom:0}
+ .deck-nav{width:94%;padding:0;min-height:34px;margin:0 auto}
  .arrow-nav{width:34px;height:34px;min-width:34px}
  .deck{height:auto;min-height:0}
 }
@@ -918,7 +918,7 @@ input,select,textarea,button{ text-transform:uppercase }
               <div class="pbody recv"><div class="form-grid" id="recvForm"></div></div>
             </article></div>
             <div class="slide-slot"><article class="panel" data-i="2" aria-label="Anexos">
-              <div class="phead"><span class="sp"></span><small id="pgCount">Nenhuma página</small></div>
+              <div class="phead"><h3>ANEXOS</h3><span class="sp"></span><small id="pgCount">Nenhuma página</small></div>
               <div class="pbody">
                 <div class="attach-actions">
                   <button class="btn icon-btn attach-icon" id="startDocCamera" type="button" aria-label="ESCANEAR ANEXO" title="ESCANEAR ANEXO"><svg class="icon"><use href="#i-camera"/></svg></button>
@@ -930,6 +930,7 @@ input,select,textarea,button{ text-transform:uppercase }
               </div>
             </article></div>
             <div class="slide-slot" id="statusSlot" hidden><article class="panel" data-i="3" aria-label="Status da nota fiscal">
+              <div class="phead"><h3>STATUS</h3><span class="sp"></span></div>
               <div class="pbody status-body"><div class="status-grid" id="statusFields"></div>
                 <div class="status-share"><button class="status-share-btn" id="statusShare" type="button" aria-label="COMPARTILHAR STATUS" title="COMPARTILHAR STATUS"><svg class="icon"><use href="#i-share"/></svg></button></div>
               </div>
