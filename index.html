@@ -1705,7 +1705,7 @@ function render(){
  $("statusTab").hidden=!readOnlyNote;$("statusSlot").hidden=!readOnlyNote;$("savebar").hidden=readOnlyNote;
  document.body.classList.toggle("status-readonly",readOnlyNote);
  renderStatusFields();
- if(readOnlyNote){$("confirmAll").disabled=true;$("input,button,select,textarea",$("recvForm")).forEach(control=>control.disabled=true);["startDocCamera","importDoc","clearPages"].forEach(id=>{if($(id))$(id).disabled=true;});}
+ if(readOnlyNote){$("confirmAll").disabled=true;$$("input,button,select,textarea",$("recvForm")).forEach(control=>control.disabled=true);["startDocCamera","importDoc","clearPages"].forEach(id=>{if($(id))$(id).disabled=true;});}
  else{$("confirmAll").disabled=false;}
  summary();
 }
