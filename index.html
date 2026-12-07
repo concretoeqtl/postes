@@ -1850,18 +1850,15 @@ function readReceivingData(){
   CENTRO:$("receiveCentro").value.trim(),
   DEPOSITO:$("receiveDeposito").value.trim(),
   PARCEIRA:$("receiveParceira").value.trim(),
-  CIDADE:$("receiveCidade").value.trim()
+  CIDADE:$("receiveCidade").value.trim(),
+  observacao:$("itemsObservation").value
  };
 }
-function observationStorageKey(key){return "postes-observacao-v1:"+key;}
-function readLocalObservation(key){
- try{return localStorage.getItem(observationStorageKey(key))||""}catch{return ""}
-}
 function receivingDataChanged(data){
- return items.some(row=>
-  data.dataRecebimento!==dateToInput(row["DATA ENTREGA"])||
-  ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"].some(field=>data[field]!==String(row[field]||"").trim())
- );
+ const first=items[0]||{};
+ return data.dataRecebimento!==dateToInput(first["DATA ENTREGA"])||
+  ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"].some(field=>data[field]!==String(first[field]||"").trim())||
+  data.observacao!==String(first.OBS||"");
 }
 function renderStatusFields(){
  const fields=[["MIGO","MIGO"],["MIRO","MIRO"],["PEDIDO SAP TRANSF.","PEDIDO SAP TRANSF."],["DOC. ATENDIMENTO","DOC. ATENDIMENTO"]];
@@ -1885,7 +1882,7 @@ function render(){
   </div>`).join("")+`
   <div class="items-note">
    <label for="itemsObservation">OBSERVAÇÃO</label>
-   <textarea id="itemsObservation" maxlength="200" rows="2" placeholder="DIGITE UMA OBSERVAÇÃO (ATÉ 200 CARACTERES)">${esc(readLocalObservation(loaded))}</textarea>
+   <textarea id="itemsObservation" maxlength="200" rows="2" placeholder="DIGITE UMA OBSERVAÇÃO (ATÉ 200 CARACTERES)">${esc(first.OBS||"")}</textarea>
    <small><span id="itemsObservationCount">0</span>/200</small>
   </div>`;
  $$(".item",$("items")).forEach((card,index)=>{
@@ -1900,10 +1897,7 @@ function render(){
  });
  const observation=$("itemsObservation"),observationCount=$("itemsObservationCount");
  const updateObservationCount=()=>{observationCount.textContent=String(observation.value.length)};
- observation.oninput=()=>{
-  updateObservationCount();
-  try{localStorage.setItem(observationStorageKey(loaded),observation.value)}catch{}
- };
+ observation.oninput=updateObservationCount;
  updateObservationCount();
  observation.disabled=readOnlyNote;
  const date=todayInputDate(),year=Number(date.slice(0,4));
