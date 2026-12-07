@@ -613,24 +613,6 @@ input,select,textarea,button{ text-transform:uppercase }
  #invoice .item-controls .toggle{flex-basis:36px;width:36px}
  #invoice .item-controls .toggle input:checked+i::after{transform:translateX(12px)}
 }
-/* DISPOSITIVOS TOUCH: CONTROLES NÃO CRIAM UMA SEGUNDA ÁREA DE SCROLL HORIZONTAL */
-@media(pointer:coarse){
- #invoice .item-controls{
-  display:flex!important;flex-direction:row;flex-wrap:nowrap;align-items:center;
-  justify-content:space-between;gap:8px;width:100%;max-width:100%;min-width:0;
-  overflow:visible!important;touch-action:pan-y pinch-zoom!important;
- }
- #invoice .item-controls .received-qty{
-  display:flex;flex:1 1 auto;min-width:0;max-width:100%;justify-content:flex-start;
-  overflow:visible;touch-action:pan-y pinch-zoom!important;
- }
- #invoice .item-controls .sw{
-  display:flex;flex:0 0 auto;width:auto!important;min-width:0;
-  align-items:center;justify-content:flex-end;gap:6px;
- }
- #invoice .item-controls .sw-label{display:block;flex:0 0 auto;min-width:49px;text-align:right}
- #invoice .item-controls .toggle{flex:0 0 42px;width:42px}
-}
 /* Ajuste fino dos seletores de confirmação dos itens */
 #invoice .phead{padding-right:14px}
 #invoice .phead .check-all{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px}
@@ -639,23 +621,6 @@ input,select,textarea,button{ text-transform:uppercase }
 #invoice .phead .check-all .toggle input:checked+i::after{transform:translateX(15px)}
 #invoice .item-controls .sw{width:100%;justify-content:flex-end}
 #invoice .item-controls .sw-label{flex:0 0 49px;min-width:49px}
-/* LAYOUT DESKTOP: somente ponteiro preciso; dispositivos touch mantêm o fluxo de deslize */
-@media(min-width:561px) and (pointer:fine){
- #invoice .item-controls .sw{width:auto;justify-content:flex-end}
- #invoice .item-controls .sw-label{flex:0 0 58px;min-width:58px}
- #invoice .item-controls{display:grid!important;grid-template-columns:minmax(0,1fr) 1px max-content;align-items:center;justify-content:stretch;gap:12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:6px 0;white-space:normal;overflow:visible}
- #invoice .received-qty{grid-column:1;display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0;width:max-content;max-width:100%;flex:initial;overflow:visible}
- #invoice .received-qty .qty-cap{flex:0 0 auto;margin:0;font-size:10px;white-space:nowrap}
- #invoice .received-qty .stepper{display:inline-flex;flex:0 0 auto}
- #invoice .received-qty .stepper button{width:29px;height:36px}
- #invoice .received-qty .stepper input{width:40px;height:36px;font-size:14px}
- #invoice .controls-divider{grid-column:2;display:block;flex:none;width:1px;height:28px;margin:0;background:var(--line-2)}
- #invoice .item-controls .sw{grid-column:3;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;width:auto!important;min-width:max-content;padding:0;white-space:nowrap}
- #invoice .item-controls .sw-label{display:block;flex:0 0 58px;min-width:58px;text-align:right;font-size:10px;white-space:nowrap}
- #invoice .item-controls .toggle{flex:0 0 46px;width:46px;height:28px}
- #invoice .item-controls .toggle i::after{width:24px;height:24px}
- #invoice .item-controls .toggle input:checked+i::after{transform:translateX(18px)}
-}
 /* Marca GoPOSTES preserva a grafia oficial apesar do uppercase global */
 #login .brand b,.topbar .brand b{ text-transform:none!important }
 /* Tela de acesso GoPOSTES */
