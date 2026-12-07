@@ -413,7 +413,7 @@ async function updateInvoice(env, key, requested, user, receivingData) {
 
   updates.forEach(function(item) {
     const fields = [
-      { column: receivedIndex, value: item.received ? "Sim" : "Não" },
+      { column: receivedIndex, value: item.received ? "SIM" : "NÃO" },
       { column: receivedQuantityIndex, value: item.quantity },
       { column: statusIndex, value: item.received ? "RECEBIDO" : "AGUARDANDO CONFIRMACAO" }
     ];
