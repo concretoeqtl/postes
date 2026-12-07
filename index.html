@@ -898,7 +898,7 @@ input,select,textarea,button{ text-transform:uppercase }
  #invoice .panel[data-i="2"]{height:360px}
  #invoice .panel[data-i="3"]{height:360px}
 }
-#invoice .items-note{margin:10px 18px 18px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--fill-2)}
+#invoice .items-note{margin:10px 18px 18px;padding:0;border:0;border-radius:0;background:transparent}
 #invoice .items-note label{display:block;margin-bottom:7px;color:var(--ink-3);font-size:11px;font-weight:700;letter-spacing:.05em}
 #invoice .items-note textarea{display:block;width:100%;min-height:66px;resize:vertical;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:14px/1.4 var(--font);outline:0}
 #invoice .items-note textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -1881,8 +1881,8 @@ function render(){
    <div class="item-controls"><div class="sw"><label class="toggle"><input type="checkbox" role="switch" aria-label="Receber ${esc(row.MATERIAL)}"><i></i></label></div></div>
   </div>`).join("")+`
   <div class="items-note">
-   <label for="itemsObservation">OBSERVAÇÕES</label>
-   <textarea id="itemsObservation" maxlength="200" rows="2" placeholder="DIGITE UMA OBSERVAÇÃO (ATÉ 200 CARACTERES)">${esc(first.OBS||"")}</textarea>
+   <label for="itemsObservation">OBS:</label>
+   <textarea id="itemsObservation" maxlength="200" rows="2">${esc(first.OBS||"")}</textarea>
    <small><span id="itemsObservationCount">0</span>/200</small>
   </div>`;
  $$(".item",$("items")).forEach((card,index)=>{
