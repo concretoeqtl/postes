@@ -227,7 +227,6 @@ async function searchInvoice(env, key) {
       CENTRO: String(cellValue(shown, table.headers, "CENTRO")),
       DEPOSITO: String(cellValue(shown, table.headers, "DEPOSITO")),
       RECEBIDO: normalizeReceived(cellValue(shown, table.headers, "RECEBIDO")),
-      "QTD RECEBIDA": toNumber(cellValue(shown, table.headers, "QTD RECEBIDA")),
       ANEXOS: String(cellValue(shown, table.headers, "ANEXOS")),
       STATUS: String(cellValue(shown, table.headers, "STATUS", "AGUARDANDO CONFIRMACAO") || "AGUARDANDO CONFIRMACAO"),
       MIGO: String(cellValue(shown, table.headers, "MIGO")),
@@ -250,9 +249,7 @@ async function updateInvoice(env, key, requested, user, receivingData) {
   const idIndex = columnIndex(table.headers, "ID");
   const keyIndex = columnIndex(table.headers, "CHAVE");
   const materialIndex = columnIndex(table.headers, "MATERIAL");
-  const invoiceQuantityIndex = columnIndex(table.headers, "QTD NF");
   const receivedIndex = columnIndex(table.headers, "RECEBIDO");
-  const receivedQuantityIndex = columnIndex(table.headers, "QTD RECEBIDA");
   const statusIndex = columnIndex(table.headers, "STATUS");
   const sheets = await getSheetMetadata(env);
   const dataSheet = sheets.find(function(sheet) { return sheet.title === "NOTAS_ITENS"; });
@@ -282,11 +279,7 @@ async function updateInvoice(env, key, requested, user, receivingData) {
     if (itemId && seenIds.has(itemId)) throw new HttpError(400, "O mesmo ID de item foi enviado mais de uma vez.");
     if (itemId) seenIds.add(itemId);
 
-    const received = item.recebido === true || String(item.recebido).toLowerCase() === "sim";
-    const quantity = Number(item.qtdRecebida);
-    if (!Number.isSafeInteger(quantity) || quantity < 0) throw new HttpError(400, "QTD RECEBIDA deve ser um número inteiro não negativo.");
-    if (received && quantity < 1) throw new HttpError(400, "Informe a quantidade do item recebido.");
-    if (!received && quantity !== 0) throw new HttpError(400, "Para marcar Não recebido, a quantidade deve ser zero.");
+    const received = item.recebido === true || String(item.recebido).trim().toUpperCase() === "SIM";
 
     let matches = [];
     if (hasRowNumber) {
@@ -315,18 +308,10 @@ async function updateInvoice(env, key, requested, user, receivingData) {
     if (seenRows.has(found.rowNumber)) throw new HttpError(400, "A solicitação contém uma linha repetida.");
     seenRows.add(found.rowNumber);
 
-    if (Object.prototype.hasOwnProperty.call(item, "expectedRecebido") &&
-        Object.prototype.hasOwnProperty.call(item, "expectedQtdRecebida")) {
+    if (Object.prototype.hasOwnProperty.call(item, "expectedRecebido")) {
       const expectedReceived = item.expectedRecebido === true;
-      const expectedQuantity = Number(item.expectedQtdRecebida);
-      if (normalizeReceived(found.row[receivedIndex]) !== expectedReceived ||
-          toNumber(found.row[receivedQuantityIndex]) !== expectedQuantity) {
-        throw new HttpError(409, "conflict");
-      }
+      if (normalizeReceived(found.row[receivedIndex]) !== expectedReceived) throw new HttpError(409, "conflict");
     }
-
-    const invoiceQuantity = toNumber(found.row[invoiceQuantityIndex]);
-    if (quantity > invoiceQuantity) throw new HttpError(400, "Quantidade recebida não pode superar QTD NF.");
 
     const currentId = String(found.row[idIndex] == null ? "" : found.row[idIndex]).trim();
     let finalId = currentId;
@@ -340,10 +325,8 @@ async function updateInvoice(env, key, requested, user, receivingData) {
       assignId: !currentId,
       material: String(found.row[materialIndex] || ""),
       previousReceived: normalizeReceived(found.row[receivedIndex]),
-      previousQuantity: toNumber(found.row[receivedQuantityIndex]),
       previousStatus: String(found.row[statusIndex] || "AGUARDANDO CONFIRMACAO"),
-      received: received,
-      quantity: quantity
+      received: received
     });
   });
 
@@ -414,7 +397,6 @@ async function updateInvoice(env, key, requested, user, receivingData) {
   updates.forEach(function(item) {
     const fields = [
       { column: receivedIndex, value: item.received ? "SIM" : "NÃO" },
-      { column: receivedQuantityIndex, value: item.quantity },
       { column: statusIndex, value: item.received ? "RECEBIDO" : "AGUARDANDO CONFIRMACAO" }
     ];
     if (item.assignId) fields.push({ column: idIndex, value: item.id });
@@ -473,7 +455,7 @@ async function updateInvoice(env, key, requested, user, receivingData) {
       return [
         makeAuditTimestamp(), user.email, key, item.rowNumber, item.id, item.material,
         item.previousReceived ? "Sim" : "Não", item.received ? "Sim" : "Não",
-        item.previousQuantity, item.quantity
+        "", ""
       ];
     });
     requests.push({ updateCells: {
@@ -495,7 +477,7 @@ async function updateInvoice(env, key, requested, user, receivingData) {
   });
 
   return updates.map(function(item) {
-    return { id: item.id, rowNumber: item.rowNumber, recebido: item.received, qtdRecebida: item.quantity };
+    return { id: item.id, rowNumber: item.rowNumber, recebido: item.received };
   });
 }
 
