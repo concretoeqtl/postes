@@ -752,6 +752,23 @@ input,select,textarea,button{ text-transform:uppercase }
 .contact .contact-whatsapp .icon{width:34px;height:34px;stroke:#17213F!important;stroke-width:2.1}
 .contact .contact-whatsapp:hover{background:transparent!important;color:#17213F!important;filter:none}
 .contact .contact-whatsapp:active{transform:scale(.94)}
+
+/* ACOMPANHAMENTO DE NOTA CONFIRMADA — SOMENTE LEITURA */
+.panel[data-i="3"] .pbody{padding:18px 20px}
+.status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.status-field{min-width:0;padding:15px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.status-field small{display:block;color:var(--ink-3);font-size:10.5px;font-weight:700;letter-spacing:.045em;margin-bottom:5px}
+.status-field strong{display:block;color:var(--ink);font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.status-share{display:flex;justify-content:center;padding:24px 0 8px}
+.status-share-btn{width:58px;height:58px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 28%,transparent);transition:transform .16s}
+.status-share-btn .icon{width:27px;height:27px;stroke-width:2}
+.status-share-options{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
+.status-share-options .btn{width:100%;justify-content:center}
+.status-readonly #invoice .check-all,.status-readonly #invoice .item-controls,.status-readonly #invoice #recvForm{pointer-events:none}
+.status-readonly #invoice input:disabled,.status-readonly #invoice button:disabled{opacity:1}
+.status-readonly #invoice .toggle input:disabled+i{opacity:1}
+.status-readonly #invoice .stepper.off{opacity:1}
+@media(max-width:560px){.status-grid{gap:9px}.status-field{padding:13px 11px}.status-field strong{font-size:14px}}
 </style>
 </head>
 <body>
@@ -771,6 +788,9 @@ input,select,textarea,button{ text-transform:uppercase }
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 <symbol id="i-confirm" viewBox="0 0 64 64"><path d="M19 13h-4a5 5 0 0 0-5 5v34a5 5 0 0 0 5 5h34a5 5 0 0 0 5-5V18a5 5 0 0 0-5-5h-4" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 13a9 9 0 0 1 18 0v5H23z" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="m19 36 9 9 18-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 36 3 3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.7l6.6-4.4M8.7 13.3l6.6 4.4"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
 <symbol id="i-check" viewBox="0 0 64 64"><path d="M12 34l13 13L54 16" fill="none" stroke="var(--ill-stroke,#17213F)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 36l5 5" fill="none" stroke="var(--ill-fill,#9DA2AE)" stroke-width="4" stroke-linecap="round"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -863,6 +883,7 @@ input,select,textarea,button{ text-transform:uppercase }
           <button role="tab" data-step="0"><span>Itens</span><em id="bd0"></em></button>
           <button role="tab" data-step="1"><span>Recebimento</span><em id="bd1"></em></button>
           <button role="tab" data-step="2"><span>Anexos</span><em id="bd2"></em></button>
+          <button role="tab" data-step="3" id="statusTab" hidden><span>STATUS</span></button>
         </div>
         <div class="stage" id="stage">
           <div class="deck" id="deck">
@@ -887,12 +908,18 @@ input,select,textarea,button{ text-transform:uppercase }
                 <div class="pages" id="docPages"></div><span class="sr-only" id="attachmentStatus" role="status"></span><p id="docHint" class="sr-only"></p>
               </div>
             </article></div>
+            <div class="slide-slot" id="statusSlot" hidden><article class="panel" data-i="3" aria-label="Status da nota fiscal">
+              <div class="phead"><h3>STATUS</h3><span class="sp"></span></div>
+              <div class="pbody status-body"><div class="status-grid" id="statusFields"></div>
+                <div class="status-share"><button class="status-share-btn" id="statusShare" type="button" aria-label="COMPARTILHAR STATUS" title="COMPARTILHAR STATUS"><svg class="icon"><use href="#i-share"/></svg></button></div>
+              </div>
+            </article></div>
           </div>
           <button class="arrow-nav l" id="prevP" aria-label="Painel anterior"><svg class="icon"><use href="#i-back"/></svg></button>
           <button class="arrow-nav r" id="nextP" aria-label="Próximo painel"><svg class="icon"><use href="#i-chev"/></svg></button>
         </div>
         <p class="swipe-hint" id="swipeHint"><svg class="icon"><use href="#i-back"/></svg>Deslize para o lado<svg class="icon"><use href="#i-chev"/></svg></p>
-        <div class="savebar"><div class="txt" id="saveTxt" hidden></div><button class="btn primary" id="save" type="button" aria-label="Confirmar recebimento"><svg class="icon"><use href="#i-confirm"/></svg></button></div>
+        <div class="savebar" id="savebar"><div class="txt" id="saveTxt" hidden></div><button class="btn primary" id="save" type="button" aria-label="Confirmar recebimento"><svg class="icon"><use href="#i-confirm"/></svg></button></div>
       </section>
 
       <!-- HISTÓRICO -->
@@ -926,6 +953,9 @@ input,select,textarea,button{ text-transform:uppercase }
 <div class="receive-field field" data-option-field="DEPOSITO"><label for="regularizationDeposito">DEPÓSITO</label><div class="receive-control"><input id="regularizationDeposito" type="text" autocomplete="off" placeholder="Selecionar" required><button type="button" aria-label="OPÇÕES DEPÓSITO" class="receive-arrow">▾</button></div><div class="receive-menu menu" role="listbox" hidden></div></div>
 </div><p id="regularizationError" class="err-txt" role="alert"></p><div class="row"><button id="cancelRegularization" type="button" class="btn">CANCELAR</button><button type="submit" class="btn primary">SOLICITAR</button></div></form></section></div>
 <div id="contactsModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="contactsTitle"><h3 id="contactsTitle" class="modal-title">ENVIAR SOLICITAÇÃO</h3><p class="copy">Selecione o responsável para abrir a conversa no WhatsApp.</p><div id="contactsList" class="contact-list"></div><p id="contactsError" class="err-txt" role="alert"></p><div class="row"><button id="cancelContacts" type="button" class="btn">VOLTAR</button></div></section></div>
+<div id="duplicateModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="duplicateTitle"><div class="ic-top"><svg class="icon"><use href="#i-alert"/></svg></div><h3 id="duplicateTitle">NOTA FISCAL JÁ CONFIRMADA</h3><p class="copy">NOTA FISCAL JÁ CONFIRMADA. ENTRE PARA ACOMPANHAR REGULARIZAÇÃO.</p><div class="row"><button id="duplicateOk" type="button" class="btn primary">OK</button></div></section></div>
+<div id="statusShareModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="statusShareTitle"><h3 id="statusShareTitle">COMPARTILHAR STATUS</h3><p class="copy">ESCOLHA COMO DESEJA COMPARTILHAR OS DADOS DA NOTA.</p><div class="status-share-options"><button id="shareStatusWhatsApp" type="button" class="btn primary"><svg class="icon"><use href="#i-whats"/></svg>WHATSAPP</button><button id="shareStatusEmail" type="button" class="btn"><svg class="icon"><use href="#i-mail"/></svg>E-MAIL</button><button id="copyStatusData" type="button" class="btn"><svg class="icon"><use href="#i-copy"/></svg>COPIAR DADOS</button></div><div class="row"><button id="closeStatusShare" type="button" class="btn">FECHAR</button></div></section></div>
+<div id="statusContactsModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="statusContactsTitle"><h3 id="statusContactsTitle">COMPARTILHAR VIA WHATSAPP</h3><p class="copy">SELECIONE O CONTATO PARA ABRIR A MENSAGEM.</p><div id="statusContactsList" class="contact-list"></div><p id="statusContactsError" class="err-txt" role="alert"></p><div class="row"><button id="cancelStatusContacts" type="button" class="btn">VOLTAR</button></div></section></div>
 
   </div>
 
@@ -952,7 +982,7 @@ const ic=n=>`<svg class="icon"><use href="#i-${n}"/></svg>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nf=n=>Number(n).toLocaleString("pt-BR");
 
-let auth,A,items=[],loaded='',busy=false,receivingOptions={};
+let auth,A,items=[],loaded='',busy=false,receivingOptions={},readOnlyNote=false;
 const S={view:null,pending:null};
 const status=text=>{if(text)toast(text,"alert");else $("toast").classList.remove("show")};
 const element=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
@@ -1065,8 +1095,8 @@ let completePrev=null,tipT;
 const P3="perspective(1100px)";
 function updateDock(v){
  $$(".dk").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
- const pb=$("pendBtn");pb.disabled=!S.pending;pb.querySelector(".dot").hidden=!(S.pending&&v!=="nota");
- pb.title=S.pending&&items.length?"NF "+items[0].NF+" pendente de confirmação":"Nota pendente de confirmação"}
+ const pb=$("pendBtn");pb.disabled=!(S.pending||readOnlyNote);pb.querySelector(".dot").hidden=!(S.pending&&v!=="nota");
+ pb.title=readOnlyNote&&items.length?"NF "+items[0].NF+" confirmada — acompanhar regularização":S.pending&&items.length?"NF "+items[0].NF+" pendente de confirmação":"Nota pendente de confirmação"}
 function dockTip(t){const e=$("dockTip");e.textContent=t;e.classList.add("show");clearTimeout(tipT);tipT=setTimeout(()=>e.classList.remove("show"),1200)}
 function prepare(v){
  if(v==="historico")renderHist();if(v==="contatos")renderContacts();
@@ -1074,7 +1104,7 @@ function prepare(v){
 const mobileMotion=matchMedia("(pointer: coarse), (max-width: 760px)");
 const reducedMotion=matchMedia("(prefers-reduced-motion:reduce)");
 function go(v){
- if(v==="nota"&&!S.pending){toast("Nenhuma nota pendente","alert");return}
+ if(v==="nota"&&!S.pending&&!readOnlyNote){toast("Nenhuma nota pendente","alert");return}
  if(v===S.view)return;
  if(v!=="scan")stopCamera();
  if(v!=="nota"&&docStream)closeDocumentCamera();
@@ -1119,7 +1149,8 @@ function setPending(k){S.pending=k;updateDock(S.view)}
 const panels=$$("#deck .panel");
 const stepButtons=$$("#steps button");
 const DK={p:0,idx:0,v:0,raf:0,drag:null,hinted:false};
-const clampI=i=>Math.max(0,Math.min(2,i));
+const maxPanelIndex=()=>readOnlyNote?3:2;
+const clampI=i=>Math.max(0,Math.min(maxPanelIndex(),i));
 function badges(){
  const r=items.filter(item=>item.controls?.yes.checked).length;
  const ready=$("receiveCentro")?.value&&$("receiveDeposito")?.value;
@@ -1135,7 +1166,7 @@ function badges(){
 }
 function deckLayout(){
  if(mobileMotion.matches){selectTouchPanel(DK.idx);touchDepth();return;}
- const near=Math.round(Math.max(0,Math.min(2,DK.p)));
+ const near=clampI(Math.round(DK.p));
  panels.forEach((el,i)=>{
   const d=i-DK.p,a=Math.abs(d);
   const x=d*66,z=-Math.min(a,2.2)*170,rot=Math.max(-62,Math.min(62,-d*40)),sc=1-Math.min(a,2)*.07;
@@ -1146,7 +1177,7 @@ function deckLayout(){
   el.classList.toggle("on",i===near);
  });
  stepButtons.forEach((b,i)=>b.setAttribute("aria-selected",i===near));
- $("prevP").disabled=near===0;$("nextP").disabled=near===2}
+ $("prevP").disabled=near===0;$("nextP").disabled=near===maxPanelIndex()}
 let touchSettleRaf=0;
 function animateTouchTo(target,duration=480){
  const deck=$("deck");
@@ -1188,11 +1219,11 @@ function touchDepth(){
  });
 }
 function selectTouchPanel(index){
- DK.idx=DK.p=index;
+ index=clampI(index);DK.idx=DK.p=index;
  panels.forEach((panel,i)=>panel.classList.toggle("on",i===index));
  stepButtons.forEach((button,i)=>button.setAttribute("aria-selected",i===index));
  $("prevP").disabled=index===0;
- $("nextP").disabled=index===panels.length-1;
+ $("nextP").disabled=index===maxPanelIndex();
 }
 function goPanel(i){
  const target=clampI(i);
