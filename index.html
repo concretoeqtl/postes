@@ -763,7 +763,7 @@ input,select,textarea,button{ text-transform:uppercase }
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol>
 <symbol id="i-scan" viewBox="0 0 64 64"><path d="M11 24V17a6 6 0 0 1 6-6h7M40 11h7a6 6 0 0 1 6 6v7M53 40v7a6 6 0 0 1-6 6h-7M24 53h-7a6 6 0 0 1-6-6v-7" fill="none" stroke="var(--ill-stroke,#17213F)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="28" width="24" height="8" rx="4" fill="var(--ill-fill,#9DA2AE)"/></symbol>
 <symbol id="i-keyboard" viewBox="0 0 64 64"><rect x="6" y="15" width="52" height="36" rx="8" fill="var(--ill-paper,#F7F8FA)" stroke="var(--ill-stroke,#17213F)" stroke-width="4.5"/><g fill="var(--ill-fill,#9DA2AE)"><circle cx="17" cy="25" r="2.7"/><circle cx="27" cy="25" r="2.7"/><circle cx="37" cy="25" r="2.7"/><circle cx="47" cy="25" r="2.7"/><circle cx="17" cy="35" r="2.7"/><circle cx="27" cy="35" r="2.7"/><circle cx="37" cy="35" r="2.7"/><circle cx="47" cy="35" r="2.7"/><rect x="19" y="42" width="26" height="4" rx="2"/></g></symbol>
-<symbol id="i-xml" viewBox="0 0 64 64"><path d="M17 7h23l12 12v38H17z" fill="var(--ill-paper,#F7F8FA)" stroke="var(--ill-stroke,#17213F)" stroke-width="4.5" stroke-linejoin="round"/><path d="M40 7v13h12" fill="var(--ill-fill,#9DA2AE)" stroke="var(--ill-stroke,#17213F)" stroke-width="4.5" stroke-linejoin="round"/><path d="M27 29l-7 7 7 7M37 29l7 7-7 7" fill="none" stroke="var(--ill-stroke,#17213F)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
 <symbol id="i-history" viewBox="0 0 64 64"><path d="M12 25a24 24 0 1 1-1 17" fill="none" stroke="var(--ill-stroke,#17213F)" stroke-width="5.5" stroke-linecap="round"/><path d="M11 10v16h16" fill="none" stroke="var(--ill-stroke,#17213F)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 20v14l10 7" fill="none" stroke="var(--ill-fill,#9DA2AE)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-users" viewBox="0 0 64 64"><circle cx="25" cy="19" r="10" fill="var(--ill-fill,#9DA2AE)" stroke="var(--ill-stroke,#17213F)" stroke-width="4.5"/><path d="M7 55c1-12 7-19 18-19s17 7 18 19" fill="var(--ill-fill,#9DA2AE)" stroke="var(--ill-stroke,#17213F)" stroke-width="4.5" stroke-linecap="round"/><circle cx="47" cy="23" r="7" fill="var(--ill-paper,#F7F8FA)" stroke="var(--ill-stroke,#17213F)" stroke-width="4"/><path d="M45 39c8 1 12 7 13 15" fill="none" stroke="var(--ill-stroke,#17213F)" stroke-width="4.5" stroke-linecap="round"/></symbol>
 <symbol id="i-file" viewBox="0 0 64 64"><path d="M17 7h23l12 12v38H17z" fill="var(--ill-paper,#F7F8FA)" stroke="var(--ill-stroke,#17213F)" stroke-width="4.5" stroke-linejoin="round"/><path d="M40 7v13h12" fill="var(--ill-fill,#9DA2AE)" stroke="var(--ill-stroke,#17213F)" stroke-width="4.5" stroke-linejoin="round"/><path d="M25 32h19M25 43h19" fill="none" stroke="var(--ill-fill,#9DA2AE)" stroke-width="5" stroke-linecap="round"/></symbol>
@@ -830,7 +830,6 @@ input,select,textarea,button{ text-transform:uppercase }
       <nav class="dock" aria-label="Menu principal">
         <button class="dk" data-go="scan" title="Escanear nota fiscal" aria-label="Escanear nota fiscal"><svg class="icon"><use href="#i-scan"/></svg></button>
         <button class="dk" data-go="key" title="Digitar chave" aria-label="Digitar chave"><svg class="icon"><use href="#i-keyboard"/></svg></button>
-        <button class="dk" data-go="xml" title="Importar XML" aria-label="Importar XML"><svg class="icon"><use href="#i-xml"/></svg></button>
         <button class="dk" data-go="historico" title="Histórico" aria-label="Histórico"><svg class="icon"><use href="#i-history"/></svg></button>
         <button class="dk pend" id="pendBtn" data-go="nota" title="Nota pendente de confirmação" aria-label="Nota pendente de confirmação" disabled><svg class="icon"><use href="#i-file"/></svg><i class="dot" hidden></i></button>
         <button class="dk" data-go="contatos" title="Contatos" aria-label="Contatos"><svg class="icon"><use href="#i-users"/></svg></button>
@@ -852,12 +851,6 @@ input,select,textarea,button{ text-transform:uppercase }
         <input class="input big" id="key" inputmode="numeric" maxlength="44" placeholder="0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000" aria-label="Chave de acesso" autocomplete="off">
         <div class="hint"><span id="keyCount">0 / 44</span></div>
         <button class="btn accent lg block" id="find" style="margin-top:14px"><svg class="icon"><use href="#i-search"/></svg>Buscar nota</button>
-      </section>
-
-      <section class="vcard" data-view="xml" hidden>
-        <div class="vhead"><div class="vico blue-badge"><svg class="icon"><use href="#i-xml"/></svg></div><div><h2>Importar XML</h2><p>Lê a chave de acesso do XML e consulta a nota fiscal.</p></div></div>
-        <button class="drop" id="importXml" type="button"><svg class="icon" style="width:34px;height:34px"><use href="#i-upload"/></svg><b>Selecionar arquivo XML</b><small>ou arraste o arquivo para cá</small></button>
-        <input type="file" id="xmlFile" accept=".xml,application/xml,text/xml" hidden>
       </section>
 
       <!-- CONFERIR: nota (carrossel 3D) -->
@@ -1065,8 +1058,8 @@ $("loginForm").onsubmit=async event=>{
 $("logout2").onclick=async()=>{
  try{await A.signOut(auth);status("");}catch{status("Não foi possível sair. Tente novamente.");}
 };
-const ORDER=["scan","key","xml","historico","nota","contatos"];
-const LABEL={key:"Digitar chave",xml:"Importar XML",scan:"Escanear nota",historico:"Histórico",nota:"Nota pendente",contatos:"Contatos"};
+const ORDER=["scan","key","historico","nota","contatos"];
+const LABEL={key:"Digitar chave",scan:"Escanear nota",historico:"Histórico",nota:"Acompanhar regularização",contatos:"Contatos"};
 const viewEl=v=>document.querySelector('[data-view="'+v+'"]');
 let completePrev=null,tipT;
 const P3="perspective(1100px)";
@@ -1291,36 +1284,6 @@ $("clearHist").onclick=()=>{
  renderHist();
  toast("Histórico limpo.");
 };
-async function importInvoiceXml(file){
- if(!file)return;
- status('LENDO XML DA NOTA FISCAL…');
- try{
-  if(!file.name.toLowerCase().endsWith('.xml')&&file.type!=='application/xml'&&file.type!=='text/xml')throw Error('Selecione um arquivo XML de NF-e.');
-  if(file.size>10*1024*1024)throw Error('O arquivo XML ultrapassa o limite de 10 MB.');
-  const source=await file.text();
-  const xml=new DOMParser().parseFromString(source,'application/xml');
-  if(xml.querySelector('parsererror'))throw Error('O arquivo XML está inválido ou corrompido.');
-  const info=xml.getElementsByTagNameNS('*','infNFe')[0]||xml.getElementsByTagName('infNFe')[0];
-  const id=info?.getAttribute('Id')||'';
-  const match=id.match(/^NFe(\d{44})$/);
-  if(!match)throw Error('Não foi possível localizar uma chave de acesso válida na tag infNFe.');
-  setKey(match[1]);
-  status('CHAVE DE ACESSO IDENTIFICADA. CONSULTANDO PLANILHA…');
-  await search();
- }catch(error){
-  status(error.message||'Não foi possível ler o XML da nota fiscal.');
- }finally{
-  $('xmlFile').value='';
- }
-}
-
-$("importXml").onclick=()=>$("xmlFile").click();
-$("xmlFile").onchange=event=>importInvoiceXml(event.target.files?.[0]);
-const drop=$("importXml");
-for(const event of ["dragenter","dragover","dragleave","drop"]){
- drop.addEventListener(event,e=>{e.preventDefault();drop.classList.toggle("over",event==="dragenter"||event==="dragover");});
-}
-drop.addEventListener("drop",event=>importInvoiceXml(event.dataTransfer.files[0]));
 function setKey(key){
  $("key").value=key;
  $("keyCount").textContent=key.length+" / 44";
