@@ -887,6 +887,43 @@ input,select,textarea,button{ text-transform:uppercase }
  .stage>.deck.dragging{user-select:none;-webkit-user-select:none}
 }
 </style>
+
+<style>
+/* CARDS COM ALTURA DEFINIDA PELO CONTEÚDO OU PELOS ELEMENTOS */
+@media (min-width:761px){
+ #invoice .panel{top:50%;bottom:auto;translate:0 -50%}
+ #invoice .panel[data-i="0"]{height:fit-content;max-height:calc(100% - 34px)}
+ #invoice .panel[data-i="0"] .pbody{flex:0 1 auto;min-height:0}
+ #invoice .panel[data-i="1"]{height:350px}
+ #invoice .panel[data-i="2"]{height:360px}
+ #invoice .panel[data-i="3"]{height:360px}
+}
+#invoice .items-note{margin:10px 18px 18px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--fill-2)}
+#invoice .items-note label{display:block;margin-bottom:7px;color:var(--ink-3);font-size:11px;font-weight:700;letter-spacing:.05em}
+#invoice .items-note textarea{display:block;width:100%;min-height:66px;resize:vertical;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:14px/1.4 var(--font);outline:0}
+#invoice .items-note textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#invoice .items-note small{display:block;margin-top:5px;text-align:right;color:var(--ink-3);font-size:11px;font-variant-numeric:tabular-nums}
+#invoice .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-content:start}
+#invoice .form-grid .date-field{grid-column:1}
+#invoice .form-grid .field{min-width:0}
+#invoice .form-grid .receive-select{width:100%;min-width:0;appearance:auto;padding-right:9px}
+#invoice .pbody.recv{padding-bottom:16px!important}
+#invoice .panel[data-i="2"] .pbody{display:flex;flex-direction:column;overflow:hidden}
+#invoice .panel[data-i="2"] .pages{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;max-height:190px;overflow-y:auto;overflow-x:hidden}
+#invoice .panel[data-i="2"] .pg{min-width:0}
+@media (pointer:coarse),(max-width:760px){
+ #invoice .deck .panel{translate:none}
+ #invoice .deck .panel[data-i="0"]{height:auto;min-height:0;max-height:none}
+ #invoice .deck .panel[data-i="0"] .pbody{flex:0 1 auto;min-height:0;overflow:visible}
+ #invoice .deck .panel[data-i="1"]{height:350px;min-height:350px;max-height:350px}
+ #invoice .deck .panel[data-i="2"]{height:360px;min-height:360px;max-height:360px}
+ #invoice .deck .panel[data-i="3"]{height:360px;min-height:360px;max-height:360px}
+ #invoice .deck .panel[data-i="2"] .pbody{overflow:hidden}
+ #invoice .deck .panel[data-i="2"] .pages{max-height:190px;overflow-y:auto;touch-action:pan-y}
+ #invoice .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+ #invoice .form-grid .date-field{grid-column:1}
+}
+</style>
 </head>
 <body>
 
@@ -1595,7 +1632,10 @@ let optionsTask=null;
 function loadOptions(rows){
  receivingOptions={};
  return readInvoiceData({action:"opcoes"}).then(options=>{
-  if(items===rows)receivingOptions=options;
+  if(items===rows){
+   receivingOptions=options;
+   refreshReceivingSelects();
+  }
   return true;
  }).catch(()=>false);
 }
@@ -1780,6 +1820,19 @@ function initCombo(c,opt,onPick){const inp=c.querySelector("input"),menu=c.query
  arr.onclick=()=>menu.hidden?(inp.focus(),show(true)):menu.hidden=true;
  menu.onpointerdown=e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();inp.value=b.textContent;menu.hidden=true;onPick&&onPick(inp.value)};
  inp.onblur=()=>setTimeout(()=>menu.hidden=true,120)}
+function receivingSelectHTML(label,field,id,value){
+ return `<label class="field"><span>${esc(label)}</span><select class="input receive-select" id="${id}" data-opt="${field}" data-initial="${esc(value||"")}"><option value="">SELECIONE</option></select></label>`;
+}
+function refreshReceivingSelects(){
+ $$(".receive-select",$("recvForm")).forEach(select=>{
+  const values=receivingOptions[select.dataset.opt]||[];
+  const selected=select.value||select.dataset.initial||"";
+  select.innerHTML='<option value="">SELECIONE</option>'+values.map(value=>`<option value="${esc(value)}">${esc(value)}</option>`).join("");
+  select.value=values.includes(selected)?selected:"";
+  select.dataset.initial="";
+  select.onchange=badges;
+ });
+}
 
 function dateToInput(value){
  const raw=String(value||"").trim();
@@ -1800,6 +1853,10 @@ function readReceivingData(){
   PARCEIRA:$("receiveParceira").value.trim(),
   CIDADE:$("receiveCidade").value.trim()
  };
+}
+function observationStorageKey(key){return "postes-observacao-v1:"+key;}
+function readLocalObservation(key){
+ try{return localStorage.getItem(observationStorageKey(key))||""}catch{return ""}
 }
 function receivingDataChanged(data){
  return items.some(row=>
@@ -1826,7 +1883,12 @@ function render(){
    <div class="thumb"><img src="./img/postes.png" alt="Poste de concreto"><span class="q">${esc(row["QTD NF"]??0)}</span></div>
    <div class="info"><b>${esc(row.MATERIAL||"—")}</b><span>${esc(row.DESCRICAO||"—")}</span></div>
    <div class="item-controls"><div class="sw"><label class="toggle"><input type="checkbox" role="switch" aria-label="Receber ${esc(row.MATERIAL)}"><i></i></label></div></div>
-  </div>`).join("");
+  </div>`).join("")+`
+  <div class="items-note">
+   <label for="itemsObservation">OBSERVAÇÃO</label>
+   <textarea id="itemsObservation" maxlength="200" rows="2" placeholder="DIGITE UMA OBSERVAÇÃO (ATÉ 200 CARACTERES)">${esc(readLocalObservation(loaded))}</textarea>
+   <small><span id="itemsObservationCount">0</span>/200</small>
+  </div>`;
  $$(".item",$("items")).forEach((card,index)=>{
   const row=items[index];
   const yes=card.querySelector('.sw input[type="checkbox"]');
@@ -1837,16 +1899,24 @@ function render(){
   yes.onchange=()=>{row.sync();summary();};
   row.sync();
  });
+ const observation=$("itemsObservation"),observationCount=$("itemsObservationCount");
+ const updateObservationCount=()=>{observationCount.textContent=String(observation.value.length)};
+ observation.oninput=()=>{
+  updateObservationCount();
+  try{localStorage.setItem(observationStorageKey(loaded),observation.value)}catch{}
+ };
+ updateObservationCount();
+ observation.disabled=readOnlyNote;
  const date=todayInputDate(),year=Number(date.slice(0,4));
  const options=[["Centro","CENTRO","receiveCentro"],["Depósito","DEPOSITO","receiveDeposito"],["Parceira","PARCEIRA","receiveParceira"],["Cidade","CIDADE","receiveCidade"]];
- $("recvForm").innerHTML=`<label class="field full"><span>Data do recebimento</span><input type="date" id="receiveDate" min="${year-1}-01-01" max="${year}-12-31" value="${dateToInput(first["DATA ENTREGA"])||date}"></label>`
-  +options.map(([label,field,id])=>comboHTML(label,field,"Selecionar ou digitar",first[field]||"",id)).join("");
- $$(".combo",$("recvForm")).forEach(combo=>initCombo(combo,combo.dataset.opt,badges));
+ $("recvForm").innerHTML=`<label class="field date-field"><span>Data do recebimento</span><input type="date" id="receiveDate" min="${year-1}-01-01" max="${year}-12-31" value="${dateToInput(first["DATA ENTREGA"])||date}"></label>`
+  +options.map(([label,field,id])=>receivingSelectHTML(label,field,id,first[field]||"")).join("");
+ refreshReceivingSelects();
  renderAttachmentPanel();
  $("statusSlot").hidden=!readOnlyNote;$("savebar").hidden=readOnlyNote;
  document.body.classList.toggle("status-readonly",readOnlyNote);
  renderStatusFields();
- if(readOnlyNote){$("confirmAll").disabled=true;$$("input,button,select,textarea",$("recvForm")).forEach(control=>control.disabled=true);["startDocCamera","importDoc","clearPages"].forEach(id=>{if($(id))$(id).disabled=true;});}
+ if(readOnlyNote){$("confirmAll").disabled=true;$$("input,button,select,textarea",$("recvForm")).forEach(control=>control.disabled=true);$("itemsObservation").disabled=true;["startDocCamera","importDoc","clearPages"].forEach(id=>{if($(id))$(id).disabled=true;});}
  else{$("confirmAll").disabled=false;}
  summary();
 }
