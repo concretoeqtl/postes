@@ -829,11 +829,31 @@ input,select,textarea,button{ text-transform:uppercase }
  .stage>.deck .slide-slot>.panel.on .phead,
  .stage>.deck .slide-slot>.panel.on .pbody{pointer-events:auto!important}
 }
-/* CARROSSEL MOBILE — SEM SNAP NATIVO; ARRASTE E DESEMPENHO CONTROLADOS PELO MESMO LOOP */
+/* GESTO MOBILE NATIVO — UM CARD POR MOVIMENTO, COM ROLAGEM VERTICAL PRESERVADA */
 @media(pointer:coarse),(max-width:760px){
- .stage>.deck{scroll-snap-type:none!important;scroll-behavior:auto!important;scroll-padding:0!important;touch-action:pan-y pinch-zoom!important;-webkit-overflow-scrolling:auto!important;overscroll-behavior-x:contain}
- .stage>.deck .slide-slot{scroll-snap-align:none!important;scroll-snap-stop:normal!important}
- .stage>.deck.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+ .stage>.deck{
+  scroll-snap-type:x mandatory!important;
+  scroll-behavior:auto!important;
+  scroll-padding:0!important;
+  touch-action:pan-x pan-y pinch-zoom!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-x:contain;
+ }
+ .stage>.deck .slide-slot{
+  scroll-snap-align:center!important;
+  scroll-snap-stop:always!important;
+  touch-action:pan-x pan-y pinch-zoom!important;
+ }
+ .stage>.deck .slide-slot>.panel,
+ .stage>.deck .slide-slot>.panel .phead,
+ .stage>.deck .slide-slot>.panel .pbody{
+  touch-action:pan-x pan-y pinch-zoom!important;
+ }
+ .stage>.deck .slide-slot>.panel .pbody{
+  overscroll-behavior-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+ }
+ .stage>.deck.dragging{user-select:none;-webkit-user-select:none}
 }
 </style>
 </head>
@@ -1217,7 +1237,7 @@ const visiblePanelCount=()=>originalSlots().length;
 const maxPanelIndex=()=>Math.max(0,visiblePanelCount()-1);
 const wrapI=index=>{const count=maxPanelIndex()+1;return ((Math.round(index)%count)+count)%count;};
 const clampI=index=>Math.max(0,Math.min(maxPanelIndex(),index));
-let touchSettleRaf=0,touchDepthRaf=0,touchAnimating=false;
+let touchDepthRaf=0;
 
 function centerScrollForSlot(slot){
  const deck=$("deck");
@@ -1302,48 +1322,18 @@ function selectTouchPanel(index){
  panels.forEach((panel,i)=>panel.classList.toggle("on",i===index));
  $("prevP").disabled=false;$("nextP").disabled=false;
 }
-function finishTouchWrap(visualIndex){
+function normalizeNativeLoop(){
+ if(!mobileMotion.matches)return;
  const count=visiblePanelCount(),slots=visualSlots();
- if(!count||!slots.length)return;
+ if(count<2||slots.length<count*3)return;
+ const visualIndex=nearestVisualSlotIndex();
+ if(visualIndex<0)return;
  let canonical=visualIndex;
  if(visualIndex<count)canonical=visualIndex+count;
  else if(visualIndex>=count*2)canonical=visualIndex-count;
  if(canonical!==visualIndex)snapToVisualIndex(canonical);
  selectTouchPanel(wrapI(canonical-count));
  requestTouchDepth();
-}
-function animateToVisualIndex(visualIndex){
- const deck=$("deck"),slots=visualSlots(),targetSlot=slots[visualIndex];
- if(!targetSlot)return;
- cancelAnimationFrame(touchSettleRaf);
- const from=deck.scrollLeft,to=centerScrollForSlot(targetSlot);
- const distance=Math.abs(to-from);
- if(reducedMotion.matches||distance<1){
-  deck.scrollLeft=to;touchAnimating=false;finishTouchWrap(visualIndex);return;
- }
- touchAnimating=true;
- const duration=Math.max(210,Math.min(330,190+distance*.34));
- const start=performance.now();
- const settle=now=>{
-  const t=Math.min(1,(now-start)/duration);
-  const ease=1-Math.pow(1-t,4);
-  deck.scrollLeft=from+(to-from)*ease;
-  touchDepth();
-  if(t<1){touchSettleRaf=requestAnimationFrame(settle);return;}
-  deck.scrollLeft=to;
-  touchAnimating=false;
-  finishTouchWrap(visualIndex);
- };
- touchSettleRaf=requestAnimationFrame(settle);
-}
-function animateTouchTo(requested){
- const count=visiblePanelCount();
- if(!count)return;
- let visualIndex;
- if(requested<0)visualIndex=count-1;
- else if(requested>=count)visualIndex=count*2;
- else visualIndex=count+requested;
- animateToVisualIndex(visualIndex);
 }
 function deckAnimate(){
  cancelAnimationFrame(DK.raf);
@@ -1357,100 +1347,55 @@ function deckAnimate(){
  DK.raf=requestAnimationFrame(settle);
 }
 function goPanel(index){
- if(mobileMotion.matches)animateTouchTo(index);
- else{DK.idx=wrapI(index);deckAnimate();}
+ if(mobileMotion.matches){
+  const count=visiblePanelCount(),slots=visualSlots();
+  if(!count||slots.length<count*3)return;
+  const visualIndex=index<0?count-1:index>=count?count*2:count+index;
+  const slot=slots[visualIndex];
+  if(slot)$("deck").scrollTo({left:centerScrollForSlot(slot),behavior:reducedMotion.matches?"auto":"smooth"});
+ }else{
+  DK.idx=wrapI(index);deckAnimate();
+ }
  hideHint();
 }
 function hideHint(){if(DK.hinted)return;DK.hinted=true;const hint=$("swipeHint");if(hint)hint.style.opacity=0;}
 function deckEnter(){
- cancelAnimationFrame(touchSettleRaf);touchAnimating=false;
  refreshCarouselClones();
  DK.idx=0;DK.p=mobileMotion.matches||reducedMotion.matches?0:-1.25;DK.v=0;DK.hinted=false;
  $("swipeHint").style.opacity=1;
  if(mobileMotion.matches){
   requestAnimationFrame(()=>{
    const count=visiblePanelCount(),slots=visualSlots();
-   if(count&&slots.length>count)snapToVisualIndex(count);
+   if(count&&slots.length>=count*3)snapToVisualIndex(count);
    selectTouchPanel(0);touchDepth();
   });
  }else{deckLayout();if(DK.p!==0)deckAnimate();}
 }
 (function(){
- const deck=$("deck");let blockClick=false,gesture=null;
+ const deck=$("deck");let blockClick=false,scrollSettleTimer=0,normalizing=false;
+ const finalizeNativeScroll=()=>{
+  clearTimeout(scrollSettleTimer);
+  if(!mobileMotion.matches||normalizing)return;
+  normalizing=true;
+  normalizeNativeLoop();
+  requestAnimationFrame(()=>{normalizing=false;});
+ };
  deck.addEventListener("scroll",()=>{
   if(!mobileMotion.matches||!deck.clientWidth)return;
   requestTouchDepth();
   const visualIndex=nearestVisualSlotIndex();
-  if(visualIndex<0)return;
-  const logical=wrapI(visualIndex-visiblePanelCount());
-  if(logical!==DK.idx){selectTouchPanel(logical);hideHint();}
+  if(visualIndex>=0){
+   const logical=wrapI(visualIndex-visiblePanelCount());
+   if(logical!==DK.idx){selectTouchPanel(logical);hideHint();}
+  }
+  if(!("onscrollend" in deck)){
+   clearTimeout(scrollSettleTimer);
+   scrollSettleTimer=setTimeout(finalizeNativeScroll,240);
+  }
  },{passive:true});
+ if("onscrollend" in deck)deck.addEventListener("scrollend",finalizeNativeScroll,{passive:true});
 
- // Horizontal movement is controlled by one animation system; no browser snap or second settling pass.
- deck.addEventListener("pointerdown",e=>{
-  if(!mobileMotion.matches||e.button>0||e.target.closest("button,input,label,select,textarea,a,[contenteditable=true]"))return;
-  cancelAnimationFrame(touchSettleRaf);touchAnimating=false;
-  const time=performance.now();
-  gesture={id:e.pointerId,startX:e.clientX,startY:e.clientY,startScroll:deck.scrollLeft,lastX:e.clientX,lastTime:time,
-   samples:[{x:e.clientX,t:time}],active:false,axis:null};
- },{passive:true});
-
- deck.addEventListener("pointermove",e=>{
-  if(!gesture||e.pointerId!==gesture.id)return;
-  const dx=e.clientX-gesture.startX,dy=e.clientY-gesture.startY;
-  if(!gesture.axis){
-   if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
-   gesture.axis=Math.abs(dx)>Math.abs(dy)*1.15?"x":"y";
-   if(gesture.axis==="y"){gesture=null;return;}
-  }
-  if(gesture.axis!=="x")return;
-  if(!gesture.active){
-   gesture.active=true;
-   try{deck.setPointerCapture(e.pointerId);}catch{}
-   deck.classList.add("dragging");
-   hideHint();
-  }
-  e.preventDefault();
-  deck.scrollLeft=gesture.startScroll-dx;
-  const time=performance.now();
-  gesture.samples.push({x:e.clientX,t:time});
-  if(gesture.samples.length>6)gesture.samples.shift();
-  gesture.lastX=e.clientX;gesture.lastTime=time;
-  requestTouchDepth();
- },{passive:false});
-
- const finishGesture=e=>{
-  if(!gesture||e.pointerId!==gesture.id)return;
-  const current=gesture;gesture=null;
-  deck.classList.remove("dragging");
-  if(!current.active)return;
-  blockClick=true;setTimeout(()=>blockClick=false,80);
-  const dx=e.clientX-current.startX;
-  const samples=current.samples;
-  const first=samples[0],last=samples[samples.length-1];
-  const elapsed=Math.max(1,last.t-first.t);
-  const fingerVelocity=(last.x-first.x)/elapsed;
-  const projected=deck.scrollLeft-fingerVelocity*105;
-  const startVisual=nearestVisualSlotIndex(current.startScroll);
-  const projectedVisual=nearestVisualSlotIndex(projected);
-  const low=Math.max(0,startVisual-1),high=Math.min(visualSlots().length-1,startVisual+1);
-  let target=Math.max(low,Math.min(high,projectedVisual));
-  const threshold=Math.max(42,deck.clientWidth*.105);
-  if(target===startVisual&&Math.abs(dx)>threshold){
-   target=Math.max(0,Math.min(visualSlots().length-1,startVisual+(dx<0?1:-1)));
-  }
-  animateToVisualIndex(target);
- };
- deck.addEventListener("pointerup",finishGesture);
- deck.addEventListener("pointercancel",finishGesture);
-
- deck.addEventListener("click",e=>{
-  if(blockClick){e.stopPropagation();e.preventDefault();return;}
-  const panel=e.target.closest(".panel");
-  if(!mobileMotion.matches&&panel&&+panel.dataset.i!==DK.idx){e.stopPropagation();e.preventDefault();goPanel(+panel.dataset.i);}
- },true);
-
- // Desktop drag keeps its existing 3D interaction.
+ // Desktop drag only. Mobile touch gestures remain native so the browser owns axis detection, inertia and snap.
  deck.addEventListener("pointerdown",e=>{
   if(mobileMotion.matches||e.button>0||e.target.closest("button,input,label,select,textarea,a"))return;
   DK.drag={x:e.clientX,y:e.clientY,p0:DK.p,span:Math.max(1,panels[0].offsetWidth*.66),on:false,pid:e.pointerId,last:[{x:e.clientX,t:performance.now()}],start:DK.idx};
@@ -1482,6 +1427,11 @@ function deckEnter(){
   DK.idx=wrapI(target);DK.v=0;deckAnimate();
  };
  deck.addEventListener("pointerup",endDesktop);deck.addEventListener("pointercancel",endDesktop);
+ deck.addEventListener("click",e=>{
+  if(blockClick){e.stopPropagation();e.preventDefault();return;}
+  const panel=e.target.closest(".panel");
+  if(!mobileMotion.matches&&panel&&+panel.dataset.i!==DK.idx){e.stopPropagation();e.preventDefault();goPanel(+panel.dataset.i);}
+ },true);
  $("prevP").onclick=()=>goPanel(DK.idx-1);$("nextP").onclick=()=>goPanel(DK.idx+1);
  addEventListener("keydown",e=>{
   if(S.view!=="nota"||!$("scanArea").hidden||!$("regularizationModal").hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
