@@ -1382,6 +1382,8 @@ $("openScan").onclick=()=>{
 function clearNote(){
  revision++;
  if(docStream)closeDocumentCamera();
+ readOnlyNote=false;$("duplicateModal").hidden=true;$("statusShareModal").hidden=true;$("statusContactsModal").hidden=true;
+ $("statusTab").hidden=true;$("statusSlot").hidden=true;$("savebar").hidden=false;document.body.classList.remove("status-readonly");
  items=[];
  loaded="";
  resetDocumentPages();
@@ -1424,18 +1426,21 @@ async function search(){
   }
   if(docStream)await closeDocumentCamera();
   if(rev!==revision)return;
+  readOnlyNote=rows.every(row=>String(row.STATUS||"").trim().toLocaleUpperCase("pt-BR")==="RECEBIDO");
   items=rows;
-  optionsTask=loadOptions(rows);
+  optionsTask=readOnlyNote?Promise.resolve(true):loadOptions(rows);
   resetDocumentPages();
   loaded=key;
   render();
   rememberRecentNote(key,rows);
-  setPending(key);
-  if(S.view==="nota")deckEnter();else go("nota");
+  setPending(readOnlyNote?null:key);
   status("");
+  if(readOnlyNote){$("duplicateModal").hidden=false;$("duplicateOk").focus({preventScroll:true});return;}
+  if(S.view==="nota")deckEnter();else go("nota");
  }catch(error){if(rev===revision)status(error.message||"Consulta indisponível.");}
 }
 function showNotFoundModal(){$('notFoundModal').hidden=false;$('cancelNotFound').focus();}
+$("duplicateOk").onclick=()=>{$("duplicateModal").hidden=true;if(S.view==="nota")deckEnter();else go("nota");};
 function closeNotFoundToScanner(){$('notFoundModal').hidden=true;$('key').value='';status('');}
 $('cancelNotFound').onclick=closeNotFoundToScanner;
 $('startRegularization').onclick=()=>{
@@ -1552,6 +1557,13 @@ function receivingDataChanged(data){
   ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"].some(field=>data[field]!==String(row[field]||"").trim())
  );
 }
+function renderStatusFields(){
+ const fields=[["MIGO","MIGO"],["MIRO","MIRO"],["PEDIDO SAP TRANSF.","PEDIDO SAP TRANSF."],["DOC. ATENDIMENTO","DOC. ATENDIMENTO"]];
+ $("statusFields").innerHTML=fields.map(([label,key])=>{
+  const value=items.map(row=>String(row[key]??"").trim()).find(Boolean)||"—";
+  return `<div class="status-field"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`;
+ }).join("");
+}
 function render(){
  const first=items[0];
  const fields=[
@@ -1582,13 +1594,14 @@ function render(){
   const state=card.querySelector(".sw-label");
   row.controls={yes,quantity};
   row.sync=()=>{
-   quantity.disabled=minus.disabled=plus.disabled=!yes.checked;
+   yes.disabled=readOnlyNote;
+   quantity.disabled=minus.disabled=plus.disabled=readOnlyNote||!yes.checked;
    if(yes.checked&&!quantity.value)quantity.value=row["QTD NF"]||"";
    state.textContent=yes.checked?"RECEBIDO":"RECEBER";
    state.classList.toggle("on",yes.checked);
    quantity.parentElement.classList.toggle("off",!yes.checked);
   };
-  yes.checked=row.RECEBIDO===true;
+  yes.checked=readOnlyNote?true:row.RECEBIDO===true;
   quantity.value=Number(row["QTD RECEBIDA"])>0?row["QTD RECEBIDA"]:(row["QTD NF"]||"");
   yes.onchange=()=>{row.sync();summary();};
   quantity.oninput=summary;
@@ -1602,9 +1615,15 @@ function render(){
   +options.map(([label,field,id])=>comboHTML(label,field,"Selecionar ou digitar",first[field]||"",id)).join("");
  $$(".combo",$("recvForm")).forEach(combo=>initCombo(combo,combo.dataset.opt,badges));
  renderAttachmentPanel();
+ $("statusTab").hidden=!readOnlyNote;$("statusSlot").hidden=!readOnlyNote;$("savebar").hidden=readOnlyNote;
+ document.body.classList.toggle("status-readonly",readOnlyNote);
+ renderStatusFields();
+ if(readOnlyNote){$("confirmAll").disabled=true;$("input,button,select,textarea",$("recvForm")).forEach(control=>control.disabled=true);["startDocCamera","importDoc","clearPages"].forEach(id=>{if($(id))$(id).disabled=true;});}
+ else{$("confirmAll").disabled=false;}
  summary();
 }
 $("confirmAll").onchange=event=>{
+ if(readOnlyNote)return;
  for(const row of items){row.controls.yes.checked=event.target.checked;row.sync();}
  summary();
 };
@@ -1616,6 +1635,7 @@ function summary(){
  badges();
 }
 $('save').onclick=async()=>{
+ if(readOnlyNote){toast('NOTA JÁ CONFIRMADA. MODO SOMENTE LEITURA.','alert');return;}
  if(busy||!loaded)return;
  const rows=items;
  if(!await optionsTask){
