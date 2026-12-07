@@ -1508,6 +1508,88 @@ async function fetchContacts(){
  const {responsaveis}=await response.json();
  return Array.isArray(responsaveis)?responsaveis:[];
 }
+function buildStatusShareText(){
+ const first=items[0]||{};
+ const value=key=>items.map(row=>String(row[key]??"").trim()).find(Boolean)||"—";
+ const line=(label,text)=>label.padEnd(22," ")+" : "+String(text||"—").toLocaleUpperCase("pt-BR");
+ const receipt=[
+  "================================",
+  "ACOMPANHAMENTO DE NOTA FISCAL",
+  "================================",
+  line("NOTA FISCAL",first.NF),
+  line("FORNECEDOR",first.FORNECEDOR),
+  "--------------------------------",
+  line("MIGO",value("MIGO")),
+  line("MIRO",value("MIRO")),
+  line("PEDIDO SAP TRANSF.",value("PEDIDO SAP TRANSF.")),
+  line("DOC. ATENDIMENTO",value("DOC. ATENDIMENTO")),
+  "================================"
+ ].join("\n");
+ const fence=String.fromCharCode(96).repeat(3);
+ return fence+"\n"+receipt+"\n"+fence;
+}
+let statusWhatsAppWindow=null;
+$("statusShare").onclick=()=>{if(readOnlyNote)$("statusShareModal").hidden=false;};
+$("closeStatusShare").onclick=()=>{$("statusShareModal").hidden=true;};
+$("shareStatusEmail").onclick=()=>{
+ const first=items[0]||{};
+ $("statusShareModal").hidden=true;
+ window.location.href="mailto:?subject="+encodeURIComponent("STATUS DA NOTA FISCAL "+String(first.NF||""))+"&body="+encodeURIComponent(buildStatusShareText());
+};
+$("copyStatusData").onclick=async()=>{
+ const text=buildStatusShareText();
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);
+  else{
+   const field=element("textarea","");field.value=text;field.style.position="fixed";field.style.opacity="0";
+   document.body.append(field);field.select();
+   if(!document.execCommand("copy"))throw Error("copy");
+   field.remove();
+  }
+  $("statusShareModal").hidden=true;toast("DADOS DO STATUS COPIADOS.");
+ }catch{
+  $("statusShareModal").hidden=true;toast("NÃO FOI POSSÍVEL COPIAR OS DADOS.","alert");
+ }
+};
+$("shareStatusWhatsApp").onclick=async()=>{
+ statusWhatsAppWindow=window.open("about:blank","_blank");
+ if(!statusWhatsAppWindow){toast("PERMITA A ABERTURA DE JANELAS PARA COMPARTILHAR.","alert");return;}
+ $("statusShareModal").hidden=true;
+ $("statusContactsList").replaceChildren();
+ $("statusContactsError").textContent="CARREGANDO CONTATOS…";
+ $("statusContactsModal").hidden=false;
+ try{
+  const response=await fetch("./json/contatos.json",{cache:"no-store"});
+  if(!response.ok)throw Error("NÃO FOI POSSÍVEL CARREGAR OS CONTATOS.");
+  const data=await response.json();
+  const contacts=(Array.isArray(data.responsaveis)?data.responsaveis:[]).map(contact=>({
+   name:String(contact.nome||"").trim().toLocaleUpperCase("pt-BR"),
+   phone:String(contact.telefone||"").replace(/\D/g,"")
+  })).filter(contact=>contact.name&&contact.phone);
+  if(!contacts.length)throw Error("NENHUM CONTATO VÁLIDO CADASTRADO.");
+  $("statusContactsError").textContent="";
+  contacts.forEach(({name,phone})=>{
+   const button=element("button","");button.type="button";button.className="contact-option";
+   button.append(element("span","●"),element("strong",name));
+   button.onclick=()=>{
+    const url="https://wa.me/"+whatsAppNumber(phone)+"?text="+encodeURIComponent(buildStatusShareText());
+    $("statusContactsModal").hidden=true;
+    if(statusWhatsAppWindow)statusWhatsAppWindow.location.href=url;
+    statusWhatsAppWindow=null;
+    toast("MENSAGEM DE STATUS PREPARADA PARA "+name+". CONFIRME O ENVIO NO WHATSAPP.");
+   };
+   $("statusContactsList").append(button);
+  });
+ }catch(error){
+  if(statusWhatsAppWindow){statusWhatsAppWindow.close();statusWhatsAppWindow=null;}
+  $("statusContactsError").textContent=error.message||"NÃO FOI POSSÍVEL CARREGAR CONTATOS.";
+ }
+};
+$("cancelStatusContacts").onclick=()=>{
+ $("statusContactsModal").hidden=true;
+ $("statusShareModal").hidden=false;
+ if(statusWhatsAppWindow){statusWhatsAppWindow.close();statusWhatsAppWindow=null;}
+};
 async function renderContacts(){
  const host=$("contactsPage");
  host.textContent="Carregando contatos…";
