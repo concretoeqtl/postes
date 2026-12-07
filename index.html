@@ -283,12 +283,6 @@ nav.side small{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:
 
 /* ---------- Carrossel 3D ---------- */
 body.in-nota .tabbar{display:none}
-.steps{display:flex;gap:2px;background:var(--fill);padding:3px;border-radius:12px;margin:0 0 4px;max-width:520px}
-.steps button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 6px;border-radius:9px;font-size:13px;font-weight:600;color:var(--ink-2);transition:.25s}
-.steps button em{font-style:normal;font-size:11px;font-weight:700;background:var(--fill);color:var(--ink-3);border-radius:99px;padding:1px 7px;min-width:20px;text-align:center;transition:.25s}
-.steps button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
-[data-theme="dark"] .steps button[aria-selected=true]{background:#636366}
-.steps button em.ok{background:var(--ok-soft);color:var(--ok)}
 .stage{position:relative;height:clamp(420px,calc(100dvh - 400px),720px);margin-top:4px}
 .deck{position:relative;height:100%;perspective:1400px;perspective-origin:50% 38%;touch-action:pan-y;overflow:visible;-webkit-user-select:none;user-select:none}
 .deck::after{content:"";position:absolute;left:12%;right:12%;bottom:-6px;height:30px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.28),transparent 70%);filter:blur(6px);pointer-events:none;z-index:0}
@@ -316,14 +310,11 @@ body.in-nota .tabbar{display:none}
 .item .sw-label{text-align:left;min-width:72px}
 .item>div:last-child{grid-row:2;grid-column:3}
 .thumb{width:48px;height:48px}
-.arrow-nav{position:absolute;top:50%;z-index:200;width:42px;height:42px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--shadow);display:none;place-items:center;transform:translateY(-50%);transition:.15s}
-.arrow-nav:hover{background:var(--fill-2)}.arrow-nav.l{left:2px}.arrow-nav.r{right:2px}.arrow-nav:disabled{opacity:.25;pointer-events:none}
 .swipe-hint{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 0;color:var(--ink-3);font-size:12.5px;transition:opacity .5s}
 .swipe-hint .icon{width:14px;height:14px;animation:nudgeL 1.6s ease-in-out infinite}.swipe-hint .icon:last-child{animation-name:nudgeR}
 @keyframes nudgeL{50%{transform:translateX(-4px)}}@keyframes nudgeR{50%{transform:translateX(4px)}}
 .inv-head{padding:16px 20px;margin-bottom:12px}
 .savebar{margin-top:10px}
-@media (min-width:861px){.arrow-nav{display:grid}}
 
 /* ---------- App em coluna + dock flutuante ---------- */
 #app{display:block}
@@ -773,6 +764,23 @@ input,select,textarea,button{ text-transform:uppercase }
 #statusContactsList{display:grid;gap:8px}
 #statusContactsList button{display:flex;align-items:center;width:100%;padding:12px;text-align:left;background:var(--fill);border-radius:10px}
 #statusContactsList button span{margin-right:10px;color:var(--accent)}
+
+/* CARROSSEL CONTÍNUO — NAVEGAÇÃO FORA DOS CARDS */
+.stage{display:flex;flex-direction:column;gap:8px}
+.deck-nav{position:relative;z-index:220;display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:0 5%;min-height:36px;flex:0 0 auto}
+.arrow-nav{position:relative;inset:auto;top:auto;left:auto;right:auto;transform:none;width:36px;height:36px;min-width:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 3px 10px rgba(0,0,0,.08);display:grid;place-items:center;color:var(--ink-2);transition:background .16s,transform .16s,box-shadow .16s}
+.arrow-nav .icon{width:19px;height:19px;stroke-width:2}
+.arrow-nav:hover{background:var(--accent-soft);box-shadow:0 4px 12px rgba(0,0,0,.10)}
+.arrow-nav:active{transform:scale(.93)}
+.arrow-nav:disabled{opacity:1;pointer-events:auto}
+.deck-nav .arrow-nav{display:grid}
+@media(pointer:coarse),(max-width:760px){
+ .stage{height:auto;min-height:0;gap:6px}
+ .deck-nav{padding:0 4%;min-height:34px;margin-bottom:0}
+ .arrow-nav{width:34px;height:34px;min-width:34px}
+ .deck{height:auto;min-height:0}
+}
+@media(min-width:861px){.stage{padding-top:0}.deck-nav{margin-bottom:4px}}
 </style>
 </head>
 <body>
@@ -883,13 +891,11 @@ input,select,textarea,button{ text-transform:uppercase }
           <div class="inv-ico"><svg class="icon" style="width:26px;height:26px"><use href="#i-file"/></svg></div>
           <div class="inv-meta" id="invMeta"></div>
         </div>
-        <div class="steps" id="steps" role="tablist" aria-label="Painéis da conferência">
-          <button role="tab" data-step="0"><span>Itens</span><em id="bd0"></em></button>
-          <button role="tab" data-step="1"><span>Recebimento</span><em id="bd1"></em></button>
-          <button role="tab" data-step="2"><span>Anexos</span><em id="bd2"></em></button>
-          <button role="tab" data-step="3" id="statusTab" hidden><span>STATUS</span></button>
-        </div>
         <div class="stage" id="stage">
+          <div class="deck-nav" aria-label="NAVEGAÇÃO DOS CARDS">
+            <button class="arrow-nav l" id="prevP" type="button" aria-label="CARD ANTERIOR" title="CARD ANTERIOR"><svg class="icon"><use href="#i-back"/></svg></button>
+            <button class="arrow-nav r" id="nextP" type="button" aria-label="PRÓXIMO CARD" title="PRÓXIMO CARD"><svg class="icon"><use href="#i-chev"/></svg></button>
+          </div>
           <div class="deck" id="deck">
             <div class="slide-slot"><article class="panel" data-i="0" aria-label="Itens da nota">
               <div class="phead"><h3>ITENS</h3><span class="sp"></span>
@@ -897,11 +903,11 @@ input,select,textarea,button{ text-transform:uppercase }
               <div class="pbody" id="items"></div>
             </article></div>
             <div class="slide-slot"><article class="panel" data-i="1" aria-label="Dados do recebimento">
-              <div class="phead"><h3>Dados do recebimento</h3></div>
+              <div class="phead"><h3>RECEBIMENTO</h3></div>
               <div class="pbody recv"><div class="form-grid" id="recvForm"></div></div>
             </article></div>
             <div class="slide-slot"><article class="panel" data-i="2" aria-label="Anexos">
-              <div class="phead"><h3>Anexos</h3><span class="sp"></span><small id="pgCount">Nenhuma página</small></div>
+              <div class="phead"><span class="sp"></span><small id="pgCount">Nenhuma página</small></div>
               <div class="pbody">
                 <div class="attach-actions">
                   <button class="btn icon-btn attach-icon" id="startDocCamera" type="button" aria-label="ESCANEAR ANEXO" title="ESCANEAR ANEXO"><svg class="icon"><use href="#i-camera"/></svg></button>
@@ -913,14 +919,11 @@ input,select,textarea,button{ text-transform:uppercase }
               </div>
             </article></div>
             <div class="slide-slot" id="statusSlot" hidden><article class="panel" data-i="3" aria-label="Status da nota fiscal">
-              <div class="phead"><h3>STATUS</h3><span class="sp"></span></div>
               <div class="pbody status-body"><div class="status-grid" id="statusFields"></div>
                 <div class="status-share"><button class="status-share-btn" id="statusShare" type="button" aria-label="COMPARTILHAR STATUS" title="COMPARTILHAR STATUS"><svg class="icon"><use href="#i-share"/></svg></button></div>
               </div>
             </article></div>
           </div>
-          <button class="arrow-nav l" id="prevP" aria-label="Painel anterior"><svg class="icon"><use href="#i-back"/></svg></button>
-          <button class="arrow-nav r" id="nextP" aria-label="Próximo painel"><svg class="icon"><use href="#i-chev"/></svg></button>
         </div>
         <p class="swipe-hint" id="swipeHint"><svg class="icon"><use href="#i-back"/></svg>Deslize para o lado<svg class="icon"><use href="#i-chev"/></svg></p>
         <div class="savebar" id="savebar"><div class="txt" id="saveTxt" hidden></div><button class="btn primary" id="save" type="button" aria-label="Confirmar recebimento"><svg class="icon"><use href="#i-confirm"/></svg></button></div>
@@ -957,7 +960,7 @@ input,select,textarea,button{ text-transform:uppercase }
 <div class="receive-field field" data-option-field="DEPOSITO"><label for="regularizationDeposito">DEPÓSITO</label><div class="receive-control"><input id="regularizationDeposito" type="text" autocomplete="off" placeholder="Selecionar" required><button type="button" aria-label="OPÇÕES DEPÓSITO" class="receive-arrow">▾</button></div><div class="receive-menu menu" role="listbox" hidden></div></div>
 </div><p id="regularizationError" class="err-txt" role="alert"></p><div class="row"><button id="cancelRegularization" type="button" class="btn">CANCELAR</button><button type="submit" class="btn primary">SOLICITAR</button></div></form></section></div>
 <div id="contactsModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="contactsTitle"><h3 id="contactsTitle" class="modal-title">ENVIAR SOLICITAÇÃO</h3><p class="copy">Selecione o responsável para abrir a conversa no WhatsApp.</p><div id="contactsList" class="contact-list"></div><p id="contactsError" class="err-txt" role="alert"></p><div class="row"><button id="cancelContacts" type="button" class="btn">VOLTAR</button></div></section></div>
-<div id="duplicateModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="duplicateTitle"><div class="ic-top"><svg class="icon"><use href="#i-alert"/></svg></div><h3 id="duplicateTitle">NOTA FISCAL JÁ CONFIRMADA</h3><p class="copy">NOTA FISCAL JÁ CONFIRMADA. ENTRE PARA ACOMPANHAR REGULARIZAÇÃO.</p><div class="row"><button id="duplicateOk" type="button" class="btn primary">OK</button></div></section></div>
+<div id="duplicateModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="duplicateTitle"><div class="ic-top"><svg class="icon"><use href="#i-alert"/></svg></div><h3 id="duplicateTitle">NOTA FISCAL JÁ CONFIRMADA</h3><p class="copy">ENTRE PARA ACOMPANHAR A REGULARIZAÇÃO.</p><div class="row"><button id="duplicateOk" type="button" class="btn primary">OK</button></div></section></div>
 <div id="statusShareModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="statusShareTitle"><h3 id="statusShareTitle">COMPARTILHAR STATUS</h3><p class="copy">ESCOLHA COMO DESEJA COMPARTILHAR OS DADOS DA NOTA.</p><div class="status-share-options"><button id="shareStatusWhatsApp" type="button" class="btn primary"><svg class="icon"><use href="#i-whats"/></svg>WHATSAPP</button><button id="shareStatusEmail" type="button" class="btn"><svg class="icon"><use href="#i-mail"/></svg>E-MAIL</button><button id="copyStatusData" type="button" class="btn"><svg class="icon"><use href="#i-copy"/></svg>COPIAR DADOS</button></div><div class="row"><button id="closeStatusShare" type="button" class="btn">FECHAR</button></div></section></div>
 <div id="statusContactsModal" class="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="statusContactsTitle"><h3 id="statusContactsTitle">COMPARTILHAR VIA WHATSAPP</h3><p class="copy">SELECIONE O CONTATO PARA ABRIR A MENSAGEM.</p><div id="statusContactsList" class="contact-list"></div><p id="statusContactsError" class="err-txt" role="alert"></p><div class="row"><button id="cancelStatusContacts" type="button" class="btn">VOLTAR</button></div></section></div>
 
