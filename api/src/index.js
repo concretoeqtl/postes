@@ -195,7 +195,7 @@ async function readReceivingOptions(env) {
   const values = await readValues(env, "'OPCOES'!A:Z");
   if (!values.length) throw new HttpError(500, "A aba OPCOES não possui cabeçalhos.");
   const headers = buildHeaderMap(values[0]);
-  const fields = ["FORNECEDOR", "CENTRO", "DEPOSITO", "PARCEIRA", "CIDADE"];
+  const fields = ["FORNECEDOR", "CENTRO", "DEPOSITO", "PARCEIRA", "CIDADE", "AREA"];
   const result = {};
   fields.forEach(function(name) {
     const index = columnIndex(headers, name, false);
@@ -236,11 +236,45 @@ async function searchInvoice(env, key) {
       "DATA ENTREGA": String(cellValue(shown, table.headers, "DATA ENTREGA")),
       PARCEIRA: String(cellValue(shown, table.headers, "PARCEIRA")),
       CIDADE: String(cellValue(shown, table.headers, "CIDADE")),
+      AREA: String(cellValue(shown, table.headers, "AREA")),
+      PEP: String(cellValue(shown, table.headers, "PEP")),
+      RESERVA: String(cellValue(shown, table.headers, "RESERVA")),
       OBS: String(cellValue(shown, table.headers, "OBS"))
     });
   });
   return result;
 }
+async function readHistoryStatuses(env, requestedKeys) {
+  if (!Array.isArray(requestedKeys)) throw new HttpError(400, "Lista de notas do histórico inválida.");
+  if (requestedKeys.length > 30) throw new HttpError(400, "O histórico permite consultar até 30 notas por vez.");
+  const keys = Array.from(new Set(requestedKeys.map(function(value) {
+    return String(value == null ? "" : value).replace(/\D/g, "");
+  })));
+  if (keys.some(function(value) { return !/^\d{44}$/.test(value); })) {
+    throw new HttpError(400, "O histórico contém uma chave de nota inválida.");
+  }
+  if (!keys.length) return [];
+  const table = await readNotesTable(env);
+  const keyIndex = columnIndex(table.headers, "CHAVE");
+  const statusIndex = columnIndex(table.headers, "STATUS", false);
+  const grouped = new Map();
+  table.rows.forEach(function(row) {
+    const shown = Array.isArray(row) ? row : [];
+    const key = String(shown[keyIndex] == null ? "" : shown[keyIndex]).replace(/\D/g, "");
+    if (!keys.includes(key)) return;
+    const statuses = grouped.get(key) || [];
+    statuses.push(statusIndex < 0 ? "" : String(shown[statusIndex] == null ? "" : shown[statusIndex]).trim().toLocaleUpperCase("pt-BR"));
+    grouped.set(key, statuses);
+  });
+  return keys.map(function(key) {
+    const statuses = grouped.get(key) || [];
+    return {
+      key: key,
+      regularizada: statuses.length > 0 && statuses.every(function(status) { return status === "REGULARIZADA"; })
+    };
+  });
+}
+
 async function updateInvoice(env, key, requested, user, receivingData) {
   const hasReceivingData = receivingData && typeof receivingData === "object";
   if (!Array.isArray(requested) || (requested.length === 0 && !hasReceivingData)) throw new HttpError(400, "Nenhuma alteração informada para atualização.");
@@ -331,16 +365,32 @@ async function updateInvoice(env, key, requested, user, receivingData) {
     });
   });
 
+  const headerRequests = [];
   const receivingUpdates = [];
   if (hasReceivingData) {
     const optionLists = await readReceivingOptions(env);
+    const area = String(receivingData.AREA || "").trim().toUpperCase();
+    if (!area || !["RD", "AT"].includes(area) ||
+        !(optionLists.AREA || []).some(function(value) { return String(value).trim().toUpperCase() === area; })) {
+      throw new HttpError(400, "Selecione uma ÁREA válida na aba OPCOES.");
+    }
     const receivingFields = [
       { name: "DATA ENTREGA", value: String(receivingData.dataRecebimento || "").trim() },
-      { name: "CENTRO", value: String(receivingData.CENTRO || "").trim() },
-      { name: "DEPOSITO", value: String(receivingData.DEPOSITO || "").trim() },
-      { name: "PARCEIRA", value: String(receivingData.PARCEIRA || "").trim() },
-      { name: "CIDADE", value: String(receivingData.CIDADE || "").trim() }
+      { name: "AREA", value: area }
     ];
+    if (area === "RD") {
+      receivingFields.push(
+        { name: "CENTRO", value: String(receivingData.CENTRO || "").trim() },
+        { name: "DEPOSITO", value: String(receivingData.DEPOSITO || "").trim() },
+        { name: "PARCEIRA", value: String(receivingData.PARCEIRA || "").trim() },
+        { name: "CIDADE", value: String(receivingData.CIDADE || "").trim() }
+      );
+    } else {
+      receivingFields.push(
+        { name: "PEP", value: String(receivingData.PEP || "").trim() },
+        { name: "RESERVA", value: String(receivingData.RESERVA || "").trim() }
+      );
+    }
     const dateValue = receivingFields[0].value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) throw new HttpError(400, "Informe uma DATA RECEBIMENTO válida.");
     const [year, month, day] = dateValue.split("-").map(Number);
@@ -351,11 +401,52 @@ async function updateInvoice(env, key, requested, user, receivingData) {
     const currentYear = Number(new Intl.DateTimeFormat("en", { timeZone: "America/Sao_Paulo", year: "numeric" }).format(new Date()));
     if (year < currentYear - 1 || year > currentYear) throw new HttpError(400, "DATA RECEBIMENTO deve estar no ano atual ou no anterior.");
     receivingFields[0].value = String(day).padStart(2, "0") + "/" + String(month).padStart(2, "0") + "/" + year;
-    receivingFields.slice(1).forEach(function(field) {
-      if (field.value && !optionLists[field.name].includes(field.value)) {
-        throw new HttpError(400, "Valor não permitido para " + field.name + ". Selecione uma opção da aba OPCOES.");
-      }
+
+    if (area === "RD") {
+      receivingFields.slice(2).forEach(function(field) {
+        if (!field.value) throw new HttpError(400, "Preencha o campo " + field.name + " para a área RD.");
+        if (!(optionLists[field.name] || []).includes(field.value)) {
+          throw new HttpError(400, "Valor não permitido para " + field.name + ". Selecione uma opção da aba OPCOES.");
+        }
+      });
+    } else {
+      receivingFields.slice(2).forEach(function(field) {
+        if (!field.value) throw new HttpError(400, "Preencha o campo " + field.name + " para a área AT.");
+        if (field.value.length > 120) throw new HttpError(400, field.name + " deve ter no máximo 120 caracteres.");
+      });
+    }
+
+    // Garante os cabeçalhos AREA, PEP e RESERVA sem sobrescrever colunas já existentes.
+    const columnsToEnsure = ["AREA"].concat(area === "AT" ? ["PEP", "RESERVA"] : []);
+    const missingColumns = columnsToEnsure.filter(function(name) {
+      return columnIndex(table.headers, name, false) < 0;
     });
+    if (missingColumns.length) {
+      let nextColumn = Object.keys(table.headers).reduce(function(maximum, name) {
+        return Math.max(maximum, table.headers[name]);
+      }, -1) + 1;
+      headerRequests.push({
+        appendDimension: { sheetId: dataSheet.sheetId, dimension: "COLUMNS", length: missingColumns.length }
+      });
+      missingColumns.forEach(function(name) {
+        const column = nextColumn++;
+        headerRequests.push({
+          updateCells: {
+            range: {
+              sheetId: dataSheet.sheetId,
+              startRowIndex: 0,
+              endRowIndex: 1,
+              startColumnIndex: column,
+              endColumnIndex: column + 1
+            },
+            rows: [{ values: [asCell(name)] }],
+            fields: "userEnteredValue"
+          }
+        });
+        table.headers[normalizeHeader(name)] = column;
+      });
+    }
+
     const receivingIndexes = receivingFields.map(function(field) {
       return columnIndex(table.headers, field.name);
     });
@@ -375,7 +466,7 @@ async function updateInvoice(env, key, requested, user, receivingData) {
     if (!receivingUpdates.length) throw new HttpError(404, "Nenhuma linha encontrada para gravar os dados do recebimento.");
   }
 
-  const requests = [];
+  const requests = headerRequests.slice();
   if (auditSheet.hidden !== true) {
     requests.push({ updateSheetProperties: {
       properties: { sheetId: auditSheet.sheetId, hidden: true }, fields: "hidden"
@@ -647,6 +738,7 @@ async function uploadInvoiceAttachment(env, body, user) {
 
 async function executeAction(env, body) {
   if (body.action === "opcoes") return await readReceivingOptions(env);
+  if (body.action === "historicoStatus") return await readHistoryStatuses(env, body.chaves);
   const key = normalizeKey(body.chave);
   if (body.action === "buscar") return await searchInvoice(env, key);
   if (body.action === "atualizar") return await updateInvoice(env, key, body.itens, body.user, body.dadosRecebimento);
@@ -1005,7 +1097,7 @@ export default {
       const user = await authenticateFirebase(env, body.token);
       const id = env.SHEET_GATE.idFromName("recebimento-postes-planilha");
       const gate = env.SHEET_GATE.get(id);
-      let internalBody = { action: body.action, chave: body.chave, itens: body.itens, dadosRecebimento: body.dadosRecebimento, user: user };
+      let internalBody = { action: body.action, chave: body.chave, chaves: body.chaves, itens: body.itens, dadosRecebimento: body.dadosRecebimento, user: user };
       if (body.action === "anexar") {
         const folderResponse = await gate.fetch("https://sheet-gate.internal/oauth/folder");
         if (!folderResponse.ok) throw new HttpError(503, "A pasta ANEXOS ainda não foi vinculada.");

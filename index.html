@@ -904,7 +904,7 @@ input,select,textarea,button{ text-transform:uppercase }
 #invoice .items-note textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 #invoice .items-note small{display:block;margin-top:5px;text-align:right;color:var(--ink-3);font-size:11px;font-variant-numeric:tabular-nums}
 #invoice .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-content:start}
-#invoice .form-grid .date-field{grid-column:1/-1;width:58%}
+#invoice .form-grid .date-field,#invoice .form-grid .area-field{grid-column:auto;width:100%}
 #invoice .form-grid .field{min-width:0}
 #invoice .form-grid .receive-select{width:100%;min-width:0;appearance:auto;padding-right:9px}
 #invoice .pbody.recv{padding-bottom:16px!important}
@@ -1004,7 +1004,7 @@ input,select,textarea,button{ text-transform:uppercase }
       <nav class="dock" aria-label="Menu principal">
         <button class="dk" data-go="scan" title="Escanear nota fiscal" aria-label="Escanear nota fiscal"><svg class="icon"><use href="#i-scan"/></svg></button>
         <button class="dk" data-go="key" title="Digitar chave" aria-label="Digitar chave"><svg class="icon"><use href="#i-keyboard"/></svg></button>
-        <button class="dk" data-go="historico" title="Histórico" aria-label="Histórico"><svg class="icon"><use href="#i-history"/></svg></button>
+        <button class="dk" data-go="historico" title="Histórico" aria-label="Histórico"><svg class="icon"><use href="#i-history"/></svg><i class="dot" id="historyDot" hidden></i></button>
         <button class="dk pend" id="pendBtn" data-go="nota" title="Nota pendente de confirmação" aria-label="Nota pendente de confirmação" disabled><svg class="icon"><use href="#i-file"/></svg><i class="dot" hidden></i></button>
         <button class="dk" data-go="contatos" title="Contatos" aria-label="Contatos"><svg class="icon"><use href="#i-users"/></svg></button>
       </nav>
@@ -1199,6 +1199,7 @@ async function showUser(user){
  $("uAvatar").textContent=name[0].toUpperCase();
  $("uAvatar").title=name;
  go("scan");
+ checkHistoryRegularizationAlerts();
 }
 let submitting=false;
 $("loginForm").onsubmit=async event=>{
@@ -1255,6 +1256,7 @@ const mobileMotion=matchMedia("(pointer: coarse), (max-width: 760px)");
 const reducedMotion=matchMedia("(prefers-reduced-motion:reduce)");
 function go(v){
  if(v==="nota"&&!S.pending&&!readOnlyNote){toast("Nenhuma nota pendente","alert");return}
+ if(v==="historico")markHistoryAlertsSeen();
  if(v===S.view)return;
  if(v!=="scan")stopCamera();
  if(v!=="nota"&&docStream)closeDocumentCamera();
@@ -1512,6 +1514,73 @@ function deckEnter(){
 })();
 function readRecentNotes(){try{return JSON.parse(localStorage.getItem('postes-recentes-v1')||'[]')}catch{return []}}
 const historyKey="postes-recentes-v1";
+const historyAlertSeenKey="postes-alertas-regularizacao-v1";
+let pendingHistoryAlerts=[];
+let historyAlertCheckTask=null;
+function readSeenHistoryAlerts(){
+ try{
+  const value=JSON.parse(localStorage.getItem(historyAlertSeenKey)||"[]");
+  return Array.isArray(value)?value.filter(key=>typeof key==="string"):[];
+ }catch{return []}
+}
+function setHistoryAlertDot(visible){
+ const dot=$("historyDot");
+ if(dot)dot.hidden=!visible;
+ const button=dot?.closest('[data-go="historico"]');
+ if(button){
+  button.title=visible?"Há notas fiscais regularizadas no histórico":"Histórico";
+  button.setAttribute("aria-label",visible?"Há notas fiscais regularizadas no histórico":"Histórico");
+ }
+}
+function markHistoryAlertsSeen(){
+ if(pendingHistoryAlerts.length){
+  const seen=new Set(readSeenHistoryAlerts());
+  pendingHistoryAlerts.forEach(key=>seen.add(key));
+  try{localStorage.setItem(historyAlertSeenKey,JSON.stringify(Array.from(seen).slice(-200)));}catch{}
+ }
+ pendingHistoryAlerts=[];
+ setHistoryAlertDot(false);
+}
+async function checkHistoryRegularizationAlerts(){
+ if(historyAlertCheckTask)return historyAlertCheckTask;
+ historyAlertCheckTask=(async()=>{
+  const notes=readRecentNotes();
+  const keys=Array.from(new Set(notes.map(note=>String(note.key||"").replace(/\D/g,"")).filter(key=>/^\d{44}$/.test(key)))).slice(0,30);
+  if(!keys.length){
+   pendingHistoryAlerts=[];
+   setHistoryAlertDot(false);
+   return;
+  }
+  const result=await apiRequest({action:"historicoStatus",chaves:keys});
+  const regularized=new Set((Array.isArray(result)?result:[]).filter(item=>item&&item.regularizada===true).map(item=>String(item.key||"")));
+  const current=readRecentNotes();
+  let changed=false;
+  current.forEach(note=>{
+   if(regularized.has(String(note.key||""))&&note.status!=="REGULARIZADA"){
+    note.status="REGULARIZADA";
+    changed=true;
+   }
+  });
+  if(changed){
+   try{localStorage.setItem(historyKey,JSON.stringify(current.slice(0,30)));}catch{}
+  }
+  const seen=new Set(readSeenHistoryAlerts());
+  pendingHistoryAlerts=keys.filter(key=>regularized.has(key)&&!seen.has(key));
+  setHistoryAlertDot(pendingHistoryAlerts.length>0);
+  if(S.view==="historico"){
+   markHistoryAlertsSeen();
+   renderHist();
+  }
+  return pendingHistoryAlerts.length;
+ })();
+ try{
+  await historyAlertCheckTask;
+ }catch(error){
+  setHistoryAlertDot(false);
+ }finally{
+  historyAlertCheckTask=null;
+ }
+}
 function rememberRecentNote(key,rows){
  const first=rows[0];
  const list=readRecentNotes().filter(note=>note.key!==key);
@@ -1528,7 +1597,7 @@ function renderHist(){
  $("histList").innerHTML=list.length?list.map(note=>`
   <button class="hrow" data-key="${esc(note.key)}"><span class="hi">${ic("file")}</span>
   <span class="hm"><b>NF ${esc(note.nf)}</b><small>${esc(note.supplier)} · ${esc(note.items)} itens</small></span>
-  <span class="hr"><span class="pill ${note.status==="Recebido"?"ok":note.status==="Parcial"?"warn":""}">${esc(note.status||"Consultada")}</span></span></button>`).join("")
+  <span class="hr"><span class="pill ${(note.status==="Recebido"||note.status==="REGULARIZADA")?"ok":note.status==="Parcial"?"warn":""}">${esc(note.status||"Consultada")}</span></span></button>`).join("")
   :`<div class="empty">${ic("file")}<div>Nenhuma nota no histórico.</div></div>`;
 }
 $("hSearch").oninput=renderHist;
@@ -1640,8 +1709,9 @@ function loadOptions(rows){
 }
 let revision=0;
 function isInvoiceReceived(rows){
+ const finalStatuses=new Set(["RECEBIDO","REGULARIZADA"]);
  return Array.isArray(rows)&&rows.length>0&&rows.every(row=>
-  String(row&&row.STATUS!=null?row.STATUS:"").trim().toLocaleUpperCase("pt-BR")==="RECEBIDO"
+  finalStatuses.has(String(row&&row.STATUS!=null?row.STATUS:"").trim().toLocaleUpperCase("pt-BR"))
  );
 }
 async function search(){
@@ -1820,19 +1890,21 @@ function initCombo(c,opt,onPick){const inp=c.querySelector("input"),menu=c.query
  menu.onpointerdown=e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();inp.value=b.textContent;menu.hidden=true;onPick&&onPick(inp.value)};
  inp.onblur=()=>setTimeout(()=>menu.hidden=true,120)}
 function receivingSelectHTML(label,field,id,value){
- return `<label class="field"><span>${esc(label)}</span><select class="input receive-select" id="${id}" data-opt="${field}" data-initial="${esc(value||"")}"><option value="">SELECIONE</option></select></label>`;
+ return '<label class="field"><span>'+esc(label)+'</span><select class="input receive-select" id="'+id+'" data-opt="'+field+'" data-initial="'+esc(value||'')+'"><option value="">SELECIONE</option></select></label>';
+}
+function receivingTextHTML(label,id,value){
+ return '<label class="field"><span>'+esc(label)+'</span><input class="input receive-text" id="'+id+'" type="text" maxlength="120" autocomplete="off" placeholder="INFORME '+esc(label)+'" value="'+esc(value||'')+'"></label>';
 }
 function refreshReceivingSelects(){
  $$(".receive-select",$("recvForm")).forEach(select=>{
   const values=receivingOptions[select.dataset.opt]||[];
   const selected=select.value||select.dataset.initial||"";
-  select.innerHTML='<option value="">SELECIONE</option>'+values.map(value=>`<option value="${esc(value)}">${esc(value)}</option>`).join("");
+  select.innerHTML='<option value="">SELECIONE</option>'+values.map(value=>'<option value="'+esc(value)+'">'+esc(value)+'</option>').join("");
   select.value=values.includes(selected)?selected:"";
   select.dataset.initial="";
   select.onchange=badges;
  });
 }
-
 function dateToInput(value){
  const raw=String(value||"").trim();
  if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
@@ -1844,20 +1916,74 @@ function todayInputDate(){
  const value={};parts.forEach(part=>value[part.type]=part.value);
  return value.year+"-"+value.month+"-"+value.day;
 }
-function readReceivingData(){
- return {
-  dataRecebimento:$("receiveDate").value,
-  CENTRO:$("receiveCentro").value.trim(),
-  DEPOSITO:$("receiveDeposito").value.trim(),
-  PARCEIRA:$("receiveParceira").value.trim(),
-  CIDADE:$("receiveCidade").value.trim(),
-  observacao:$("itemsObservation").value
+let receivingDraft={};
+function renderReceivingForm(first,draft){
+ const today=todayInputDate(),year=Number(today.slice(0,4));
+ const initialDate=dateToInput(first["DATA ENTREGA"])||today;
+ const values={
+  dataRecebimento:draft&&draft.dataRecebimento!==undefined?draft.dataRecebimento:initialDate,
+  AREA:String(draft&&draft.AREA!==undefined?draft.AREA:(first.AREA||"")).trim().toUpperCase(),
+  CENTRO:String(draft&&draft.CENTRO!==undefined?draft.CENTRO:(first.CENTRO||"")),
+  DEPOSITO:String(draft&&draft.DEPOSITO!==undefined?draft.DEPOSITO:(first.DEPOSITO||"")),
+  PARCEIRA:String(draft&&draft.PARCEIRA!==undefined?draft.PARCEIRA:(first.PARCEIRA||"")),
+  CIDADE:String(draft&&draft.CIDADE!==undefined?draft.CIDADE:(first.CIDADE||"")),
+  PEP:String(draft&&draft.PEP!==undefined?draft.PEP:(first.PEP||"")),
+  RESERVA:String(draft&&draft.RESERVA!==undefined?draft.RESERVA:(first.RESERVA||""))
+ };
+ receivingDraft=values;
+ let html='<label class="field date-field"><span>Data do recebimento</span><input type="date" id="receiveDate" min="'+(year-1)+'-01-01" max="'+year+'-12-31" value="'+esc(values.dataRecebimento)+'"></label>';
+ html+=receivingSelectHTML("ÁREA","AREA","receiveArea",values.AREA);
+ if(values.AREA==="RD"){
+  const options=[["Centro","CENTRO","receiveCentro",values.CENTRO],["Depósito","DEPOSITO","receiveDeposito",values.DEPOSITO],["Parceira","PARCEIRA","receiveParceira",values.PARCEIRA],["Cidade","CIDADE","receiveCidade",values.CIDADE]];
+  html+=options.map(item=>receivingSelectHTML(item[0],item[1],item[2],item[3])).join("");
+ }else if(values.AREA==="AT"){
+  html+=receivingTextHTML("PEP","receivePEP",values.PEP);
+  html+=receivingTextHTML("RESERVA","receiveRESERVA",values.RESERVA);
+ }else{
+  html+='<p class="field" style="grid-column:1/-1;color:var(--ink-3);font-size:12px">SELECIONE A ÁREA PARA EXIBIR OS CAMPOS DO RECEBIMENTO.</p>';
+ }
+ $("recvForm").innerHTML=html;
+ refreshReceivingSelects();
+ const areaSelect=$("receiveArea");
+ areaSelect.onchange=()=>{
+  const next={
+   dataRecebimento:$("receiveDate")?.value??values.dataRecebimento,
+   AREA:areaSelect.value,
+   CENTRO:$("receiveCentro")?.value??values.CENTRO,
+   DEPOSITO:$("receiveDeposito")?.value??values.DEPOSITO,
+   PARCEIRA:$("receiveParceira")?.value??values.PARCEIRA,
+   CIDADE:$("receiveCidade")?.value??values.CIDADE,
+   PEP:$("receivePEP")?.value??values.PEP,
+   RESERVA:$("receiveRESERVA")?.value??values.RESERVA
+  };
+  renderReceivingForm(first,next);
+  badges();
  };
 }
+function readReceivingData(){
+ const area=String($("receiveArea")?.value||"").trim().toUpperCase();
+ const data={
+  dataRecebimento:$("receiveDate")?.value||"",
+  AREA:area,
+  observacao:$("itemsObservation").value
+ };
+ if(area==="AT"){
+  data.PEP=$("receivePEP")?.value.trim()||"";
+  data.RESERVA=$("receiveRESERVA")?.value.trim()||"";
+ }else if(area==="RD"){
+  data.CENTRO=$("receiveCentro")?.value.trim()||"";
+  data.DEPOSITO=$("receiveDeposito")?.value.trim()||"";
+  data.PARCEIRA=$("receiveParceira")?.value.trim()||"";
+  data.CIDADE=$("receiveCidade")?.value.trim()||"";
+ }
+ return data;
+}
 function receivingDataChanged(data){
+ const fields=data.AREA==="AT"?["PEP","RESERVA"]:data.AREA==="RD"?["CENTRO","DEPOSITO","PARCEIRA","CIDADE"]:[];
  return items.some(row=>
   data.dataRecebimento!==dateToInput(row["DATA ENTREGA"])||
-  ["CENTRO","DEPOSITO","PARCEIRA","CIDADE"].some(field=>data[field]!==String(row[field]||"").trim())
+  data.AREA!==String(row.AREA||"").trim().toUpperCase()||
+  fields.some(field=>String(data[field]||"").trim()!==String(row[field]||"").trim())
  )||data.observacao!==String((items[0]||{}).OBS||"");
 }
 function renderStatusFields(){
@@ -1900,11 +2026,17 @@ function render(){
  observation.oninput=updateObservationCount;
  updateObservationCount();
  observation.disabled=readOnlyNote;
- const date=todayInputDate(),year=Number(date.slice(0,4));
- const options=[["Centro","CENTRO","receiveCentro"],["Depósito","DEPOSITO","receiveDeposito"],["Parceira","PARCEIRA","receiveParceira"],["Cidade","CIDADE","receiveCidade"]];
- $("recvForm").innerHTML=`<label class="field date-field"><span>Data do recebimento</span><input type="date" id="receiveDate" min="${year-1}-01-01" max="${year}-12-31" value="${dateToInput(first["DATA ENTREGA"])||date}"></label>`
-  +options.map(([label,field,id])=>receivingSelectHTML(label,field,id,first[field]||"")).join("");
- refreshReceivingSelects();
+ receivingDraft={
+  dataRecebimento:dateToInput(first["DATA ENTREGA"])||todayInputDate(),
+  AREA:String(first.AREA||"").trim().toUpperCase(),
+  CENTRO:String(first.CENTRO||""),
+  DEPOSITO:String(first.DEPOSITO||""),
+  PARCEIRA:String(first.PARCEIRA||""),
+  CIDADE:String(first.CIDADE||""),
+  PEP:String(first.PEP||""),
+  RESERVA:String(first.RESERVA||"")
+ };
+ renderReceivingForm(first,receivingDraft);
  renderAttachmentPanel();
  $("statusSlot").hidden=!readOnlyNote;$("savebar").hidden=readOnlyNote;
  document.body.classList.toggle("status-readonly",readOnlyNote);
@@ -1999,32 +2131,55 @@ function validateFinalization(data){
   issues.push("Confirme todos os itens em ITENS DA NOTA. Pendentes: "+pending.length+detail+".");
   target=0;
  }
+ const area=String(data.AREA||"").trim().toUpperCase();
  const required=[
   ["DATA RECEBIMENTO",data.dataRecebimento,"receiveDate"],
-  ["CENTRO",data.CENTRO,"receiveCentro"],
-  ["DEPÓSITO",data.DEPOSITO,"receiveDeposito"],
-  ["PARCEIRA",data.PARCEIRA,"receiveParceira"],
-  ["CIDADE",data.CIDADE,"receiveCidade"]
+  ["ÁREA",area,"receiveArea"]
  ];
+ if(area==="RD"){
+  required.push(
+   ["CENTRO",data.CENTRO,"receiveCentro"],
+   ["DEPÓSITO",data.DEPOSITO,"receiveDeposito"],
+   ["PARCEIRA",data.PARCEIRA,"receiveParceira"],
+   ["CIDADE",data.CIDADE,"receiveCidade"]
+  );
+ }else if(area==="AT"){
+  required.push(["PEP",data.PEP,"receivePEP"],["RESERVA",data.RESERVA,"receiveRESERVA"]);
+ }
  const missing=required.filter(([,value])=>!String(value||"").trim());
  if(missing.length){
   issues.push("Preencha os campos obrigatórios de DADOS DO RECEBIMENTO: "+missing.map(([label])=>label).join(", ")+".");
   if(!pending.length)target=1;
   if(!focusId)focusId=missing[0][2];
  }
- const invalid=required.filter(([label,value])=>label!=="DATA RECEBIMENTO"&&String(value||"").trim()&&!(receivingOptions[{CENTRO:"CENTRO", "DEPÓSITO":"DEPOSITO", PARCEIRA:"PARCEIRA", CIDADE:"CIDADE"}[label]]||[]).includes(value));
+ const availableAreas=receivingOptions.AREA||[];
+ const invalidArea=Boolean(area)&&!availableAreas.some(value=>String(value).trim().toUpperCase()===area);
+ if(invalidArea){
+  issues.push("Selecione uma ÁREA válida na lista de opções.");
+  if(!pending.length)target=1;
+  if(!focusId)focusId="receiveArea";
+ }
+ const optionFields=area==="RD"?[
+  ["CENTRO",data.CENTRO,"CENTRO","receiveCentro"],
+  ["DEPÓSITO",data.DEPOSITO,"DEPOSITO","receiveDeposito"],
+  ["PARCEIRA",data.PARCEIRA,"PARCEIRA","receiveParceira"],
+  ["CIDADE",data.CIDADE,"CIDADE","receiveCidade"]
+ ]:[];
+ const invalid=optionFields.filter(([,value,optionName])=>
+  String(value||"").trim()&&!(receivingOptions[optionName]||[]).includes(value)
+ );
  if(invalid.length){
   issues.push("Selecione valores válidos nas listas de: "+invalid.map(([label])=>label).join(", ")+".");
   if(!pending.length)target=1;
-  if(!focusId)focusId=invalid[0][0]==="CENTRO"?"receiveCentro":invalid[0][0]==="DEPÓSITO"?"receiveDeposito":invalid[0][0]==="PARCEIRA"?"receiveParceira":"receiveCidade";
+  if(!focusId)focusId=invalid[0][3];
  }
  const hasAttachment=documentPages.length>0||Boolean(documentPdfFile)||items.some(row=>String(row.ANEXOS||"").trim());
  if(!hasAttachment){
   issues.push("Adicione ao menos um anexo em ANEXOS.");
-  if(!pending.length&&!missing.length&&!invalid.length)target=2;
+  if(!pending.length&&!missing.length&&!invalid.length&&!invalidArea)target=2;
  }
- if(target===0&&pending.length===0&&missing.length)target=1;
- if(target===0&&pending.length===0&&!missing.length&&!invalid.length&&!hasAttachment)target=2;
+ if(target===0&&pending.length===0&&(missing.length||invalid.length||invalidArea))target=1;
+ if(target===0&&pending.length===0&&!missing.length&&!invalid.length&&!invalidArea&&!hasAttachment)target=2;
  return {issues,target,focusId};
 }
 function showCompletionIssues(validation){
