@@ -906,6 +906,8 @@ input,select,textarea,button{ text-transform:uppercase }
 #invoice .items-note small{display:block;margin-top:5px;text-align:right;color:var(--ink-3);font-size:11px;font-variant-numeric:tabular-nums}
 #invoice .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-content:start}
 #invoice .form-grid .date-field,#invoice .form-grid .area-field{grid-column:auto;width:100%}
+#invoice .form-grid .receive-top-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(118px,.82fr);gap:0 12px;min-width:0}
+#invoice .form-grid .receive-top-row>.field{grid-column:auto;width:100%;min-width:0;margin-bottom:14px}
 #invoice .form-grid .field{min-width:0}
 #invoice .form-grid .receive-select{width:100%;min-width:0;appearance:auto;padding-right:9px}
 #invoice .pbody.recv{padding-bottom:16px!important}
@@ -921,7 +923,8 @@ input,select,textarea,button{ text-transform:uppercase }
  #invoice .deck .panel[data-i="2"] .pbody{overflow:hidden}
  #invoice .deck .panel[data-i="2"] .pages{max-height:190px;overflow-y:auto;touch-action:pan-y}
  #invoice .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
- #invoice .form-grid .date-field{grid-column:1/-1;width:64%}
+ #invoice .form-grid .receive-top-row .date-field,#invoice .form-grid .receive-top-row .area-field{grid-column:auto;width:100%}
+ #invoice .form-grid .receive-top-row{grid-template-columns:minmax(0,1.8fr) minmax(118px,.82fr);gap:0 10px}
 }
 </style>
 </head>
@@ -1932,8 +1935,9 @@ function renderReceivingForm(first,draft){
   RESERVA:String(draft&&draft.RESERVA!==undefined?draft.RESERVA:(first.RESERVA||""))
  };
  receivingDraft=values;
- let html='<label class="field date-field"><span>Data do recebimento</span><input type="date" id="receiveDate" min="'+(year-1)+'-01-01" max="'+year+'-12-31" value="'+esc(values.dataRecebimento)+'"></label>';
+ let html='<div class="receive-top-row"><label class="field date-field"><span>Data do recebimento</span><input type="date" id="receiveDate" min="'+(year-1)+'-01-01" max="'+year+'-12-31" value="'+esc(values.dataRecebimento)+'"></label>';
  html+=receivingSelectHTML("ÁREA","AREA","receiveArea",values.AREA);
+ html+='</div>';
  if(values.AREA==="RD"){
   const options=[["Centro","CENTRO","receiveCentro",values.CENTRO],["Depósito","DEPOSITO","receiveDeposito",values.DEPOSITO],["Parceira","PARCEIRA","receiveParceira",values.PARCEIRA],["Cidade","CIDADE","receiveCidade",values.CIDADE]];
   html+=options.map(item=>receivingSelectHTML(item[0],item[1],item[2],item[3])).join("");
